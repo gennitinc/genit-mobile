@@ -228,7 +228,7 @@ export function Banner({ message, tone = 'error' }: { message?: string; tone?: '
         gap: space.sm,
         padding: space.md,
         borderRadius: radius.md,
-        backgroundColor: error ? colors.dangerSurface : colors.successSurface,
+        backgroundColor: error ? colors.surface : colors.successSurface,
       }}
     >
       <Icon
@@ -236,7 +236,7 @@ export function Banner({ message, tone = 'error' }: { message?: string; tone?: '
         size={18}
         color={error ? colors.danger : colors.success}
       />
-      <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: error ? colors.danger : colors.success }}>
+      <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: error ? colors.text : colors.success }}>
         {message}
       </Text>
     </View>

@@ -1,13 +1,14 @@
 # Sign in with Apple setup
 
-The app offers Apple and Google alongside email/password on iOS. Google and email/password remain on Android. Apple's private credentials belong only on the server; the mobile app needs no Apple secret in `.env.local`.
+The app offers Apple and Google alongside email/password on both iOS and Android. Apple's private credentials belong only on the server; the mobile app needs no Apple secret in `.env.local`.
 
 ## Apple Developer
 
 1. Enable **Sign in with Apple** for the app identifier `com.genit.app` in Certificates, Identifiers & Profiles.
-2. Create a Sign in with Apple key associated with that primary App ID. Download the `.p8` file and record its Key ID and your Team ID. Apple only allows the key download once.
-3. Configure your email sender domain with Apple's private email relay if Genit sends mail to Hide My Email addresses.
-4. Rebuild the iOS app. The Expo config now sets `ios.usesAppleSignIn` and includes `expo-apple-authentication`. A JavaScript update alone cannot add the native module or entitlement.
+2. Create a **Services ID** (for example `com.genit.app.web`) for Android/web OAuth, associate it with `com.genit.app`, enable **Sign in with Apple**, and register your server domain and Return URL (`https://gennit-v1-server-production.up.railway.app/api/v1/auth/apple/callback`).
+3. Create a Sign in with Apple key associated with that primary App ID. Download the `.p8` file and record its Key ID and your Team ID. Apple only allows the key download once.
+4. Configure your email sender domain with Apple's private email relay if Genit sends mail to Hide My Email addresses.
+5. Rebuild the iOS app. The Expo config now sets `ios.usesAppleSignIn` and includes `expo-apple-authentication`. A JavaScript update alone cannot add the native module or entitlement.
 
 ## Server environment
 
@@ -15,7 +16,8 @@ Placeholders were appended to `gennit-v1-server/.env` without overwriting existi
 
 | Variable | Value |
 | --- | --- |
-| `APPLE_CLIENT_ID` | `com.genit.app` (native iOS bundle ID, not a web Services ID) |
+| `APPLE_CLIENT_ID` | `com.genit.app` (native iOS bundle ID) |
+| `APPLE_SERVICES_ID` | Services ID for Android/web OAuth (e.g. `com.genit.app.web`) |
 | `APPLE_TEAM_ID` | Apple Developer Team ID |
 | `APPLE_KEY_ID` | ID of the Apple Sign in key |
 | `APPLE_PRIVATE_KEY` | Entire `.p8` PEM, including BEGIN/END lines. Quoted literal `\n` separators or actual newlines are supported. |

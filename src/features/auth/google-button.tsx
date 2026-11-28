@@ -71,6 +71,14 @@ export function GoogleButton({ onError, referralCode }: Props) {
   const textColor = isDark ? '#E8EAED' : '#3C4043';
 
   const handlePress = async () => {
+    if (isPlainExpoGo) {
+      onError('Google Sign-In requires a development or production build (not Expo Go).');
+      return;
+    }
+    if (!GOOGLE_WEB_CLIENT_ID || (Platform.OS === 'ios' && !GOOGLE_IOS_CLIENT_ID)) {
+      onError('Google Sign-In is not configured for this build.');
+      return;
+    }
     setBusy(true);
     onError('');
     try {
@@ -149,9 +157,9 @@ const styles = StyleSheet.create({
   shadow: {
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 1.5,
+    elevation: 1,
   },
   text: {
     fontSize: 16,

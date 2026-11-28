@@ -66,6 +66,7 @@ export default function PostsScreen() {
     queryFn: ({ pageParam }) => fetchPosts(pageParam),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.pagination.hasNextPage ? last.pagination.page + 1 : undefined),
+    refetchInterval: 30_000,
   });
 
   const connections = useQuery({ queryKey: postKeys.connections, queryFn: fetchConnections });
@@ -81,6 +82,7 @@ export default function PostsScreen() {
       queryKey: postKeys.remote(connection._id),
       queryFn: () => fetchRemotePosts(connection._id),
       enabled: view === 'live',
+      refetchInterval: view === 'live' ? 30_000 : false,
     })),
   });
 

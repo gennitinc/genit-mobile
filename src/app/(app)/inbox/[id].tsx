@@ -245,9 +245,13 @@ export default function ConversationScreen() {
             </View>
           </View>
         </Pressable>
-        {/* Voice and video calls are coming soon: the buttons say so instead of calling. */}
-        <IconButton icon='call-outline' label='Voice call, coming soon' onPress={announceCalls} />
-        <IconButton icon='videocam' label='Video call, coming soon' onPress={announceCalls} />
+        {canCall ? (
+          <>
+            {/* Voice and video calls are coming soon: the buttons say so instead of calling. */}
+            <IconButton icon='call-outline' label='Voice call, coming soon' onPress={announceCalls} />
+            <IconButton icon='videocam' label='Video call, coming soon' onPress={announceCalls} />
+          </>
+        ) : null}
         <IconButton icon='ellipsis-horizontal' label='Conversation actions' busy={update.isPending} onPress={() => setActionsOpen(true)} />
       </View>
 

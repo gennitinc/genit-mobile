@@ -140,7 +140,7 @@ export const inboxKeys = {
   liveCalls: ['inbox', 'live-calls'] as const,
 };
 
-const PAGE = 50;
+const PAGE = 15;
 
 export const fetchConversations = (filters: InboxFilters, offset: number) =>
   api<{ conversations: InboxConversation[]; nextOffset: number | null }>('inbox/conversations', {
@@ -262,7 +262,7 @@ const HANDOFF_REASONS: Record<string, string> = {
 
 /** Why auto-reply stopped answering this conversation, or null if it hasn't. */
 export function aiHandoff(conversation: InboxConversation) {
-  const handedOff = !!conversation.ai?.handoffAt || conversation.labels.includes(NEEDS_HUMAN_LABEL);
+  const handedOff = !!conversation.ai?.handoffAt || Boolean(conversation.labels?.includes(NEEDS_HUMAN_LABEL));
   if (!handedOff) return null;
   return HANDOFF_REASONS[conversation.ai?.handoffReason ?? ''] ?? 'This conversation needs a person.';
 }

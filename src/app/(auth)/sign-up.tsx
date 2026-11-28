@@ -6,7 +6,7 @@ import { Text } from 'react-native';
 
 import { Banner, Button, Divider, Field, Heading, PasswordField, Screen, type TextInputRef, TextLink } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
-import { GoogleButton, isGoogleAvailable } from '@/features/auth/google-button';
+import { GoogleButton } from '@/features/auth/google-button';
 import { emailError, MIN_PASSWORD_LENGTH, passwordError } from '@/features/auth/validation';
 import { errorMessage } from '@/lib/api';
 import { WEB_URL } from '@/lib/config';
@@ -45,12 +45,8 @@ export default function SignUpScreen() {
       <Heading title='Create your account' subtitle='Start building your brand with Genit.' />
       <Banner message={error} />
       <AppleButton onError={setError} />
-      {isGoogleAvailable ? (
-        <>
-          <GoogleButton onError={setError} referralCode={creator?.replace(/^@/, '')} />
-          <Divider label='or' />
-        </>
-      ) : null}
+      <GoogleButton onError={setError} referralCode={creator?.replace(/^@/, '')} />
+      <Divider label='or' />
       <Field
         label='Email'
         value={email}

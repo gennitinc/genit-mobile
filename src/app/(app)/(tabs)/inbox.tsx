@@ -150,6 +150,25 @@ export default function InboxScreen() {
   });
   const list = conversations.data?.pages.flatMap((page) => page.conversations) ?? [];
 
+  // Load subsequent batches progressively in the background so the first batch renders immediately
+  // without forcing the user to wait for everything at once (both in All and filtered views).
+  const pageCount = conversations.data?.pages.length ?? 0;
+  useEffect(() => {
+    if (
+      !conversations.hasNextPage ||
+      conversations.isFetchingNextPage ||
+      conversations.isError ||
+      pageCount === 0 ||
+      pageCount >= 15
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      void conversations.fetchNextPage();
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [conversations.hasNextPage, conversations.isFetchingNextPage, conversations.isError, pageCount, conversations.fetchNextPage]);
+
   const invalidate = () => queryClient.invalidateQueries({ queryKey: inboxKeys.all });
 
   const syncable = accounts.filter((item) => SYNC_PLATFORMS.has(item.platform));

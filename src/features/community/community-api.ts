@@ -50,7 +50,7 @@ function toItem(template: RawTemplate): CommunityItem {
 /** Same feed and paging as the web gallery (`GET templates`). */
 export async function fetchCommunityPage(page: number, search: string, limit = PAGE_SIZE) {
   const body = await api<{ data?: TemplatesPage }>('templates', {
-    query: { mobile: 1, page, limit, ...(search.trim() ? { search: search.trim() } : {}) },
+    query: { page, limit, ...(search.trim() ? { search: search.trim() } : {}) },
   });
   const data: TemplatesPage = body.data ?? { templates: [] };
   return {
@@ -68,6 +68,7 @@ export function useCommunity(search = '', limit = PAGE_SIZE) {
     initialPageParam: 1,
     getNextPageParam: (last) => last.nextPage,
     staleTime: 5 * 60_000,
+    refetchInterval: 60_000,
   });
 }
 

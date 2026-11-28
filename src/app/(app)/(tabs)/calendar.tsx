@@ -100,6 +100,7 @@ export default function CalendarScreen() {
         timeMax: range.end.toISOString(),
       }),
     enabled: !!account,
+    refetchInterval: 30_000,
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['calendar', account?._id, 'events'] });

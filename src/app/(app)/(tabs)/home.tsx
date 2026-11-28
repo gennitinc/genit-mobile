@@ -68,6 +68,7 @@ export default function HomeScreen() {
     queryFn: () => fetchStats(range.from, range.to, localTimeZone()),
     // Keep the last range on screen while the new one loads, instead of blanking the board.
     placeholderData: keepPreviousData,
+    refetchInterval: 30_000,
   });
 
   const channels = integrations.active.filter((connection) =>

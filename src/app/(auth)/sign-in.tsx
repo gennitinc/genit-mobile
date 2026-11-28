@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { Banner, Button, Divider, Field, Heading, PasswordField, Screen, type TextInputRef, TextLink } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
-import { GoogleButton, isGoogleAvailable } from '@/features/auth/google-button';
+import { GoogleButton } from '@/features/auth/google-button';
 import { emailError } from '@/features/auth/validation';
 import { errorMessage } from '@/lib/api';
 
@@ -43,12 +43,8 @@ export default function SignInScreen() {
       {!error ? <Banner tone='success' message={notice} /> : null}
       <Banner message={error} />
       <AppleButton onError={setError} />
-      {isGoogleAvailable ? (
-        <>
-          <GoogleButton onError={setError} />
-          <Divider label='or' />
-        </>
-      ) : null}
+      <GoogleButton onError={setError} />
+      <Divider label='or' />
       <Field
         label='Email'
         value={email}
