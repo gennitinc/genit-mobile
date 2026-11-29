@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
 import { radius, space, useColors } from '@/lib/theme';
+import { tx, useLanguage } from '@/lib/i18n';
 
 type Toast = { id: number; message: string; icon?: IconName };
 
@@ -18,6 +19,7 @@ export function showToast(message: string, icon?: IconName) {
 
 /** Mounted once at the app root; shows whatever showToast sends. */
 export function ToastHost() {
+  useLanguage();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [toast, setToast] = useState<Toast | null>(null);
@@ -61,7 +63,7 @@ export function ToastHost() {
         }}
       >
         {toast.icon ? <Icon name={toast.icon} size={18} color={colors.background} /> : null}
-        <Text style={{ flexShrink: 1, fontSize: 14, fontWeight: '600', color: colors.background }}>{toast.message}</Text>
+        <Text style={{ flexShrink: 1, fontSize: 14, fontWeight: '600', color: colors.background }}>{tx(toast.message)}</Text>
       </Animated.View>
     </View>
   );

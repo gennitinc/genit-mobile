@@ -30,11 +30,13 @@ import {
 import { compactNumber, dateTime, relativeTime } from '@/lib/format';
 import { platformMeta, POST_PLATFORMS } from '@/lib/platforms';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 type View_ = 'live' | 'scheduled' | 'drafts';
 type DisplayPost = SocialPost & { remote?: boolean };
 
 export default function PostsScreen() {
+  useLanguage();
   const colors = useColors();
   const tabBarSpace = useTabBarSpace();
   const queryClient = useQueryClient();
@@ -141,7 +143,7 @@ export default function PostsScreen() {
 
   return (
     <Page
-      title='Posts'
+      title={t('Posts')}
       actions={<IconButton icon='add' label='New post' onPress={() => setComposer({ mode: 'create' })} />}
     >
       <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
@@ -221,7 +223,7 @@ export default function PostsScreen() {
       <OptionsDrawer
         visible={filterOpen}
         onClose={() => setFilterOpen(false)}
-        title='Platform'
+        title={t('Platform')}
         value={platformFilter}
         options={[
           { value: 'all', label: 'All platforms', icon: <Icon name='apps' size={22} color={colors.textMuted} /> },
@@ -242,7 +244,7 @@ export default function PostsScreen() {
       <OptionsDrawer
         visible={!!menuPost}
         onClose={() => setMenuPost(null)}
-        title='Post'
+        title={t('Post')}
         options={[
           ...(menuPost && canEdit(menuPost) ? [{ value: 'edit' as const, label: 'Edit' }] : []),
           ...(menuPost && (menuPost.remote || menuPost.status === 'published') ? [{ value: 'details' as const, label: 'Analytics and comments' }] : []),
@@ -260,13 +262,13 @@ export default function PostsScreen() {
       <ConfirmDrawer
         visible={!!deleting}
         onClose={() => setDeleting(null)}
-        title='Delete post?'
+        title={t('Delete post?')}
         message={
           deleting && can(deleting, 'deletePost')
-            ? `This removes the post from ${platformMeta(deleting.platform).label} too. It can't be undone.`
-            : "This deletes the post from Genit. It can't be undone."
+            ? t('This removes the post from {0} too. It can\'t be undone.', platformMeta(deleting.platform).label)
+            : t('This deletes the post from Genit. It can\'t be undone.')
         }
-        confirmLabel='Delete'
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={() => deleting && remove.mutateAsync(deleting)}
       />
@@ -284,6 +286,7 @@ export default function PostsScreen() {
 const STATUS_TONE = { draft: 'neutral', scheduled: 'primary', published: 'success', failed: 'danger' } as const;
 
 function PostCard({ post, onPress, onMore }: { post: DisplayPost; onPress: () => void; onMore?: () => void }) {
+  useLanguage();
   const colors = useColors();
   const meta = platformMeta(post.platform);
   const media = postMedia(post)[0];
@@ -318,10 +321,10 @@ function PostCard({ post, onPress, onMore }: { post: DisplayPost; onPress: () =>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <BrandLogo platform={post.platform} size={18} />
           <Text numberOfLines={1} style={{ flex: 1, fontSize: 13, color: colors.textMuted }}>
-            {post.accountName ? `@${post.accountName}` : meta.label} · {when}
+            {post.accountName ? `@${post.accountName}` : tx(meta.label)} · {when}
           </Text>
           <Pill label={post.status} tone={STATUS_TONE[post.status]} />
-          {onMore ? <IconButton icon='ellipsis-horizontal' label='Post actions' onPress={onMore} /> : null}
+          {onMore ? <IconButton icon='ellipsis-horizontal' label={t('Post actions')} onPress={onMore} /> : null}
         </View>
         {post.title ? (
           <Text numberOfLines={2} style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>
@@ -349,6 +352,7 @@ function PostCard({ post, onPress, onMore }: { post: DisplayPost; onPress: () =>
 }
 
 function Metric({ icon, value }: { icon: 'eye-outline' | 'heart-outline' | 'chatbubble-outline'; value: number }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

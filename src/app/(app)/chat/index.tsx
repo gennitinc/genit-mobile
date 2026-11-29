@@ -12,6 +12,7 @@ import { Composer, type SendInput } from '@/features/chat/composer';
 import { updateRun } from '@/features/chat/use-chat-live';
 import { currentOrganization } from '@/features/orgs/orgs-api';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 /** Starting points from the web chat, which fill the box rather than send. */
 const IDEAS = [
@@ -26,6 +27,7 @@ const IDEAS = [
 ] as const;
 
 export default function NewChatScreen() {
+  useLanguage();
   const params = useLocalSearchParams<{ prompt?: string; category?: string; reference?: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -57,7 +59,7 @@ export default function NewChatScreen() {
 
   return (
     <Page
-      title='New chat'
+      title={t('New chat')}
       back={() => (router.canGoBack() ? router.back() : router.replace('/home'))}
       actions={<IconButton icon='time-outline' label='All chats' onPress={() => router.push('/history')} />}
     >
@@ -66,7 +68,7 @@ export default function NewChatScreen() {
           <View style={{ gap: space.xs }}>
             <Text style={{ fontSize: 28, fontWeight: '700', letterSpacing: -0.5, color: colors.text }}>{greeting}</Text>
             <Text style={{ fontSize: 15, lineHeight: 22, color: colors.textMuted }}>
-              Genit’s agents create, automate and run your business tasks{org?.businessName ? ` for ${org.businessName}` : ''}. What should we do?
+              {t('Genit’s agents create, automate and run your business tasks')}{org?.businessName ? t(' for {0}', org.businessName) : ''}{t('. What should we do?')}
             </Text>
           </View>
 
@@ -75,7 +77,7 @@ export default function NewChatScreen() {
               <Pressable
                 key={idea.text}
                 accessibilityRole='button'
-                accessibilityHint='Puts this in the message box'
+                accessibilityHint={t('Puts this in the message box')}
                 onPress={() => setDraft(idea.text)}
                 style={({ pressed }) => ({
                   flexDirection: 'row',
@@ -102,7 +104,7 @@ export default function NewChatScreen() {
             onChangeText={setDraft}
             onSend={start}
             autoFocus={!!params.prompt || !!params.reference}
-            placeholder={reference ? 'Describe your version…' : undefined}
+            placeholder={reference ? t('Describe your version…') : undefined}
             inspiration={reference}
             onRemoveInspiration={() => setReference(null)}
           />

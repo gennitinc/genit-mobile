@@ -8,8 +8,10 @@ import { useAuth } from '@/features/auth/auth-context';
 import { GoogleButton } from '@/features/auth/google-button';
 import { emailError } from '@/features/auth/validation';
 import { errorMessage } from '@/lib/api';
+import { t, useLanguage } from '@/lib/i18n';
 
 export default function SignInScreen() {
+  useLanguage();
   const { signIn } = useAuth();
   const { notice } = useLocalSearchParams<{ notice?: string }>();
   const passwordInput = useRef<TextInputRef>(null);
@@ -39,18 +41,18 @@ export default function SignInScreen() {
 
   return (
     <Screen underHeader>
-      <Heading title='Welcome back' subtitle='Sign in to your Genit account.' />
+      <Heading title={t('Welcome back')} subtitle={t('Sign in to your Genit account.')} />
       {!error ? <Banner tone='success' message={notice} /> : null}
       <Banner message={error} />
       <AppleButton onError={setError} />
       <GoogleButton onError={setError} />
       <Divider label='or' />
       <Field
-        label='Email'
+        label={t('Email')}
         value={email}
         onChangeText={setEmail}
         error={fieldError}
-        placeholder='you@company.com'
+        placeholder={t('you@company.com')}
         keyboardType='email-address'
         autoCapitalize='none'
         autoCorrect={false}
@@ -62,10 +64,10 @@ export default function SignInScreen() {
       />
       <PasswordField
         ref={passwordInput}
-        label='Password'
+        label={t('Password')}
         value={password}
         onChangeText={setPassword}
-        placeholder='Your password'
+        placeholder={t('Your password')}
         autoComplete='current-password'
         textContentType='password'
         returnKeyType='go'
@@ -73,16 +75,16 @@ export default function SignInScreen() {
       />
       <View style={{ alignSelf: 'flex-end' }}>
         <TextLink
-          title='Forgot password?'
+          title={t('Forgot password?')}
           onPress={() =>
             router.push({ pathname: '/forgot-password', params: { email: email.trim() } })
           }
         />
       </View>
-      <Button title='Sign in' loading={busy} onPress={submit} />
+      <Button title={t('Sign in')} loading={busy} onPress={submit} />
       <TextLink
-        prefix='New to Genit?'
-        title='Create an account'
+        prefix={t('New to Genit?')}
+        title={t('Create an account')}
         onPress={() => router.replace('/sign-up')}
       />
     </Screen>

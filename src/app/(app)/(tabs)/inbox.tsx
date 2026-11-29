@@ -54,6 +54,7 @@ import { currentOrganization } from '@/features/orgs/orgs-api';
 import { errorMessage } from '@/lib/api';
 import { platformMeta } from '@/lib/platforms';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Status = NonNullable<InboxFilters['status']>;
 type Sort = NonNullable<InboxFilters['sort']>;
@@ -104,6 +105,7 @@ function syncSummary(results: InboxSyncResult[], continueHistory: boolean, accou
 }
 
 export default function InboxScreen() {
+  useLanguage();
   const colors = useColors();
   const tabBarSpace = useTabBarSpace();
   const freePlan = useIsFreePlan();
@@ -269,8 +271,8 @@ export default function InboxScreen() {
 
   return (
     <Page
-      title='Inbox'
-      subtitle={unread ? `${unread} unread` : 'All caught up'}
+      title={t('Inbox')}
+      subtitle={unread ? t('{0} unread', unread) : t('All caught up')}
       actions={
         <>
           <IconButton icon='create-outline' label='New conversation' onPress={() => setComposeOpen(true)} />
@@ -398,7 +400,7 @@ export default function InboxScreen() {
       <OptionsDrawer
         visible={picker === 'account'}
         onClose={() => setPicker(null)}
-        title='Account'
+        title={t('Account')}
         value={accountId}
         options={[
           { value: 'all', label: 'All accounts' },
@@ -411,12 +413,12 @@ export default function InboxScreen() {
         ]}
         onSelect={setAccountId}
       />
-      <OptionsDrawer visible={picker === 'sort'} onClose={() => setPicker(null)} title='Sort' value={sort} options={SORTS} onSelect={setSort} />
-      <OptionsDrawer visible={picker === 'folder'} onClose={() => setPicker(null)} title='Folder' value={folder} options={EMAIL_FOLDERS} onSelect={setFolder} />
+      <OptionsDrawer visible={picker === 'sort'} onClose={() => setPicker(null)} title={t('Sort')} value={sort} options={SORTS} onSelect={setSort} />
+      <OptionsDrawer visible={picker === 'folder'} onClose={() => setPicker(null)} title={t('Folder')} value={folder} options={EMAIL_FOLDERS} onSelect={setFolder} />
       <OptionsDrawer
         visible={picker === 'menu'}
         onClose={() => setPicker(null)}
-        title='Inbox'
+        title={t('Inbox')}
         options={[
           // A sync can take a couple of minutes, so the menu stays usable and says it's running.
           ...(syncable.length
@@ -459,9 +461,9 @@ export default function InboxScreen() {
       <ConfirmDrawer
         visible={confirmBulkDelete}
         onClose={() => setConfirmBulkDelete(false)}
-        title={`Delete ${selected.size} conversation${selected.size === 1 ? '' : 's'}?`}
-        message="They'll be removed from Genit's inbox. This can't be undone."
-        confirmLabel='Delete'
+        title={t('Delete {0} conversation{1}?', selected.size, selected.size === 1 ? '' : 's')}
+        message={t('They\'ll be removed from Genit\'s inbox. This can\'t be undone.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={() => bulk.mutateAsync('delete')}
       />

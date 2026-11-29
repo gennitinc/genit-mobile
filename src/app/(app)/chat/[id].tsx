@@ -39,6 +39,7 @@ import { updateRun, useAgentRuns, useProjectLive } from '@/features/chat/use-cha
 import { archiveChat, deleteChat } from '@/features/history/history-api';
 import { errorMessage } from '@/lib/api';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Item = { kind: 'run'; at: number; run: AgentRun } | { kind: 'message'; at: number; message: ProjectMessage };
 
@@ -111,6 +112,7 @@ function latestPreview(project: ChatProject | undefined, runs: AgentRun[]): Chat
 const GRAPHICS_CATEGORIES = new Set(['flier', 'image', 'instagram_post', 'poster', 'youtube_thumbnail', 'facebook_post', 'facebook_cover', 'banner', 'logo', 'presentation']);
 
 export default function ChatScreen() {
+  useLanguage();
   const { id, preview: previewParam } = useLocalSearchParams<{ id: string; preview?: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -253,7 +255,7 @@ export default function ChatScreen() {
             {!atBottom && items.length ? (
               <Pressable
                 accessibilityRole='button'
-                accessibilityLabel='Scroll to latest'
+                accessibilityLabel={t('Scroll to latest')}
                 onPress={() => list.current?.scrollToEnd({ animated: true })}
                 style={{
                   position: 'absolute',
@@ -277,7 +279,7 @@ export default function ChatScreen() {
             <Composer
               value={draft}
               onChangeText={setDraft}
-              placeholder='Ask a follow-up…'
+              placeholder={t('Ask a follow-up…')}
               onSend={send}
               running={!!activeRun}
               blocked={waiting && !activeRun}
@@ -317,9 +319,9 @@ export default function ChatScreen() {
       <ConfirmDrawer
         visible={confirm === 'delete'}
         onClose={() => setConfirm(null)}
-        title='Delete this chat?'
-        message="The chat and everything in it is deleted. This can't be undone."
-        confirmLabel='Delete'
+        title={t('Delete this chat?')}
+        message={t('The chat and everything in it is deleted. This can\'t be undone.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           await deleteChat(id);

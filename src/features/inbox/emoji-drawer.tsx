@@ -5,6 +5,7 @@ import { Drawer } from '@/components/drawer';
 import { useColors } from '@/lib/theme';
 
 import { haptic } from './haptics';
+import { t, useLanguage } from '@/lib/i18n';
 
 /** Height of the picker area: search, the emoji grid and the category bar. */
 const PICKER_HEIGHT = 500;
@@ -17,9 +18,10 @@ const PICKER_HEIGHT = 500;
  * which inserts it at the cursor.
  */
 export function EmojiDrawer({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (emoji: string) => void }) {
+  useLanguage();
   const colors = useColors();
   return (
-    <Drawer visible={visible} onClose={onClose} title='Emoji' noScroll>
+    <Drawer visible={visible} onClose={onClose} title={t('Emoji')} noScroll>
       <View style={{ height: PICKER_HEIGHT }}>
         {visible ? (
           <EmojiKeyboard

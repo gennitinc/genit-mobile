@@ -10,6 +10,7 @@ import { campaignKeys, deleteCampaign, type GtmCampaign, listCampaigns, STATUS_T
 import { compactNumber, shortDate } from '@/lib/format';
 import { openNewChat } from '@/features/chat/navigate';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 const FILTERS = [
   { value: 'all', label: 'All' },
@@ -20,6 +21,7 @@ const FILTERS = [
 ];
 
 export default function CampaignsScreen() {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState('all');
@@ -39,7 +41,7 @@ export default function CampaignsScreen() {
   const create = () => openNewChat('Help me create a new GTM campaign.');
 
   return (
-    <Page title='Campaigns' back={() => router.back()} actions={<IconButton icon='add' label='New campaign' onPress={create} />}>
+    <Page title={t('Campaigns')} back={() => router.back()} actions={<IconButton icon='add' label='New campaign' onPress={create} />}>
       <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         data={campaigns}
         keyExtractor={(item) => item._id}
@@ -110,9 +112,9 @@ export default function CampaignsScreen() {
       <ConfirmDrawer
         visible={!!deleting}
         onClose={() => setDeleting(null)}
-        title='Delete campaign?'
-        message={`“${deleting?.name ?? 'This campaign'}” is deleted along with its leads, recipients and scheduled outreach. This can't be undone.`}
-        confirmLabel='Delete'
+        title={t('Delete campaign?')}
+        message={t('“{0}” is deleted along with its leads, recipients and scheduled outreach. This can\'t be undone.', deleting?.name ?? 'This campaign')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           if (!deleting) return;

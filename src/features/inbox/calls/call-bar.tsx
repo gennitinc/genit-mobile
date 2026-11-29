@@ -10,6 +10,7 @@ import { radius, space, useColors } from '@/lib/theme';
 import { inboxKeys } from '../inbox-api';
 import { callController } from './call-controller';
 import { fetchLiveCalls } from './calls-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 export function useCallState() {
   return useSyncExternalStore(callController.subscribe, callController.getSnapshot, callController.getSnapshot);
@@ -20,6 +21,7 @@ export function useCallState() {
  * for incoming and active calls. Socket events refresh the poll instantly.
  */
 export function CallBar() {
+  useLanguage();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const state = useCallState();
@@ -93,7 +95,7 @@ export function CallBar() {
       <Icon name='logo-whatsapp' size={24} color='#25D366' />
       <View style={{ flex: 1 }}>
         <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '600', color: '#FFFFFF' }}>
-          {state.customerName ?? 'WhatsApp call'}
+          {state.customerName ?? t('WhatsApp call')}
         </Text>
         <Text numberOfLines={2} style={{ fontSize: 13, color: '#D1D5DB' }}>
           {label}
@@ -101,18 +103,18 @@ export function CallBar() {
       </View>
       {state.phase === 'incoming' ? (
         <>
-          <RoundButton icon='close' label='Decline' color='#DC2626' onPress={() => act(() => callController.decline())} />
-          <RoundButton icon='call' label='Answer' color='#16A34A' onPress={() => act(() => callController.answer())} />
+          <RoundButton icon='close' label={t('Decline')} color='#DC2626' onPress={() => act(() => callController.decline())} />
+          <RoundButton icon='call' label={t('Answer')} color='#16A34A' onPress={() => act(() => callController.answer())} />
         </>
       ) : ['connecting', 'ringing', 'answering', 'active'].includes(state.phase) ? (
         <>
           <RoundButton
             icon={state.muted ? 'mic-off' : 'mic'}
-            label={state.muted ? 'Unmute' : 'Mute'}
+            label={state.muted ? t('Unmute') : t('Mute')}
             color={state.muted ? colors.borderStrong : '#374151'}
             onPress={() => callController.toggleMute()}
           />
-          <RoundButton icon='call' label='End call' color='#DC2626' rotate onPress={() => act(() => callController.hangup())} />
+          <RoundButton icon='call' label={t('End call')} color='#DC2626' rotate onPress={() => act(() => callController.hangup())} />
         </>
       ) : null}
     </View>
@@ -120,6 +122,7 @@ export function CallBar() {
 }
 
 function RoundButton({ icon, label, color, onPress, rotate }: { icon: 'close' | 'call' | 'mic' | 'mic-off'; label: string; color: string; onPress: () => void; rotate?: boolean }) {
+  useLanguage();
   return (
     <Pressable
       accessibilityRole='button'

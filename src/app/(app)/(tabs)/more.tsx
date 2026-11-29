@@ -12,6 +12,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { currentOrganization, useOrganizations } from '@/features/orgs/orgs-api';
 import { type AppearancePreference, setAppearance, useAppearancePreference } from '@/lib/appearance';
 import { radius, space, useColors } from '@/lib/theme';
+import { LANGUAGES, setLanguage, t, useLanguage } from '@/lib/i18n';
 
 const SECTIONS: { title: string; subtitle: string; icon: IconName; href: Href; genit?: boolean }[] = [
   { title: 'Chat with Genit', subtitle: 'Ask, create and automate with AI agents', icon: 'sparkles-outline', href: '/chat', genit: true },
@@ -33,6 +34,7 @@ const APPEARANCE: { value: AppearancePreference; label: string; description: str
 ];
 
 export default function MoreScreen() {
+  const language = useLanguage();
   const colors = useColors();
   const tabBarSpace = useTabBarSpace();
   // Softer than body text, so the icons don't compete with the labels.
@@ -42,30 +44,32 @@ export default function MoreScreen() {
   const organizations = useOrganizations();
   const [confirm, setConfirm] = useState<'signOut' | 'delete' | null>(null);
   const [themeOpen, setThemeOpen] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const currentLanguage = LANGUAGES.find((option) => option.code === language) ?? LANGUAGES[0];
   const appearance = useAppearancePreference();
   const currentAppearance = APPEARANCE.find((option) => option.value === appearance) ?? APPEARANCE[0];
 
   return (
-    <Page title='More'>
+    <Page title={t('More')}>
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarSpace, gap: space.lg }}>
         <View style={{ paddingHorizontal: space.page, gap: space.md }}>
           <Pressable
             accessibilityRole='button'
-            accessibilityHint='Switch or create organizations'
+            accessibilityHint={t('Switch or create organizations')}
             onPress={() => router.push('/organizations')}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: pressed ? colors.surfacePressed : colors.surface })}
           >
             <OrgLogo uri={org?.businessLogo || user?.userdp} name={org?.businessName || user?.username} size={48} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>
-                {org?.businessName ?? 'Your workspace'}
+                {org?.businessName ?? t('Your workspace')}
               </Text>
               <Text numberOfLines={1} style={{ fontSize: 14, color: colors.textMuted }}>
                 {user?.email}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.primary }}>Switch</Text>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.primary }}>{t('Switch')}</Text>
               <Icon name='chevron-forward' size={16} color={colors.primary} />
             </View>
           </Pressable>
@@ -75,7 +79,7 @@ export default function MoreScreen() {
 
         <View>
           <View style={{ paddingHorizontal: space.page, paddingBottom: space.xs }}>
-            <SectionTitle title='Workspace' />
+            <SectionTitle title={t('Workspace')} />
           </View>
           {SECTIONS.map((section, index) => (
             <View key={section.title}>
@@ -95,37 +99,45 @@ export default function MoreScreen() {
 
         <View>
           <View style={{ paddingHorizontal: space.page, paddingBottom: space.xs }}>
-            <SectionTitle title='Account' />
+            <SectionTitle title={t('Account')} />
           </View>
           <Row
             spacious
-            title='Organizations'
-            subtitle={(organizations.data?.length ?? 0) > 1 ? `${organizations.data?.length} organizations · switch or create` : 'Switch or create organizations'}
+            title={t('Organizations')}
+            subtitle={(organizations.data?.length ?? 0) > 1 ? t('{0} organizations · switch or create', organizations.data?.length) : t('Switch or create organizations')}
             leading={<Icon name='swap-horizontal' size={22} color={iconColor} />}
             onPress={() => router.push('/organizations')}
           />
           <RowDivider />
           <Row
             spacious
-            title='Billing'
-            subtitle={`${user?.userPlan || 'Basic'} plan · ${(user?.creditsRemaining ?? 0).toLocaleString()} credits`}
+            title={t('Billing')}
+            subtitle={t('{0} plan · {1} credits', user?.userPlan || 'Basic', (user?.creditsRemaining ?? 0).toLocaleString())}
             leading={<Icon name='card-outline' size={22} color={iconColor} />}
             onPress={() => router.push('/billing')}
           />
           <RowDivider />
           <Row
             spacious
-            title='Appearance'
+            title={t('Appearance')}
             subtitle={currentAppearance.label}
             leading={<Icon name={currentAppearance.icon} size={22} color={iconColor} />}
             onPress={() => setThemeOpen(true)}
           />
           <RowDivider />
-          <Row spacious title='Sign out' leading={<Icon name='log-out-outline' size={22} color={iconColor} />} onPress={() => setConfirm('signOut')} />
+          <Row
+            spacious
+            title={t('Language')}
+            subtitle={currentLanguage.label}
+            leading={<Icon name='globe-outline' size={22} color={iconColor} />}
+            onPress={() => setLanguageOpen(true)}
+          />
+          <RowDivider />
+          <Row spacious title={t('Sign out')} leading={<Icon name='log-out-outline' size={22} color={iconColor} />} onPress={() => setConfirm('signOut')} />
           <RowDivider />
           <Row
             spacious
-            title='Delete account'
+            title={t('Delete account')}
             destructive
             leading={<Icon name='trash-outline' size={22} color={colors.danger} style={{ opacity: 0.8 }} />}
             onPress={() => setConfirm('delete')}
@@ -136,7 +148,7 @@ export default function MoreScreen() {
       <OptionsDrawer
         visible={themeOpen}
         onClose={() => setThemeOpen(false)}
-        title='Appearance'
+        title={t('Appearance')}
         value={appearance}
         options={APPEARANCE.map((option) => ({
           value: option.value,
@@ -146,20 +158,33 @@ export default function MoreScreen() {
         }))}
         onSelect={setAppearance}
       />
+      <OptionsDrawer
+        visible={languageOpen}
+        onClose={() => setLanguageOpen(false)}
+        title={t('Language')}
+        value={language}
+        options={LANGUAGES.map((option) => ({
+          value: option.code,
+          // Each language in its own name, so it can be found in any language.
+          label: option.label,
+          description: language === 'en' ? undefined : t(option.english),
+        }))}
+        onSelect={setLanguage}
+      />
       <ConfirmDrawer
         visible={confirm === 'signOut'}
         onClose={() => setConfirm(null)}
-        title='Sign out?'
-        message='You’ll need to sign in again to use Genit on this device.'
-        confirmLabel='Sign out'
+        title={t('Sign out?')}
+        message={t('You’ll need to sign in again to use Genit on this device.')}
+        confirmLabel={t('Sign out')}
         onConfirm={signOut}
       />
       <ConfirmDrawer
         visible={confirm === 'delete'}
         onClose={() => setConfirm(null)}
-        title='Delete your account?'
-        message='This permanently deletes your account and uploaded files. It can’t be undone.'
-        confirmLabel='Delete account'
+        title={t('Delete your account?')}
+        message={t('This permanently deletes your account and uploaded files. It can’t be undone.')}
+        confirmLabel={t('Delete account')}
         destructive
         onConfirm={closeAccount}
       />
@@ -169,6 +194,7 @@ export default function MoreScreen() {
 
 /** A hairline between rows in a section, inset to line up with the labels. */
 function RowDivider() {
+  useLanguage();
   const colors = useColors();
   return <View style={{ height: 1, marginLeft: space.page + 22 + space.md, marginRight: space.page, backgroundColor: colors.border, opacity: 0.3 }} />;
 }

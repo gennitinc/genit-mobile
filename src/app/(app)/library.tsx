@@ -17,10 +17,12 @@ import { ApiError, errorMessage } from '@/lib/api';
 import { formatBytes, type LocalFile, shareRemoteFile } from '@/lib/files';
 import { shortDate } from '@/lib/format';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 const KIND_ICON = { image: 'image', video: 'videocam', audio: 'musical-notes', file: 'document' } as const;
 
 export default function LibraryScreen() {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const library = useLibrary('all');
@@ -96,7 +98,7 @@ export default function LibraryScreen() {
 
   return (
     <Page
-      title='Media library'
+      title={t('Media library')}
       subtitle={subtitle}
       back={() => router.back()}
       actions={
@@ -182,7 +184,7 @@ export default function LibraryScreen() {
       <OptionsDrawer
         visible={uploadMenu}
         onClose={() => setUploadMenu(false)}
-        title='Upload'
+        title={t('Upload')}
         options={[
           { value: 'media', label: 'Photos and videos', icon: <Icon name='images-outline' size={20} color={colors.text} /> },
           { value: 'files', label: 'Documents and other files', icon: <Icon name='document-outline' size={20} color={colors.text} /> },
@@ -195,9 +197,9 @@ export default function LibraryScreen() {
       <ConfirmDrawer
         visible={!!confirmDelete}
         onClose={() => setConfirmDelete(null)}
-        title={confirmDelete && confirmDelete.length > 1 ? `Delete ${confirmDelete.length} files?` : 'Delete file?'}
-        message="Posts that already use these files keep working, but they'll be gone from your library. This can't be undone."
-        confirmLabel='Delete'
+        title={confirmDelete && confirmDelete.length > 1 ? t('Delete {0} files?', confirmDelete.length) : t('Delete file?')}
+        message={t('Posts that already use these files keep working, but they\'ll be gone from your library. This can\'t be undone.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           if (!confirmDelete) return;
@@ -210,15 +212,16 @@ export default function LibraryScreen() {
 }
 
 function StorageMeter({ used, limit, plan }: { used: number; limit: number; plan: string }) {
+  useLanguage();
   const colors = useColors();
   const percent = limit ? Math.min(100, (used / limit) * 100) : 0;
   return (
     <View style={{ gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={{ fontSize: 13, color: colors.text }}>
-          {formatBytes(used)} of {formatBytes(limit)} used
+          {formatBytes(used)}{' '}{t('of')}{' '}{formatBytes(limit)}{' '}{t('used')}
         </Text>
-        <Text style={{ fontSize: 13, color: colors.textMuted }}>{plan} plan</Text>
+        <Text style={{ fontSize: 13, color: colors.textMuted }}>{plan}{' '}{t('plan')}</Text>
       </View>
       <View style={{ height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: colors.surfacePressed }}>
         <View style={{ width: `${percent}%`, height: '100%', backgroundColor: percent > 90 ? colors.danger : colors.primary }} />
@@ -228,6 +231,7 @@ function StorageMeter({ used, limit, plan }: { used: number; limit: number; plan
 }
 
 function Check({ selected }: { selected: boolean }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View
@@ -248,6 +252,7 @@ function Check({ selected }: { selected: boolean }) {
 }
 
 function Thumb({ asset, size }: { asset: MediaAsset; size?: number }) {
+  useLanguage();
   const colors = useColors();
   const kind = assetKind(asset);
   if (kind === 'image') return <Image source={{ uri: asset.url }} style={size ? { width: size, height: size, borderRadius: radius.sm } : { flex: 1 }} contentFit='cover' />;
@@ -259,6 +264,7 @@ function Thumb({ asset, size }: { asset: MediaAsset; size?: number }) {
 }
 
 function GridItem({ asset, selecting, selected, onPress }: { asset: MediaAsset; selecting: boolean; selected: boolean; onPress: () => void }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable
@@ -279,6 +285,7 @@ function GridItem({ asset, selecting, selected, onPress }: { asset: MediaAsset; 
 }
 
 function ListItem({ asset, selecting, selected, onPress }: { asset: MediaAsset; selecting: boolean; selected: boolean; onPress: () => void }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable
@@ -304,6 +311,7 @@ function ListItem({ asset, selecting, selected, onPress }: { asset: MediaAsset; 
 }
 
 function PreviewDrawer({ asset, onClose, onDelete }: { asset: MediaAsset | null; onClose: () => void; onDelete: (asset: MediaAsset) => void }) {
+  useLanguage();
   const colors = useColors();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -347,11 +355,11 @@ function PreviewDrawer({ asset, onClose, onDelete }: { asset: MediaAsset | null;
       )}
       {asset ? (
         <View style={{ gap: space.xs }}>
-          <Detail label='Size' value={asset.size ? formatBytes(asset.size) : '—'} />
-          {asset.width && asset.height ? <Detail label='Dimensions' value={`${asset.width} × ${asset.height}`} /> : null}
-          {asset.duration ? <Detail label='Duration' value={`${Math.round(asset.duration)}s`} /> : null}
-          <Detail label='Added' value={shortDate(asset.createdAt)} />
-          <Detail label='Source' value={asset.source === 'generated' ? 'Generated with AI' : 'Uploaded'} />
+          <Detail label={t('Size')} value={asset.size ? formatBytes(asset.size) : '—'} />
+          {asset.width && asset.height ? <Detail label={t('Dimensions')} value={`${asset.width} × ${asset.height}`} /> : null}
+          {asset.duration ? <Detail label={t('Duration')} value={`${Math.round(asset.duration)}s`} /> : null}
+          <Detail label={t('Added')} value={shortDate(asset.createdAt)} />
+          <Detail label={t('Source')} value={asset.source === 'generated' ? 'Generated with AI' : 'Uploaded'} />
         </View>
       ) : null}
     </Drawer>
@@ -359,11 +367,13 @@ function PreviewDrawer({ asset, onClose, onDelete }: { asset: MediaAsset | null;
 }
 
 function VideoPreview({ url }: { url: string }) {
+  useLanguage();
   const player = useVideoPlayer(url);
   return <VideoView player={player} style={{ height: 320, borderRadius: radius.md }} nativeControls contentFit='contain' />;
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

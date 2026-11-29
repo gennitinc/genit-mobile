@@ -9,6 +9,7 @@ import { Button } from '@/components/ui';
 import { radius, space, useColors } from '@/lib/theme';
 
 import { useChatScreen } from './chat-ui';
+import { t, useLanguage } from '@/lib/i18n';
 
 /**
  * The agent's live browser, with the same native header the web draws over it:
@@ -45,6 +46,7 @@ export function isLiveBrowserUrl(url?: string) {
 }
 
 export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: string }) {
+  useLanguage();
   const colors = useColors();
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const { sendToAgent } = useChatScreen();
@@ -145,9 +147,9 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
       {bridged !== false ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 6, paddingTop: 6 }}>
-            <ToolButton icon='chevron-back' label='Back' onPress={() => command({ type: 'back' })} disabled={disabled} />
-            <ToolButton icon='arrow-forward' label='Forward' onPress={() => command({ type: 'forward' })} disabled={disabled} />
-            <ToolButton icon='refresh' label='Reload' onPress={() => command({ type: 'reload' })} disabled={disabled} />
+            <ToolButton icon='chevron-back' label={t('Back')} onPress={() => command({ type: 'back' })} disabled={disabled} />
+            <ToolButton icon='arrow-forward' label={t('Forward')} onPress={() => command({ type: 'forward' })} disabled={disabled} />
+            <ToolButton icon='refresh' label={t('Reload')} onPress={() => command({ type: 'reload' })} disabled={disabled} />
             <View style={{ flex: 1, height: 34, marginHorizontal: 4, borderRadius: 10, justifyContent: 'center', paddingHorizontal: space.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: editing ? colors.primary : 'transparent' }}>
               <TextInput
                 value={typed ?? currentUrl}
@@ -164,17 +166,17 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
                 autoCorrect={false}
                 keyboardType='url'
                 returnKeyType='go'
-                placeholder='Search or enter address'
+                placeholder={t('Search or enter address')}
                 placeholderTextColor={colors.textFaint}
-                accessibilityLabel='Live browser address'
+                accessibilityLabel={t('Live browser address')}
                 numberOfLines={1}
                 style={{ fontSize: 13, color: colors.text, textAlign: editing ? 'left' : 'center', padding: 0 }}
               />
             </View>
-            <ToolButton icon='open-outline' label='Open in your browser' onPress={openSite} disabled={!currentUrl} />
+            <ToolButton icon='open-outline' label={t('Open in your browser')} onPress={openSite} disabled={!currentUrl} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 6, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            <ToolButton icon={currentDevice.icon} label={`Device: ${currentDevice.label}`} onPress={() => setDeviceMenu(true)} disabled={disabled} />
+            <ToolButton icon={currentDevice.icon} label={t('Device: {0}', currentDevice.label)} onPress={() => setDeviceMenu(true)} disabled={disabled} />
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.sm }}>
               {status === 'live' ? (
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: userInControl ? colors.primary : colors.success }} />
@@ -202,9 +204,9 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
               })}
             >
               <Icon name={userInControl ? 'bot-outline' : 'hand-outline'} size={16} color={userInControl ? colors.text : colors.onPrimary} />
-              <Text style={{ fontSize: 13, fontWeight: '600', color: userInControl ? colors.text : colors.onPrimary }}>{userInControl ? 'Hand back' : 'Take control'}</Text>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: userInControl ? colors.text : colors.onPrimary }}>{userInControl ? t('Hand back') : t('Take control')}</Text>
             </Pressable>
-            <ToolButton icon='terminal-outline' label='Console and network' onPress={() => post({ type: 'devtools' })} active={devtools.open} badge={devtools.open ? 0 : devtools.errors} />
+            <ToolButton icon='terminal-outline' label={t('Console and network')} onPress={() => post({ type: 'devtools' })} active={devtools.open} badge={devtools.open ? 0 : devtools.errors} />
           </View>
 
           {tabs.length > 1 ? (
@@ -218,9 +220,9 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: 200, height: 30, paddingLeft: space.sm, paddingRight: 4, borderRadius: 8, borderWidth: 1, borderColor: tab.active ? colors.primary : colors.border, backgroundColor: tab.active ? colors.surface : 'transparent' }}
                 >
                   <Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 12, color: tab.active ? colors.text : colors.textMuted }}>
-                    {tab.title || tab.url || 'New tab'}
+                    {tab.title || tab.url || t('New tab')}
                   </Text>
-                  <Pressable accessibilityRole='button' accessibilityLabel='Close tab' hitSlop={6} onPress={() => command({ type: 'close-tab', id: tab.id })}>
+                  <Pressable accessibilityRole='button' accessibilityLabel={t('Close tab')} hitSlop={6} onPress={() => command({ type: 'close-tab', id: tab.id })}>
                     <Icon name='close' size={14} color={colors.textMuted} />
                   </Pressable>
                 </Pressable>
@@ -241,19 +243,19 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
                     : 'If the site clears the check, Genit continues on its own. You can also take control.'
                 }`,
                 <View style={{ gap: 6 }}>
-                  {renderStuck ? <Button small variant='secondary' title='Reload' onPress={() => command({ type: 'reload' })} /> : null}
-                  {(renderStuck || state.verificationRejected) && /^https?:\/\//i.test(currentUrl) ? <Button small variant='secondary' title='Open site' onPress={openSite} /> : null}
+                  {renderStuck ? <Button small variant='secondary' title={t('Reload')} onPress={() => command({ type: 'reload' })} /> : null}
+                  {(renderStuck || state.verificationRejected) && /^https?:\/\//i.test(currentUrl) ? <Button small variant='secondary' title={t('Open site')} onPress={openSite} /> : null}
                   {userInControl ? (
-                    <Button small title='I’m done' loading={handingBack} onPress={imDone} />
+                    <Button small title={t('I’m done')} loading={handingBack} onPress={imDone} />
                   ) : (
-                    <Button small variant='secondary' title='Take control' onPress={() => command({ type: 'control', controller: 'user' })} />
+                    <Button small variant='secondary' title={t('Take control')} onPress={() => command({ type: 'control', controller: 'user' })} />
                   )}
                 </View>
               )
             : userInControl && state?.verificationCleared
-              ? banner('checkmark-circle', 'Verification passed. Tap I’m done so Genit can continue.', <Button small title='I’m done' loading={handingBack} onPress={imDone} />)
+              ? banner('checkmark-circle', 'Verification passed. Tap I’m done so Genit can continue.', <Button small title={t('I’m done')} loading={handingBack} onPress={imDone} />)
               : userInControl && state?.handoffReason
-                ? banner('hand-outline', `Genit needs your help: ${state.handoffReason}. Tap I’m done when finished.`, <Button small title='I’m done' loading={handingBack} onPress={imDone} />)
+                ? banner('hand-outline', `Genit needs your help: ${state.handoffReason}. Tap I’m done when finished.`, <Button small title={t('I’m done')} loading={handingBack} onPress={imDone} />)
                 : null}
         </>
       ) : null}
@@ -280,7 +282,7 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
       <OptionsDrawer
         visible={deviceMenu}
         onClose={() => setDeviceMenu(false)}
-        title='Device'
+        title={t('Device')}
         options={DEVICES.flatMap((item) =>
           (item.value === 'desktop' ? [false] : [false, true]).map((landscape) => ({
             value: `${item.value}:${landscape ? 'landscape' : 'portrait'}`,
@@ -300,6 +302,7 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
 }
 
 function ToolButton({ icon, label, onPress, disabled, active, badge }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; active?: boolean; badge?: number }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable

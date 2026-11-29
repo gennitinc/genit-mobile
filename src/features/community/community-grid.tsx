@@ -14,6 +14,7 @@ import { Banner, Button } from '@/components/ui';
 import { radius, space, useColors } from '@/lib/theme';
 
 import type { CommunityItem } from './community-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 /** Until a picture reports its size, tiles hold this shape (the web's 4:5 placeholder). */
 const DEFAULT_RATIO = 4 / 5;
@@ -23,6 +24,7 @@ const DEFAULT_RATIO = 4 / 5;
  * Tapping one opens it in a drawer, where it can be remixed in a new chat.
  */
 export function CommunityGrid({ items }: { items: CommunityItem[] }) {
+  useLanguage();
   const [ratios, setRatios] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<CommunityItem | null>(null);
 
@@ -72,6 +74,7 @@ export function CommunityStrip({
   onEndReached?: () => void;
   loadingMore?: boolean;
 }) {
+  useLanguage();
   const colors = useColors();
   const [width, setWidth] = useState(0);
   const [ratios, setRatios] = useState<Record<string, number>>({});
@@ -148,6 +151,7 @@ function Tile({
   onSize: (ratio: number) => void;
   onPress: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   // A picture that fails (often a dropped connection) shows a placeholder;
   // tapping it tries again instead of opening the design.
@@ -156,7 +160,7 @@ function Tile({
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel={failed ? `${item.alt}. Couldn't load, tap to retry` : item.alt}
+      accessibilityLabel={failed ? t('{0}. Couldn\'t load, tap to retry', item.alt) : item.alt}
       onPress={() => {
         if (!failed) return onPress();
         setFailed(false);
@@ -180,7 +184,7 @@ function Tile({
       {failed ? (
         <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
           <Icon name='refresh' size={22} color={colors.textMuted} />
-          <Text style={{ fontSize: 12, color: colors.textMuted }}>Tap to retry</Text>
+          <Text style={{ fontSize: 12, color: colors.textMuted }}>{t('Tap to retry')}</Text>
         </View>
       ) : null}
       {item.creator && !compact ? <CreatorChip creator={item.creator} overlay /> : null}
@@ -189,6 +193,7 @@ function Tile({
 }
 
 function CreatorChip({ creator, overlay }: { creator: NonNullable<CommunityItem['creator']>; overlay?: boolean }) {
+  useLanguage();
   const colors = useColors();
   const text = overlay ? '#FFFFFF' : colors.text;
   return (
@@ -232,6 +237,7 @@ function CreatorChip({ creator, overlay }: { creator: NonNullable<CommunityItem[
 
 /** The design at full width, its creator, and a way to make your own version. */
 function CommunityPreview({ item, ratio, onClose }: { item: CommunityItem | null; ratio: number; onClose: () => void }) {
+  useLanguage();
   const colors = useColors();
   const client = useQueryClient();
   const [error, setError] = useState('');
@@ -256,7 +262,7 @@ function CommunityPreview({ item, ratio, onClose }: { item: CommunityItem | null
     <Drawer
       visible={!!item}
       onClose={onClose}
-      title='Community design'
+      title={t('Community design')}
       footer={<Button title='Make my version' onPress={remix} />}
     >
       {item ? (
@@ -268,10 +274,10 @@ function CommunityPreview({ item, ratio, onClose }: { item: CommunityItem | null
           />
           {item.creator ? <CreatorChip creator={item.creator} /> : null}
           <ReportButton key={item.id} kind='community' contentId={item.id} />
-          {item.creator?.id ? <Button small variant='ghost' title='Block creator' loading={blocking} onPress={block} /> : null}
+          {item.creator?.id ? <Button small variant='ghost' title={t('Block creator')} loading={blocking} onPress={block} /> : null}
           <Banner message={error} />
           <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>
-            Start a chat with this design as your reference, and Genit will make a version for your brand.
+            {t('Start a chat with this design as your reference, and Genit will make a version for your brand.')}
           </Text>
         </View>
       ) : null}

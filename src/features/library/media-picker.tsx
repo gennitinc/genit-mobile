@@ -12,6 +12,7 @@ import { errorMessage } from '@/lib/api';
 import { radius, space, useColors } from '@/lib/theme';
 
 import { assetKind, type MediaAsset, uploadToLibrary, useLibrary } from './library-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 export type PickedMedia = { url: string; mimeType?: string };
 
@@ -28,6 +29,7 @@ export function MediaPickerDrawer({
   onClose: () => void;
   onPick: (media: PickedMedia[]) => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const library = useLibrary('visual', visible);
@@ -82,7 +84,7 @@ export function MediaPickerDrawer({
     <Drawer
       visible={visible}
       onClose={close}
-      title='Add media'
+      title={t('Add media')}
       tall
       footer={
         <View style={{ flexDirection: 'row', gap: space.sm }}>
@@ -105,7 +107,7 @@ export function MediaPickerDrawer({
       ) : library.isError ? (
         <Banner message={errorMessage(library.error)} />
       ) : assets.length === 0 ? (
-        <Empty icon='images-outline' title='No media yet' message='Upload photos or videos from your device.' />
+        <Empty icon='images-outline' title={t('No media yet')} message={t('Upload photos or videos from your device.')} />
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {assets.map((asset) => {

@@ -1,3 +1,5 @@
+import { locale, t } from './i18n';
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -8,7 +10,7 @@ export function relativeTime(value?: string | number | Date | null) {
   const date = new Date(value);
   const diff = Date.now() - date.getTime();
   if (Number.isNaN(diff)) return '';
-  if (diff < MINUTE) return 'now';
+  if (diff < MINUTE) return t('now');
   if (diff < HOUR) return `${Math.floor(diff / MINUTE)}m`;
   if (diff < DAY) return `${Math.floor(diff / HOUR)}h`;
   if (diff < 7 * DAY) return `${Math.floor(diff / DAY)}d`;
@@ -19,7 +21,7 @@ export function shortDate(value?: string | number | Date | null) {
   if (!value) return '';
   const date = new Date(value);
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(locale(), {
     month: 'short',
     day: 'numeric',
     ...(sameYear ? {} : { year: 'numeric' }),
@@ -28,7 +30,7 @@ export function shortDate(value?: string | number | Date | null) {
 
 export function dateTime(value?: string | number | Date | null) {
   if (!value) return '';
-  return new Date(value).toLocaleString(undefined, {
+  return new Date(value).toLocaleString(locale(), {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
@@ -38,7 +40,7 @@ export function dateTime(value?: string | number | Date | null) {
 
 export function timeOnly(value?: string | number | Date | null) {
   if (!value) return '';
-  return new Date(value).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return new Date(value).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
 }
 
 export function compactNumber(value = 0) {

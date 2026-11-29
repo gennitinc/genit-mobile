@@ -11,6 +11,7 @@ import { platformMeta } from '@/lib/platforms';
 import { radius, space, useColors } from '@/lib/theme';
 
 import type { AgentAttachedFile } from './chat-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 // ─── Screen context ───────────────────────────────────────────────────────────
 
@@ -79,6 +80,7 @@ export function AgentCard({
   children?: ReactNode;
   footer?: ReactNode;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.background, overflow: 'hidden' }}>
@@ -115,12 +117,14 @@ export function AgentCard({
 }
 
 export function CardIcon({ name, tone = 'neutral' }: { name: IconName; tone?: Tone }) {
+  useLanguage();
   const colors = useColors();
   return <Icon name={name} size={15} color={tone === 'success' ? colors.success : colors.textMuted} />;
 }
 
 /** Small "Open ↗" link used inside cards. */
 export function LinkText({ label, url }: { label: string; url?: string | null }) {
+  useLanguage();
   const colors = useColors();
   if (!url) return null;
   return (
@@ -146,6 +150,7 @@ export function CardButton({
   busy?: boolean;
   primary?: boolean;
 }) {
+  useLanguage();
   const colors = useColors();
   const foreground = primary ? colors.onPrimary : colors.text;
   return (
@@ -178,6 +183,7 @@ export function CardButton({
 
 /** A plugin's logo: the given icon, the catalog logo, a built-in icon, or a plug. */
 export function PluginLogo({ icon, label, slug, size = 18 }: { icon?: string; label: string; slug?: string; size?: number }) {
+  useLanguage();
   const colors = useColors();
   const toolkits = useComposioToolkits();
   const [failed, setFailed] = useState(false);
@@ -192,17 +198,18 @@ export function PluginLogo({ icon, label, slug, size = 18 }: { icon?: string; la
         onError={() => setFailed(true)}
         style={{ width: size, height: size, borderRadius: 4 }}
         contentFit='contain'
-        accessibilityLabel={`${label} logo`}
+        accessibilityLabel={t('{0} logo', label)}
       />
     );
   }
   if (builtIn.icon !== 'apps') {
     return <Icon name={builtIn.icon} size={size} color={builtIn.color ?? colors.text} />;
   }
-  return <Icon name='extension-puzzle-outline' size={size} color={colors.textMuted} accessibilityLabel={`${label} plugin`} />;
+  return <Icon name='extension-puzzle-outline' size={size} color={colors.textMuted} accessibilityLabel={t('{0} plugin', label)} />;
 }
 
 export function PluginName({ name, slug }: { name: string; slug?: string }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '50%' }}>

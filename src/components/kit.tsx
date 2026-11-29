@@ -8,6 +8,7 @@ import { errorMessage } from '@/lib/api';
 import { radius, space, useColors } from '@/lib/theme';
 
 import { Button, Field } from './ui';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 export type { IconName };
 
@@ -26,6 +27,7 @@ export function Page({
   /** Shows a back chevron (for pushed screens). */
   back?: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
@@ -39,18 +41,18 @@ export function Page({
           paddingBottom: space.md,
         }}
       >
-        {back ? <IconButton icon='chevron-back' label='Back' onPress={back} /> : null}
+        {back ? <IconButton icon='chevron-back' label={t('Back')} onPress={back} /> : null}
         <View style={{ flex: 1 }}>
           <Text
             accessibilityRole='header'
             numberOfLines={1}
             style={{ fontSize: back ? 22 : 30, fontWeight: '700', letterSpacing: -0.5, color: colors.text }}
           >
-            {title}
+            {tx(title)}
           </Text>
           {subtitle ? (
             <Text numberOfLines={1} style={{ fontSize: 14, color: colors.textMuted }}>
-              {subtitle}
+              {tx(subtitle)}
             </Text>
           ) : null}
         </View>
@@ -76,11 +78,12 @@ export function IconButton({
   disabled?: boolean;
   busy?: boolean;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel={label}
+      accessibilityLabel={tx(label)}
       disabled={disabled || busy}
       onPress={onPress}
       hitSlop={6}
@@ -116,6 +119,7 @@ export function Chip({
   icon?: ReactNode;
   count?: number;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable
@@ -136,7 +140,7 @@ export function Chip({
     >
       {icon}
       <Text style={{ fontSize: 14, fontWeight: active ? '600' : '400', color: active ? colors.selectedText : colors.text }}>
-        {label}
+        {tx(label)}
       </Text>
       {count !== undefined ? (
         <Text style={{ fontSize: 12, color: active ? colors.selectedText : colors.textMuted }}>{count}</Text>
@@ -147,6 +151,7 @@ export function Chip({
 
 /** A horizontally scrolling row of chips that bleeds to the screen edges. */
 export function ChipRow({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  useLanguage();
   return (
     <ScrollView showsVerticalScrollIndicator={false}
       horizontal
@@ -168,6 +173,7 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View
@@ -194,7 +200,7 @@ export function Segmented<T extends string>({
             }}
           >
             <Text style={{ fontSize: 14, fontWeight: active ? '600' : '500', color: active ? colors.text : colors.textMuted }}>
-              {option.label}
+              {tx(option.label)}
             </Text>
             {option.count !== undefined ? (
               <Text style={{ fontSize: 12, color: colors.textFaint }}>{option.count}</Text>
@@ -215,12 +221,13 @@ export function SearchField({
   onChange: (value: string) => void;
   placeholder?: string;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Field
       value={value}
       onChangeText={onChange}
-      placeholder={placeholder}
+      placeholder={tx(placeholder)}
       autoCapitalize='none'
       autoCorrect={false}
       returnKeyType='search'
@@ -231,6 +238,7 @@ export function SearchField({
 }
 
 export function Card({ children, style, onPress }: { children: ReactNode; style?: ViewStyle; onPress?: () => void }) {
+  useLanguage();
   const colors = useColors();
   const base: ViewStyle = { padding: space.lg, gap: space.md, borderRadius: radius.lg, backgroundColor: colors.surface };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
@@ -246,13 +254,14 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
 }
 
 export function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Text
         style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textMuted }}
       >
-        {title}
+        {tx(title)}
       </Text>
       {action}
     </View>
@@ -260,12 +269,13 @@ export function SectionTitle({ title, action }: { title: string; action?: ReactN
 }
 
 export function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexBasis: '47%', flexGrow: 1, gap: 2, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
-      <Text style={{ fontSize: 13, color: colors.textMuted }}>{label}</Text>
+      <Text style={{ fontSize: 13, color: colors.textMuted }}>{tx(label)}</Text>
       <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{value}</Text>
-      {hint ? <Text style={{ fontSize: 12, color: colors.textFaint }}>{hint}</Text> : null}
+      {hint ? <Text style={{ fontSize: 12, color: colors.textFaint }}>{tx(hint)}</Text> : null}
     </View>
   );
 }
@@ -286,6 +296,7 @@ export function Avatar({
   name?: string | null;
   size?: number;
 }) {
+  useLanguage();
   const colors = useColors();
   const [failed, setFailed] = useState<string[]>([]);
   const source = [uri, fallbackUri].find((item): item is string => !!item && !failed.includes(item));
@@ -326,6 +337,7 @@ export function Avatar({
  * dark or transparent logos stay visible in dark mode and wide ones aren't cropped.
  */
 export function OrgLogo({ uri, name, size = 40 }: { uri?: string | null; name?: string | null; size?: number }) {
+  useLanguage();
   const colors = useColors();
   const tile = {
     width: size,
@@ -341,7 +353,7 @@ export function OrgLogo({ uri, name, size = 40 }: { uri?: string | null; name?: 
     const inset = Math.round(size * 0.12);
     return (
       <View style={{ ...tile, backgroundColor: '#FFFFFF' }}>
-        <Image source={{ uri }} style={{ width: size - inset * 2, height: size - inset * 2 }} contentFit='contain' accessibilityLabel={name ? `${name} logo` : undefined} />
+        <Image source={{ uri }} style={{ width: size - inset * 2, height: size - inset * 2 }} contentFit='contain' accessibilityLabel={name ? t('{0} logo', name) : undefined} />
       </View>
     );
   }
@@ -366,11 +378,12 @@ const PILL_TONES = {
 } as const;
 
 export function Pill({ label, tone = 'neutral' }: { label: string; tone?: keyof typeof PILL_TONES }) {
+  useLanguage();
   const colors = useColors();
   const [background, foreground] = PILL_TONES[tone];
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, backgroundColor: colors[background] }}>
-      <Text style={{ fontSize: 12, fontWeight: '600', color: colors[foreground] }}>{label}</Text>
+      <Text style={{ fontSize: 12, fontWeight: '600', color: colors[foreground] }}>{tx(label)}</Text>
     </View>
   );
 }
@@ -395,6 +408,7 @@ export function Row({
   /** Taller rows with more room between them, for menus like More. */
   spacious?: boolean;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable
@@ -415,11 +429,11 @@ export function Row({
       {leading}
       <View style={{ flex: 1, gap: spacious ? 4 : 2 }}>
         <Text numberOfLines={1} style={{ fontSize: 16, color: destructive ? colors.danger : colors.text }}>
-          {title}
+          {tx(title)}
         </Text>
         {subtitle ? (
           <Text numberOfLines={2} style={{ fontSize: 13, color: colors.textMuted }}>
-            {subtitle}
+            {tx(subtitle)}
           </Text>
         ) : null}
       </View>
@@ -439,15 +453,16 @@ export function Empty({
   message?: string;
   action?: { label: string; onPress: () => void };
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xxl, paddingHorizontal: space.page }}>
       <View style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
         <Icon name={icon} size={26} color={colors.textMuted} />
       </View>
-      <Text style={{ fontSize: 17, fontWeight: '600', textAlign: 'center', color: colors.text }}>{title}</Text>
+      <Text style={{ fontSize: 17, fontWeight: '600', textAlign: 'center', color: colors.text }}>{tx(title)}</Text>
       {message ? (
-        <Text style={{ fontSize: 14, lineHeight: 20, textAlign: 'center', color: colors.textMuted }}>{message}</Text>
+        <Text style={{ fontSize: 14, lineHeight: 20, textAlign: 'center', color: colors.textMuted }}>{tx(message)}</Text>
       ) : null}
       {action ? <Button title={action.label} small onPress={action.onPress} /> : null}
     </View>
@@ -455,6 +470,7 @@ export function Empty({
 }
 
 export function Loading() {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ paddingVertical: space.xxl, alignItems: 'center' }}>
@@ -464,10 +480,11 @@ export function Loading() {
 }
 
 export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  useLanguage();
   return (
     <Empty
       icon='cloud-offline-outline'
-      title="Couldn't load this"
+      title={t('Couldn\'t load this')}
       message={errorMessage(error)}
       action={{ label: 'Try again', onPress: onRetry }}
     />
@@ -491,10 +508,11 @@ export function SelectField({
   /** An icon or logo before the value, like a field's leading icon. */
   leading?: ReactNode;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ gap: 6 }}>
-      {label ? <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>{label}</Text> : null}
+      {label ? <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>{tx(label)}</Text> : null}
       <Pressable
         accessibilityRole='button'
         accessibilityLabel={`${label ?? placeholder}: ${value || 'not set'}`}
@@ -513,7 +531,7 @@ export function SelectField({
       >
         {leading}
         <Text numberOfLines={1} style={{ flex: 1, fontSize: 16, color: value ? colors.text : colors.textFaint }}>
-          {value || placeholder}
+          {value || tx(placeholder)}
         </Text>
         <Icon name='chevron-down' size={18} color={colors.textMuted} />
       </Pressable>
@@ -535,6 +553,7 @@ export function Toggle({
   onChange: (value: boolean) => void;
   disabled?: boolean;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable
@@ -545,8 +564,8 @@ export function Toggle({
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: disabled ? 0.5 : 1 }}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ fontSize: 15, color: colors.text }}>{label}</Text>
-        {description ? <Text style={{ fontSize: 13, color: colors.textMuted }}>{description}</Text> : null}
+        <Text style={{ fontSize: 15, color: colors.text }}>{tx(label)}</Text>
+        {description ? <Text style={{ fontSize: 13, color: colors.textMuted }}>{tx(description)}</Text> : null}
       </View>
       <View
         style={{

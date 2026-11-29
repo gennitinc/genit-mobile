@@ -16,6 +16,7 @@ import { WEB_URL } from '@/lib/config';
 import { shareRemoteFile } from '@/lib/files';
 import { money } from '@/lib/format';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 const STEPS = [
   {
@@ -33,6 +34,7 @@ const STEPS = [
 ];
 
 export default function CreatorScreen() {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const enrollment = useQuery({ queryKey: creatorKeys.status, queryFn: getEnrollment });
@@ -67,8 +69,7 @@ export default function CreatorScreen() {
       return (
         <View style={{ gap: space.lg }}>
           <Text style={{ fontSize: 15, lineHeight: 22, color: colors.textMuted }}>
-            If you make content for founders, marketers, or small businesses, or you recommend tools to clients, you can earn a
-            recurring share of the subscriptions you refer.
+            {t('If you make content for founders, marketers, or small businesses, or you recommend tools to clients, you can earn a recurring share of the subscriptions you refer.')}
           </Text>
           {STEPS.map((step, index) => (
             <View key={step.title} style={{ flexDirection: 'row', gap: space.md }}>
@@ -76,13 +77,13 @@ export default function CreatorScreen() {
                 <Text style={{ fontSize: 14, fontWeight: '700', color: colors.selectedText }}>{index + 1}</Text>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{step.title}</Text>
-                <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>{step.description}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{tx(step.title)}</Text>
+                <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>{tx(step.description)}</Text>
               </View>
             </View>
           ))}
-          <Button title='Join the program' loading={join.isPending} onPress={() => join.mutate()} />
-          <Button title='Read the terms' variant='ghost' small onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/legal/terms-of-service`)} />
+          <Button title={t('Join the program')} loading={join.isPending} onPress={() => join.mutate()} />
+          <Button title={t('Read the terms')} variant='ghost' small onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/legal/terms-of-service`)} />
         </View>
       );
     }
@@ -95,36 +96,36 @@ export default function CreatorScreen() {
     return (
       <View style={{ gap: space.lg }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <Stat label='Total revenue' value={money(s.totalRevenue)} hint={s.revenueChange ? `${s.revenueChange > 0 ? '+' : ''}${s.revenueChange}% from last month` : undefined} />
-          <Stat label='Supporters' value={s.totalSupporters} hint={`${s.activeSupporters} active · ${s.expiringSupporters} expiring`} />
-          <Stat label='Revenue share' value={`${s.revenueShare}%`} hint='Earned on every supported plan' />
+          <Stat label={t('Total revenue')} value={money(s.totalRevenue)} hint={s.revenueChange ? t('{0}{1}% from last month', s.revenueChange > 0 ? '+' : '', s.revenueChange) : undefined} />
+          <Stat label={t('Supporters')} value={s.totalSupporters} hint={t('{0} active · {1} expiring', s.activeSupporters, s.expiringSupporters)} />
+          <Stat label={t('Revenue share')} value={`${s.revenueShare}%`} hint={t('Earned on every supported plan')} />
         </View>
 
         <Card>
-          <SectionTitle title='Share your link' />
+          <SectionTitle title={t('Share your link')} />
           <Text selectable style={{ fontSize: 14, color: colors.text }}>
             {s.referralLink}
           </Text>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button title={copied === 'link' ? 'Copied' : 'Copy link'} small flex onPress={() => run(() => copy(s.referralLink, 'link'))} />
-            <Button title='Share' variant='secondary' small flex onPress={() => run(() => Share.share({ message: `Join me on Genit: ${s.referralLink}`, url: s.referralLink }))} />
+            <Button title={copied === 'link' ? t('Copied') : t('Copy link')} small flex onPress={() => run(() => copy(s.referralLink, 'link'))} />
+            <Button title={t('Share')} variant='secondary' small flex onPress={() => run(() => Share.share({ message: `Join me on Genit: ${s.referralLink}`, url: s.referralLink }))} />
           </View>
           <View style={{ alignItems: 'center', gap: space.sm, paddingTop: space.sm }}>
             <Image
               source={{ uri: qrImageUrl(s.referralLink) }}
               style={{ width: 180, height: 180, borderRadius: radius.sm, backgroundColor: '#FFFFFF' }}
-              accessibilityLabel='QR code for your referral link'
+              accessibilityLabel={t('QR code for your referral link')}
             />
             <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <Button title='Save QR code' variant='secondary' small onPress={() => run(() => shareRemoteFile(qrImageUrl(s.referralLink), 'genit-referral-qr.png'))} />
-              <Button title={copied === 'embed' ? 'Copied' : 'Copy embed'} variant='secondary' small onPress={() => run(() => copy(embedCode(s.referralLink), 'embed'))} />
+              <Button title={t('Save QR code')} variant='secondary' small onPress={() => run(() => shareRemoteFile(qrImageUrl(s.referralLink), 'genit-referral-qr.png'))} />
+              <Button title={copied === 'embed' ? t('Copied') : t('Copy embed')} variant='secondary' small onPress={() => run(() => copy(embedCode(s.referralLink), 'embed'))} />
             </View>
           </View>
         </Card>
 
         {s.totalSupporters > 0 ? (
           <Card>
-            <SectionTitle title='Supporters' />
+            <SectionTitle title={t('Supporters')} />
             <BarList
               items={[
                 { label: 'Supporting more than 7 days', value: s.activeSupporters },
@@ -135,16 +136,16 @@ export default function CreatorScreen() {
         ) : null}
 
         <View style={{ gap: space.sm }}>
-          <SectionTitle title='Top supporters' />
+          <SectionTitle title={t('Top supporters')} />
           {s.referredUsers.length === 0 ? (
-            <Empty icon='people-outline' title='No supporters yet' message='Share your link to start earning.' />
+            <Empty icon='people-outline' title={t('No supporters yet')} message={t('Share your link to start earning.')} />
           ) : (
             <View style={{ marginHorizontal: -space.page }}>
               {s.referredUsers.map((person) => (
                 <Row
                   key={person._id}
                   title={person.username}
-                  subtitle={`${person.daysActive} day${person.daysActive === 1 ? '' : 's'} active`}
+                  subtitle={t('{0} day{1} active', person.daysActive, person.daysActive === 1 ? '' : 's')}
                   leading={<Avatar uri={person.userdp} name={person.username} size={36} />}
                   trailing={<Pill label={person.isActive ? 'Active' : 'New'} tone={person.isActive ? 'success' : 'neutral'} />}
                 />
@@ -158,7 +159,7 @@ export default function CreatorScreen() {
 
   return (
     <Page
-      title={enrollment.data ? 'Creator dashboard' : 'Creators Program'}
+      title={enrollment.data ? t('Creator dashboard') : t('Creators Program')}
       back={() => router.back()}
       actions={enrollment.data ? <IconButton icon='refresh' label='Refresh' busy={stats.isFetching} onPress={() => void refresh()} /> : undefined}
     >

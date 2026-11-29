@@ -24,6 +24,7 @@ import { getSocket } from '@/lib/socket';
 import { radius, space, useColors } from '@/lib/theme';
 
 import { humanizeKey, useChatScreen } from './chat-ui';
+import { t, useLanguage } from '@/lib/i18n';
 
 const NODE_LABELS: Record<string, string> = {
   trigger: 'Trigger',
@@ -109,6 +110,7 @@ function subtitle(node: AutomationNode) {
  * edited, deleted and dry-run; new steps come from the add menu or from Genit.
  */
 export function AutomationPreview({ projectId }: { projectId: string }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const { prefillComposer } = useChatScreen();
@@ -160,9 +162,9 @@ export function AutomationPreview({ projectId }: { projectId: string }) {
   if (!nodes.length) {
     return (
       <View style={{ flex: 1, paddingHorizontal: space.page, gap: space.md }}>
-        <Empty icon='git-network-outline' title='No steps yet' message='Add a trigger and the actions that follow, or ask Genit to build it.' />
-        <Button title='Add a step' icon={<Icon name='add' size={18} color={colors.onPrimary} />} onPress={() => setAdding(true)} />
-        {prefillComposer ? <Button title='Ask Genit to add a step' variant='secondary' onPress={addStep} /> : null}
+        <Empty icon='git-network-outline' title={t('No steps yet')} message={t('Add a trigger and the actions that follow, or ask Genit to build it.')} />
+        <Button title={t('Add a step')} icon={<Icon name='add' size={18} color={colors.onPrimary} />} onPress={() => setAdding(true)} />
+        {prefillComposer ? <Button title={t('Ask Genit to add a step')} variant='secondary' onPress={addStep} /> : null}
         {addDrawer}
       </View>
     );
@@ -199,13 +201,13 @@ export function AutomationPreview({ projectId }: { projectId: string }) {
       <Pressable
         accessibilityRole='switch'
         accessibilityState={{ checked: enabled, disabled: toggling }}
-        accessibilityLabel={enabled ? 'Active. Turn off' : 'Paused. Turn on'}
+        accessibilityLabel={enabled ? t('Active. Turn off') : t('Paused. Turn on')}
         disabled={toggling}
         onPress={() => toggleActive(!enabled)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: enabled ? colors.successSurface : colors.surface }}
       >
         {toggling ? <ActivityIndicator size='small' /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: enabled ? colors.success : colors.textFaint }} />}
-        <Text style={{ fontSize: 13, fontWeight: '600', color: enabled ? colors.success : colors.textMuted }}>{enabled ? 'Active' : 'Paused'}</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: enabled ? colors.success : colors.textMuted }}>{enabled ? t('Active') : t('Paused')}</Text>
       </Pressable>
     </View>
   );
@@ -233,19 +235,19 @@ export function AutomationPreview({ projectId }: { projectId: string }) {
               <StepEditor key={node.id} projectId={projectId} node={node} onChanged={refresh} />
               {outgoing.length ? (
                 <View style={{ gap: space.sm }}>
-                  <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>Leads to</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{t('Leads to')}</Text>
                   {outgoing.map((edge) => {
                     const target = nodes.find((item) => item.id === edge.target);
                     return (
                       <View key={edge.id || `${edge.source}-${edge.target}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                        {edge.sourceHandle ? <Pill label={edge.sourceHandle === 'true' ? 'If true' : edge.sourceHandle === 'false' ? 'If false' : edge.sourceHandle} /> : null}
+                        {edge.sourceHandle ? <Pill label={edge.sourceHandle === 'true' ? t('If true') : edge.sourceHandle === 'false' ? t('If false') : edge.sourceHandle} /> : null}
                         <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, color: colors.text }}>
                           {String(target?.data?.title || NODE_LABELS[target?.type ?? ''] || 'Step')}
                         </Text>
                         <Button
                           small
                           variant='ghost'
-                          title='Disconnect'
+                          title={t('Disconnect')}
                           icon={<Icon name='unlink-outline' size={16} color={colors.text} />}
                           onPress={async () => {
                             try {
@@ -275,9 +277,9 @@ export function AutomationPreview({ projectId }: { projectId: string }) {
     <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps='handled' contentContainerStyle={{ paddingHorizontal: space.page, paddingBottom: space.xxl, gap: space.md }}>
       <View style={{ marginHorizontal: -space.page }}>{header}</View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Pill label={ready ? 'Ready' : `${issues.size} ${issues.size === 1 ? 'step needs' : 'steps need'} attention`} tone={ready ? 'success' : 'danger'} />
-        <Pill label={`${nodes.length} steps`} />
-        <Pill label={`${edges.length} connections`} />
+        <Pill label={ready ? t('Ready') : t('{0} {1} attention', issues.size, issues.size === 1 ? 'step needs' : 'steps need')} tone={ready ? 'success' : 'danger'} />
+        <Pill label={t('{0} steps', nodes.length)} />
+        <Pill label={t('{0} connections', edges.length)} />
         {graph.isFetching ? <ActivityIndicator size='small' /> : null}
       </View>
       {error ? <Text style={{ fontSize: 13, color: colors.danger }}>{error}</Text> : null}
@@ -297,8 +299,8 @@ export function AutomationPreview({ projectId }: { projectId: string }) {
         ))}
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <Button flex title='Add step' icon={<Icon name='add' size={18} color={colors.onPrimary} />} onPress={() => setAdding(true)} />
-        {prefillComposer ? <Button flex title='Ask Genit' variant='secondary' icon={<Icon name='ai-enhance' size={18} color={colors.text} />} onPress={addStep} /> : null}
+        <Button flex title={t('Add step')} icon={<Icon name='add' size={18} color={colors.onPrimary} />} onPress={() => setAdding(true)} />
+        {prefillComposer ? <Button flex title={t('Ask Genit')} variant='secondary' icon={<Icon name='ai-enhance' size={18} color={colors.text} />} onPress={addStep} /> : null}
       </View>
       {addDrawer}
     </ScrollView>
@@ -322,6 +324,7 @@ function StepRow({
   onToggle: () => void;
   onChanged: () => Promise<unknown>;
 }) {
+  useLanguage();
   const colors = useColors();
   const { node } = step;
   const data = (node.data ?? {}) as Record<string, any>;
@@ -341,7 +344,7 @@ function StepRow({
         <Pressable accessibilityRole='button' accessibilityState={{ expanded }} accessibilityLabel={`${title}, ${subtitle(node)}`} onPress={onToggle} style={{ gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: colors.text }}>{title}</Text>
-            {node.type === 'trigger' && data.isActive === false ? <Pill label='Off' /> : null}
+            {node.type === 'trigger' && data.isActive === false ? <Pill label={t('Off')} /> : null}
             <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textMuted} />
           </View>
           <Text style={{ fontSize: 13, color: colors.textMuted }}>{subtitle(node)}</Text>
@@ -364,6 +367,7 @@ function StepRow({
 }
 
 function StepEditor({ projectId, node, onChanged }: { projectId: string; node: AutomationNode; onChanged: () => Promise<unknown> }) {
+  useLanguage();
   const colors = useColors();
   const data = (node.data ?? {}) as Record<string, any>;
   const typed = TYPED_STEPS.has(node.type ?? '');
@@ -430,9 +434,9 @@ function StepEditor({ projectId, node, onChanged }: { projectId: string; node: A
     <View style={{ marginTop: space.sm, padding: space.md, gap: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
       {typed ? (
         <>
-          <Field label='Name' value={String(draft.title ?? '')} onChangeText={(text) => patch({ title: text })} />
+          <Field label={t('Name')} value={String(draft.title ?? '')} onChangeText={(text) => patch({ title: text })} />
           <StepFields node={node} draft={draft} set={patch} />
-          <Field label='Notes' value={String(draft.description ?? '')} multiline placeholder='What this step is for' onChangeText={(text) => patch({ description: text })} />
+          <Field label={t('Notes')} value={String(draft.description ?? '')} multiline placeholder={t('What this step is for')} onChangeText={(text) => patch({ description: text })} />
         </>
       ) : editable.length ? (
         editable.map(([key]) => (
@@ -446,7 +450,7 @@ function StepEditor({ projectId, node, onChanged }: { projectId: string; node: A
           />
         ))
       ) : (
-        <Text style={{ fontSize: 13, color: colors.textMuted }}>This step has no text settings. Ask Genit to change it.</Text>
+        <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('This step has no text settings. Ask Genit to change it.')}</Text>
       )}
       {readOnly.map(([key, value]) => (
         <View key={key} style={{ gap: 2 }}>
@@ -457,18 +461,18 @@ function StepEditor({ projectId, node, onChanged }: { projectId: string; node: A
         </View>
       ))}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {typed || editable.length ? <Button small title='Save' onPress={save} loading={busy === 'save'} disabled={!dirty || !!busy} /> : null}
-        <Button small variant='secondary' title='Dry run from here' onPress={dryRun} loading={busy === 'run'} disabled={!!busy} icon={<Icon name='play-outline' size={16} color={colors.text} />} />
+        {typed || editable.length ? <Button small title={t('Save')} onPress={save} loading={busy === 'save'} disabled={!dirty || !!busy} /> : null}
+        <Button small variant='secondary' title={t('Dry run from here')} onPress={dryRun} loading={busy === 'run'} disabled={!!busy} icon={<Icon name='play-outline' size={16} color={colors.text} />} />
         {confirmDelete ? (
           <>
-            <Button small variant='dangerSolid' title='Delete step' onPress={remove} loading={busy === 'delete'} disabled={!!busy} />
-            <Button small variant='ghost' title='Cancel' onPress={() => setConfirmDelete(false)} />
+            <Button small variant='dangerSolid' title={t('Delete step')} onPress={remove} loading={busy === 'delete'} disabled={!!busy} />
+            <Button small variant='ghost' title={t('Cancel')} onPress={() => setConfirmDelete(false)} />
           </>
         ) : (
-          <Button small variant='danger' title='Delete' onPress={() => setConfirmDelete(true)} disabled={!!busy} />
+          <Button small variant='danger' title={t('Delete')} onPress={() => setConfirmDelete(true)} disabled={!!busy} />
         )}
       </View>
-      <Text style={{ fontSize: 12, color: colors.textMuted }}>Dry runs cost no credits: nothing is generated or published.</Text>
+      <Text style={{ fontSize: 12, color: colors.textMuted }}>{t('Dry runs cost no credits: nothing is generated or published.')}</Text>
       {notice ? <Text style={{ fontSize: 13, color: colors.textMuted }}>{notice}</Text> : null}
       {result ? (
         <View style={{ gap: 4, padding: space.sm, borderRadius: radius.sm, backgroundColor: result.ok ? colors.successSurface : colors.dangerSurface }}>

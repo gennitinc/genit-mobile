@@ -12,6 +12,7 @@ import { errorMessage } from '@/lib/api';
 import { radius, space, useColors } from '@/lib/theme';
 
 import { ADD_MENU, newStepData, newStepId, type StepOption } from './step-catalog';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 type Edge = { id?: string; source?: string; target?: string; sourceHandle?: string | null };
 
@@ -50,6 +51,7 @@ export async function insertStep(projectId: string, option: StepOption) {
  * actions first, then every built-in trigger, action and logic step.
  */
 export function AddStepDrawer({ projectId, visible, onClose, onAdded }: { projectId: string; visible: boolean; onClose: () => void; onAdded: (nodeId: string) => void }) {
+  useLanguage();
   const colors = useColors();
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -70,11 +72,11 @@ export function AddStepDrawer({ projectId, visible, onClose, onAdded }: { projec
     const connected: StepOption[] = [...apps.values()].flatMap((app) => {
       const initialData = { composioToolkit: app.slug, composioToolkitName: app.name, composioLogo: app.logo, connectionToolkit: app.slug };
       return [
-        { type: 'trigger', subtype: 'composio_event', label: `${app.name} event`, icon: 'flash-outline', platform: app.slug, logo: app.logo, initialData: { ...initialData, title: `${app.name} event` } },
-        { type: 'action', subtype: 'composio_action', label: `${app.name} action`, icon: 'send-outline', platform: app.slug, logo: app.logo, initialData: { ...initialData, title: `${app.name} action` } },
+        { type: 'trigger', subtype: 'composio_event', label: t('{0} event', app.name), icon: 'flash-outline', platform: app.slug, logo: app.logo, initialData: { ...initialData, title: t('{0} event', app.name) } },
+        { type: 'action', subtype: 'composio_action', label: t('{0} action', app.name), icon: 'send-outline', platform: app.slug, logo: app.logo, initialData: { ...initialData, title: t('{0} action', app.name) } },
       ] as StepOption[];
     });
-    const all = [...(connected.length ? [{ label: 'Connected apps', items: connected }] : []), ...ADD_MENU];
+    const all = [...(connected.length ? [{ label: t('Connected apps'), items: connected }] : []), ...ADD_MENU];
     const query = search.trim().toLowerCase();
     if (!query) return all;
     return all.map((section) => ({ ...section, items: section.items.filter((item) => item.label.toLowerCase().includes(query) || section.label.toLowerCase().includes(query)) })).filter((section) => section.items.length);
@@ -97,13 +99,13 @@ export function AddStepDrawer({ projectId, visible, onClose, onAdded }: { projec
   };
 
   return (
-    <Drawer visible={visible} onClose={onClose} title='Add a step' tall>
+    <Drawer visible={visible} onClose={onClose} title={t('Add a step')} tall>
       <View style={{ gap: space.md }}>
-        <SearchField value={search} onChange={setSearch} placeholder='Search steps' />
+        <SearchField value={search} onChange={setSearch} placeholder={t('Search steps')} />
         {error ? <Text style={{ fontSize: 13, color: colors.danger }}>{error}</Text> : null}
         {sections.map((section) => (
           <View key={section.label} style={{ gap: 4 }}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase' }}>{section.label}</Text>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase' }}>{tx(section.label)}</Text>
             {section.items.map((item) => {
               const key = `${item.type}:${item.subtype ?? ''}:${item.label}`;
               const logo = item.logo;
@@ -111,7 +113,7 @@ export function AddStepDrawer({ projectId, visible, onClose, onAdded }: { projec
                 <Pressable
                   key={key}
                   accessibilityRole='button'
-                  accessibilityLabel={`Add ${item.label}`}
+                  accessibilityLabel={t('Add {0}', item.label)}
                   disabled={!!busy}
                   onPress={() => add(item)}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.sm, borderRadius: radius.md, backgroundColor: pressed ? colors.surfacePressed : 'transparent' })}
@@ -125,14 +127,14 @@ export function AddStepDrawer({ projectId, visible, onClose, onAdded }: { projec
                       <Icon name={item.icon} size={18} color={colors.text} />
                     )}
                   </View>
-                  <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>{item.label}</Text>
+                  <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>{tx(item.label)}</Text>
                   {busy === key ? <ActivityIndicator size='small' /> : <Icon name='add' size={18} color={colors.textMuted} />}
                 </Pressable>
               );
             })}
           </View>
         ))}
-        {!sections.length ? <Text style={{ fontSize: 14, color: colors.textMuted }}>No steps match “{search}”.</Text> : null}
+        {!sections.length ? <Text style={{ fontSize: 14, color: colors.textMuted }}>{t('No steps match “')}{search}”.</Text> : null}
       </View>
     </Drawer>
   );

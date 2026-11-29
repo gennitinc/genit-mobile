@@ -20,6 +20,7 @@ import {
   markRead,
   updateConversation,
 } from './inbox-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Action =
   | 'read'
@@ -61,6 +62,7 @@ export function ConversationActions({
   onDeleted?: () => void;
   onError: (message: string) => void;
 }) {
+  useLanguage();
   const queryClient = useQueryClient();
   const { integrations } = useIntegrations();
   const [next, setNext] = useState<'contact' | 'clear' | 'delete' | null>(null);
@@ -111,29 +113,29 @@ export function ConversationActions({
   };
 
   const options: DrawerOption<Action>[] = [
-    ...(conversation.unreadCount > 0 ? [{ value: 'read' as const, label: 'Mark as read' }] : []),
+    ...(conversation.unreadCount > 0 ? [{ value: 'read' as const, label: t('Mark as read') }] : []),
     conversation.status === 'resolved'
-      ? { value: 'reopen', label: 'Reopen' }
-      : { value: 'resolve', label: 'Resolve', description: 'Archives the thread in Gmail and Outlook too' },
-    ...(conversation.status === 'snoozed' ? [{ value: 'reopen' as const, label: 'Unsnooze' }] : [{ value: 'snooze' as const, label: 'Snooze' }]),
+      ? { value: 'reopen', label: t('Reopen') }
+      : { value: 'resolve', label: t('Resolve'), description: t('Archives the thread in Gmail and Outlook too') },
+    ...(conversation.status === 'snoozed' ? [{ value: 'reopen' as const, label: t('Unsnooze') }] : [{ value: 'snooze' as const, label: t('Snooze') }]),
     { value: 'pin', label: conversation.isPinned ? 'Unpin' : 'Pin to top' },
     { value: 'mute', label: conversation.isMuted ? 'Unmute' : 'Mute' },
     { value: 'block', label: conversation.isBlocked ? 'Unblock' : 'Block' },
-    ...(handoff ? [{ value: 'resumeAi' as const, label: 'Resume AI auto-reply', description: handoff }] : []),
+    ...(handoff ? [{ value: 'resumeAi' as const, label: t('Resume AI auto-reply'), description: handoff }] : []),
     ...(account
       ? [
           {
             value: 'autoReply' as const,
             label: autoReply ? 'Turn off AI auto-reply' : 'Turn on AI auto-reply',
-            description: `For every conversation on ${accountLabel(account)}`,
+            description: t('For every conversation on {0}', accountLabel(account)),
           },
         ]
       : []),
-    { value: 'contact', label: 'Contact details' },
-    ...(onCall ? [{ value: 'call' as const, label: 'Call' }] : []),
-    { value: 'export', label: 'Export chat' },
-    { value: 'clear', label: 'Clear chat' },
-    { value: 'delete', label: 'Delete conversation' },
+    { value: 'contact', label: t('Contact details') },
+    ...(onCall ? [{ value: 'call' as const, label: t('Call') }] : []),
+    { value: 'export', label: t('Export chat') },
+    { value: 'clear', label: t('Clear chat') },
+    { value: 'delete', label: t('Delete conversation') },
   ];
   // Reopen can appear twice for a snoozed-and-resolved edge; keep the first.
   const unique = options.filter((option, index) => options.findIndex((other) => other.value === option.value) === index);
@@ -145,9 +147,9 @@ export function ConversationActions({
       <ConfirmDrawer
         visible={next === 'clear'}
         onClose={() => setNext(null)}
-        title='Clear chat?'
-        message={`This removes the message history with ${conversation.customerName} from Genit. New messages still arrive. This can't be undone.`}
-        confirmLabel='Clear chat'
+        title={t('Clear chat?')}
+        message={t('This removes the message history with {0} from Genit. New messages still arrive. This can\'t be undone.', conversation.customerName)}
+        confirmLabel={t('Clear chat')}
         destructive
         onConfirm={async () => {
           await clearConversation(conversation._id);
@@ -158,9 +160,9 @@ export function ConversationActions({
       <ConfirmDrawer
         visible={next === 'delete'}
         onClose={() => setNext(null)}
-        title='Delete conversation?'
-        message={`The conversation with ${conversation.customerName} and its messages are removed from Genit. This can't be undone.`}
-        confirmLabel='Delete'
+        title={t('Delete conversation?')}
+        message={t('The conversation with {0} and its messages are removed from Genit. This can\'t be undone.', conversation.customerName)}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           await deleteConversation(conversation._id);

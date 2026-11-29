@@ -7,9 +7,11 @@ import { PullRefresh } from '@/components/pull-refresh';
 import { communityItems, useCommunity } from '@/features/community/community-api';
 import { CommunityGrid } from '@/features/community/community-grid';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 /** Every design the community has published, newest first, like the web gallery. */
 export default function CommunityScreen() {
+  useLanguage();
   const colors = useColors();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
@@ -28,7 +30,7 @@ export default function CommunityScreen() {
   };
 
   return (
-    <Page title='Community' back={() => (router.canGoBack() ? router.back() : router.replace('/home'))}>
+    <Page title={t('Community')} back={() => (router.canGoBack() ? router.back() : router.replace('/home'))}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
@@ -41,13 +43,13 @@ export default function CommunityScreen() {
         }}
         contentContainerStyle={{ paddingHorizontal: space.page, paddingBottom: space.xxl, gap: space.md }}
       >
-        <SearchField value={query} onChange={setQuery} placeholder='Search designs' />
+        <SearchField value={query} onChange={setQuery} placeholder={t('Search designs')} />
         {feed.isLoading ? (
           <Loading />
         ) : feed.isError && !items.length ? (
           <LoadError error={feed.error} onRetry={() => feed.refetch()} />
         ) : !items.length ? (
-          <Empty icon='images-outline' title={search ? 'No designs match' : 'Nothing published yet'} message={search ? 'Try another word.' : undefined} />
+          <Empty icon='images-outline' title={search ? t('No designs match') : t('Nothing published yet')} message={search ? t('Try another word.') : undefined} />
         ) : (
           <CommunityGrid items={items} />
         )}

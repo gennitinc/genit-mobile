@@ -33,6 +33,7 @@ import {
   withTimeContext,
 } from './chat-api';
 import { setChatPrefs, useChatPrefs } from './chat-prefs';
+import { t, useLanguage } from '@/lib/i18n';
 
 export type SendInput = {
   /** What the person typed, with the device's time appended for the agent. */
@@ -92,6 +93,7 @@ export function useAgentModels() {
 }
 
 export function Composer({ value, onChangeText, placeholder = 'Ask Genit anything…', onSend, running, onStop, blocked, autoFocus, inspiration, onRemoveInspiration }: Props) {
+  useLanguage();
   const colors = useColors();
   const { user } = useAuth();
   const prefs = useChatPrefs();
@@ -232,12 +234,12 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
         <Icon name='flash' size={12} color={colors.success} />
         <Text style={{ flex: 1, fontSize: 12, color: colors.textMuted }}>
-          {typeof credits === 'number' ? `${credits.toLocaleString()} credits left` : ' '}
+          {typeof credits === 'number' ? t('{0} credits left', credits.toLocaleString()) : ' '}
         </Text>
-        {blocked ? <Text style={{ fontSize: 12, color: '#B45309' }}>Answer above to continue</Text> : null}
+        {blocked ? <Text style={{ fontSize: 12, color: '#B45309' }}>{t('Answer above to continue')}</Text> : null}
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel={prefs.useBrand ? 'Brand identity on' : 'Brand identity off'}
+          accessibilityLabel={prefs.useBrand ? t('Brand identity on') : t('Brand identity off')}
           hitSlop={8}
           onPress={() => setSheet('brand')}
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.6 : 1 })}
@@ -251,7 +253,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
           ) : (
             <Icon name='color-palette-outline' size={14} color={colors.textMuted} />
           )}
-          <Text style={{ fontSize: 12, color: colors.textMuted }}>{prefs.useBrand ? 'Brand on' : 'Brand off'}</Text>
+          <Text style={{ fontSize: 12, color: colors.textMuted }}>{prefs.useBrand ? t('Brand on') : t('Brand off')}</Text>
         </Pressable>
       </View>
 
@@ -264,10 +266,10 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, padding: 4, paddingRight: 8, borderRadius: radius.sm, backgroundColor: colors.surface }}>
                 <Image source={{ uri: inspiration }} style={{ width: 28, height: 28, borderRadius: 4 }} />
                 <Text numberOfLines={1} style={{ maxWidth: 110, fontSize: 12, color: colors.text }}>
-                  Inspiration
+                  {t('Inspiration')}
                 </Text>
                 {onRemoveInspiration ? (
-                  <Pressable accessibilityRole='button' accessibilityLabel='Remove inspiration' hitSlop={8} onPress={onRemoveInspiration}>
+                  <Pressable accessibilityRole='button' accessibilityLabel={t('Remove inspiration')} hitSlop={8} onPress={onRemoveInspiration}>
                     <Icon name='close-circle' size={16} color={colors.textMuted} />
                   </Pressable>
                 ) : null}
@@ -283,7 +285,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
                 <Text numberOfLines={1} style={{ maxWidth: 110, fontSize: 12, color: colors.text }}>
                   {file.name}
                 </Text>
-                <Pressable accessibilityRole='button' accessibilityLabel={`Remove ${file.name}`} hitSlop={8} onPress={() => setFiles((current) => current.filter((_, i) => i !== index))}>
+                <Pressable accessibilityRole='button' accessibilityLabel={t('Remove {0}', file.name)} hitSlop={8} onPress={() => setFiles((current) => current.filter((_, i) => i !== index))}>
                   <Icon name='close-circle' size={16} color={colors.textMuted} />
                 </Pressable>
               </View>
@@ -304,11 +306,11 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
         />
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <ToolButton icon='add' label='Attach files' onPress={() => setSheet('attach')} disabled={sending || files.length >= MAX_ATTACHMENTS} filled />
+          <ToolButton icon='add' label={t('Attach files')} onPress={() => setSheet('attach')} disabled={sending || files.length >= MAX_ATTACHMENTS} filled />
           {models.length ? (
             <Pressable
               accessibilityRole='button'
-              accessibilityLabel={`Model: ${selected?.name}`}
+              accessibilityLabel={t('Model: {0}', selected?.name)}
               onPress={() => setSheet('model')}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 34, paddingHorizontal: 10, borderRadius: radius.full, backgroundColor: colors.surface }}
             >
@@ -322,11 +324,11 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
           <View style={{ flex: 1 }} />
           {/* Shown once there's something to improve, to keep the bar light. */}
           {value.trim().length >= 2 ? (
-            <ToolButton icon='ai-enhance' label='Enhance with AI' onPress={enhance} busy={enhancing} disabled={sending} />
+            <ToolButton icon='ai-enhance' label={t('Enhance with AI')} onPress={enhance} busy={enhancing} disabled={sending} />
           ) : null}
           <Pressable
             accessibilityRole='button'
-            accessibilityLabel={showStop ? 'Stop Genit' : 'Send message'}
+            accessibilityLabel={showStop ? t('Stop Genit') : t('Send message')}
             disabled={showStop ? stopping : disabledSend}
             onPress={showStop ? stop : send}
             style={{
@@ -353,7 +355,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
       <OptionsDrawer
         visible={sheet === 'attach'}
         onClose={() => setSheet(null)}
-        title='Attach'
+        title={t('Attach')}
         options={ATTACH_OPTIONS.map((option) => ({
           value: option.value,
           label: option.label,
@@ -365,7 +367,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
       <OptionsDrawer
         visible={sheet === 'model'}
         onClose={() => setSheet(null)}
-        title='Agent model'
+        title={t('Agent model')}
         value={selected?._id}
         options={models.map((model) => ({ value: model._id, label: model.name, description: model.description, icon: <ModelIcon model={model} size={22} /> }))}
         onSelect={(id) => {
@@ -379,6 +381,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
 }
 
 function ToolButton({ icon, label, onPress, disabled, busy, filled }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; busy?: boolean; filled?: boolean }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable
@@ -395,6 +398,7 @@ function ToolButton({ icon, label, onPress, disabled, busy, filled }: { icon: Ic
 }
 
 function ModelIcon({ model, size = 15 }: { model?: AgentModel; size?: number }) {
+  useLanguage();
   const colors = useColors();
   if (model?.icon && /^https?:\/\//.test(model.icon)) {
     return <Image source={{ uri: model.icon }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit='contain' />;
@@ -404,6 +408,7 @@ function ModelIcon({ model, size = 15 }: { model?: AgentModel; size?: number }) 
 
 /** The organization's brand, and whether Genit should apply it to this chat. */
 export function BrandDrawer({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  useLanguage();
   const colors = useColors();
   const { user } = useAuth();
   const prefs = useChatPrefs();
@@ -425,7 +430,7 @@ export function BrandDrawer({ visible, onClose }: { visible: boolean; onClose: (
     <Drawer
       visible={visible}
       onClose={onClose}
-      title='Brand identity'
+      title={t('Brand identity')}
       footer={
         <Button
           title={hasBrand ? 'Edit brand' : 'Add your brand'}
@@ -440,8 +445,8 @@ export function BrandDrawer({ visible, onClose }: { visible: boolean; onClose: (
     >
       <View style={{ gap: space.lg }}>
         <Toggle
-          label='Apply brand identity'
-          description='Genit uses your colors, voice and details in what it creates.'
+          label={t('Apply brand identity')}
+          description={t('Genit uses your colors, voice and details in what it creates.')}
           value={prefs.useBrand}
           onChange={(useBrand) => setChatPrefs({ useBrand })}
         />
@@ -453,7 +458,7 @@ export function BrandDrawer({ visible, onClose }: { visible: boolean; onClose: (
             pointerEvents={prefs.useBrand ? 'auto' : 'none'}
           >
             {!prefs.useBrand ? (
-              <Text style={{ fontSize: 13, color: colors.textMuted }}>Not applied to this chat. Turn it on to use your brand.</Text>
+              <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Not applied to this chat. Turn it on to use your brand.')}</Text>
             ) : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
               {org?.businessLogo ? <Image source={{ uri: org.businessLogo }} style={{ width: 44, height: 44, borderRadius: radius.sm }} contentFit='contain' /> : null}
@@ -480,7 +485,7 @@ export function BrandDrawer({ visible, onClose }: { visible: boolean; onClose: (
             {section('Values', org?.values)}
           </View>
         ) : (
-          <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>No brand identity yet. Add your logo, colors and voice so Genit’s work matches your business.</Text>
+          <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>{t('No brand identity yet. Add your logo, colors and voice so Genit’s work matches your business.')}</Text>
         )}
       </View>
     </Drawer>

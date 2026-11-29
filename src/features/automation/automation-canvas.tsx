@@ -13,6 +13,7 @@ import { errorMessage } from '@/lib/api';
 import { radius, space, useColors } from '@/lib/theme';
 
 import { ACTIONS, TRIGGERS } from './step-catalog';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 /**
  * The workflow canvas, as the web draws it with React Flow: steps as cards on a
@@ -98,6 +99,7 @@ export function AutomationCanvas({
   onAdd: () => void;
   testing?: string | null;
 }) {
+  useLanguage();
   const colors = useColors();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [editing, setEditing] = useState(false);
@@ -333,20 +335,20 @@ export function AutomationCanvas({
         </View>
         <View style={{ flex: 1 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', padding: 2, borderRadius: 12, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border }}>
-          {editing ? <CanvasTool icon='arrow-undo' label='Undo' onPress={() => step('undo')} disabled={busy || !history.undo} /> : null}
-          {editing ? <CanvasTool icon='arrow-redo' label='Redo' onPress={() => step('redo')} disabled={busy || !history.redo} /> : null}
-          <CanvasTool icon='remove' label='Zoom out' onPress={() => zoomBy(1 / 1.25)} />
-          <CanvasTool icon='add' label='Zoom in' onPress={() => zoomBy(1.25)} />
-          <CanvasTool icon='fit-view' label='Fit view' onPress={() => fit()} />
+          {editing ? <CanvasTool icon='arrow-undo' label={t('Undo')} onPress={() => step('undo')} disabled={busy || !history.undo} /> : null}
+          {editing ? <CanvasTool icon='arrow-redo' label={t('Redo')} onPress={() => step('redo')} disabled={busy || !history.redo} /> : null}
+          <CanvasTool icon='remove' label={t('Zoom out')} onPress={() => zoomBy(1 / 1.25)} />
+          <CanvasTool icon='add' label={t('Zoom in')} onPress={() => zoomBy(1.25)} />
+          <CanvasTool icon='fit-view' label={t('Fit view')} onPress={() => fit()} />
         </View>
       </View>
 
       {connecting ? (
         <View style={{ position: 'absolute', top: 56, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md, paddingRight: 6, height: 36, borderRadius: radius.full, backgroundColor: colors.text }}>
           <Text style={{ fontSize: 13, color: colors.background }}>
-            Tap the step to connect{connecting.handle ? ` (if ${connecting.handle})` : ''}
+            {t('Tap the step to connect')}{connecting.handle ? t(' (if {0})', connecting.handle) : ''}
           </Text>
-          <Pressable accessibilityRole='button' accessibilityLabel='Cancel connecting' onPress={() => setConnecting(null)} hitSlop={8} style={{ padding: 4 }}>
+          <Pressable accessibilityRole='button' accessibilityLabel={t('Cancel connecting')} onPress={() => setConnecting(null)} hitSlop={8} style={{ padding: 4 }}>
             <Icon name='close' size={16} color={colors.background} />
           </Pressable>
         </View>
@@ -362,32 +364,32 @@ export function AutomationCanvas({
           <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 30, borderRadius: radius.full, backgroundColor: colors.background, borderWidth: 1, borderColor: issueCount ? colors.danger : colors.border }}>
             {busy ? <ActivityIndicator size='small' /> : <Icon name={issueCount ? 'alert-circle' : 'checkmark-circle'} size={14} color={issueCount ? colors.danger : colors.success} />}
             <Text style={{ fontSize: 12, color: issueCount ? colors.danger : colors.textMuted }}>
-              {busy ? 'Saving…' : issueCount ? `${issueCount} ${issueCount === 1 ? 'step needs' : 'steps need'} setup` : editing ? 'Hold a step to move it · tap a handle to connect' : 'Ready'}
+              {busy ? t('Saving…') : issueCount ? t('{0} {1} setup', issueCount, issueCount === 1 ? 'step needs' : 'steps need') : editing ? t('Hold a step to move it · tap a handle to connect') : t('Ready')}
             </Text>
           </View>
         </View>
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel='Add step'
+          accessibilityLabel={t('Add step')}
           onPress={onAdd}
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: space.lg, borderRadius: radius.full, opacity: pressed ? 0.85 : 1, backgroundColor: colors.primary })}
         >
           <Icon name='add' size={18} color={colors.onPrimary} />
-          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.onPrimary }}>Add</Text>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.onPrimary }}>{t('Add')}</Text>
         </Pressable>
       </View>
 
       <ConfirmDrawer
         visible={!!removeEdge}
         onClose={() => setRemoveEdge(null)}
-        title='Remove this connection?'
+        title={t('Remove this connection?')}
         message={(() => {
           const source = removeEdge?.source ? byId.get(removeEdge.source) : undefined;
           const target = removeEdge?.target ? byId.get(removeEdge.target) : undefined;
           const name = (node?: AutomationNode) => String(node?.data?.title || NODE_META[node?.type ?? '']?.label || 'step');
           return `${name(source)} will no longer lead to ${name(target)}.`;
         })()}
-        confirmLabel='Remove'
+        confirmLabel={t('Remove')}
         destructive
         onConfirm={async () => {
           const edge = removeEdge;
@@ -429,6 +431,7 @@ function CanvasNode({
   onDrop: (x: number, y: number) => void;
   onHandle: (handle?: string) => void;
 }) {
+  useLanguage();
   const type = node.type ?? 'action';
   const data = (node.data ?? {}) as Record<string, any>;
   const meta = NODE_META[type] ?? NODE_META.action;
@@ -507,7 +510,7 @@ function CanvasNode({
           )}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ marginBottom: 3, fontSize: 9, fontWeight: '700', letterSpacing: 1.3, color: '#71717a', textTransform: 'uppercase' }}>{meta.label}</Text>
+          <Text style={{ marginBottom: 3, fontSize: 9, fontWeight: '700', letterSpacing: 1.3, color: '#71717a', textTransform: 'uppercase' }}>{tx(meta.label)}</Text>
           <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: '600', color: '#f4f4f5' }}>
             {String(data.title || meta.label)}
           </Text>
@@ -517,7 +520,7 @@ function CanvasNode({
         </View>
         {type === 'trigger' && data.isActive === false ? (
           <View style={{ position: 'absolute', top: 8, right: 10, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, backgroundColor: '#3f3f46' }}>
-            <Text style={{ fontSize: 9, fontWeight: '700', color: '#d4d4d8' }}>OFF</Text>
+            <Text style={{ fontSize: 9, fontWeight: '700', color: '#d4d4d8' }}>{t('OFF')}</Text>
           </View>
         ) : null}
         {issues ? (
@@ -533,6 +536,7 @@ function CanvasNode({
 }
 
 function CanvasTool({ icon, label, onPress, disabled }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Pressable

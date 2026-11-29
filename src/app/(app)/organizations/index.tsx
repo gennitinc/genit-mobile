@@ -14,12 +14,14 @@ import { currentOrganization, deleteOrganization, switchOrganization, useOrganiz
 import { errorMessage } from '@/lib/api';
 import type { Organization } from '@/lib/types';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 /**
  * Every organization you own or belong to. Tap one to switch: the whole app
  * (and the web, which reads the same setting) then works in that organization.
  */
 export default function OrganizationsScreen() {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const { user, refreshUser } = useAuth();
@@ -51,7 +53,7 @@ export default function OrganizationsScreen() {
   const list = organizations.data ?? [];
 
   return (
-    <Page title='Organizations' subtitle={current ? `Working in ${current.businessName}` : undefined} back={() => router.back()}>
+    <Page title={t('Organizations')} subtitle={current ? t('Working in {0}', current.businessName) : undefined} back={() => router.back()}>
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: space.xxl, gap: space.lg }}
         refreshControl={<PullRefresh onRefresh={() => organizations.refetch()} />}
@@ -59,7 +61,7 @@ export default function OrganizationsScreen() {
         <View style={{ paddingHorizontal: space.page, gap: space.md }}>
           <Banner message={error} />
           <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>
-            Each organization has its own brand, posts, inbox, plugins and chats. Switching here switches the web app too.
+            {t('Each organization has its own brand, posts, inbox, plugins and chats. Switching here switches the web app too.')}
           </Text>
         </View>
 
@@ -99,21 +101,21 @@ export default function OrganizationsScreen() {
 
         <View style={{ paddingHorizontal: space.page, gap: space.sm }}>
           <Button
-            title='Create organization'
+            title={t('Create organization')}
             variant='secondary'
             disabled={!paid}
             icon={<Icon name='add' size={20} color={colors.text} />}
             onPress={() => router.push('/organizations/new')}
           />
-          {!paid ? <Text style={{ fontSize: 13, color: colors.textMuted, textAlign: 'center' }}>More organizations need a paid plan.</Text> : null}
-          {current ? <Button title={`Edit ${current.businessName}’s brand`} variant='ghost' onPress={() => router.push('/brand')} /> : null}
+          {!paid ? <Text style={{ fontSize: 13, color: colors.textMuted, textAlign: 'center' }}>{t('More organizations need a paid plan.')}</Text> : null}
+          {current ? <Button title={t('Edit {0}’s brand', current.businessName)} variant='ghost' onPress={() => router.push('/brand')} /> : null}
         </View>
       </ScrollView>
 
       <OptionsDrawer
         visible={!!menu}
         onClose={() => setMenu(null)}
-        title={menu?.businessName ?? 'Organization'}
+        title={menu?.businessName ?? t('Organization')}
         options={[
           { value: 'switch', label: 'Switch to this organization', icon: <Icon name='swap-horizontal' size={22} color={colors.text} /> },
           ...(menu?.owner === user?._id
@@ -130,9 +132,9 @@ export default function OrganizationsScreen() {
       <ConfirmDrawer
         visible={!!deleting}
         onClose={() => setDeleting(null)}
-        title={`Delete ${deleting?.businessName ?? 'this organization'}?`}
-        message="Its brand, posts, inbox, plugins and chats are deleted for everyone in it. This can't be undone."
-        confirmLabel='Delete'
+        title={t('Delete {0}?', deleting?.businessName ?? 'this organization')}
+        message={t('Its brand, posts, inbox, plugins and chats are deleted for everyone in it. This can\'t be undone.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           if (!deleting) return;

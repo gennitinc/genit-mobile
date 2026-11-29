@@ -15,6 +15,7 @@ import { accountStage, AuthProvider, useAuth } from '@/features/auth/auth-contex
 import { queryClient, QueryProvider } from '@/lib/query';
 import { disconnectSocket } from '@/lib/socket';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -23,6 +24,7 @@ SplashScreen.preventAutoHideAsync();
 LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
 
 export default function RootLayout() {
+  useLanguage();
   const scheme = useColorScheme();
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -44,6 +46,7 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
+  useLanguage();
   const { status, user } = useAuth();
 
   useEffect(() => {
@@ -86,6 +89,7 @@ function RootNavigator() {
 }
 
 function Unreachable() {
+  useLanguage();
   const colors = useColors();
   const { retry, unreachableReason } = useAuth();
   const offline = unreachableReason?.offline ?? true;
@@ -102,15 +106,15 @@ function Unreachable() {
     >
       <Logo />
       <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
-        {offline ? 'Can’t connect to Genit' : 'Genit couldn’t load your account'}
+        {offline ? t('Can’t connect to Genit') : t('Genit couldn’t load your account')}
       </Text>
       <Text style={{ fontSize: 15, textAlign: 'center', color: colors.textMuted }}>
         {offline
-          ? 'Check your internet connection or VPN, then try again. You’re still signed in.'
-          : `The server answered with an error: ${unreachableReason?.message || 'unknown error'}. You’re still signed in, so try again in a moment.`}
+          ? t('Check your internet connection or VPN, then try again. You’re still signed in.')
+          : t('The server answered with an error: {0}. You’re still signed in, so try again in a moment.', unreachableReason?.message || 'unknown error')}
       </Text>
       <View style={{ alignSelf: 'stretch' }}>
-        <Button title='Try again' onPress={retry} />
+        <Button title={t('Try again')} onPress={retry} />
       </View>
     </View>
   );

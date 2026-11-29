@@ -18,6 +18,7 @@ import {
   templateVariableSections,
   updateConversation,
 } from './inbox-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 export function ContactDrawer({
   conversation,
@@ -28,6 +29,7 @@ export function ContactDrawer({
   visible: boolean;
   onClose: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const [form, setForm] = useState(() => ({
@@ -56,24 +58,25 @@ export function ContactDrawer({
   });
 
   return (
-    <Drawer visible={visible} onClose={onClose} title='Contact details' tall footer={<Button title='Save' loading={save.isPending} onPress={() => save.mutate()} />}>
+    <Drawer visible={visible} onClose={onClose} title={t('Contact details')} tall footer={<Button title='Save' loading={save.isPending} onPress={() => save.mutate()} />}>
       {save.isError ? <Banner message={errorMessage(save.error)} /> : null}
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Pill label={conversation.status} tone={conversation.status === 'open' ? 'primary' : 'neutral'} />
         <Text style={{ fontSize: 13, color: colors.textMuted }}>
-          Started {shortDate(conversation.createdAt)} · Updated {shortDate(conversation.updatedAt)}
+          {t('Started')}{' '}{shortDate(conversation.createdAt)}{' '}{t('· Updated')}{' '}{shortDate(conversation.updatedAt)}
         </Text>
       </View>
-      <Field label='Name' value={form.customerName} onChangeText={(customerName) => setForm({ ...form, customerName })} />
-      <Field label='Handle' value={form.customerHandle} editable={false} />
-      <Field label='Subject' value={form.subject} onChangeText={(subject) => setForm({ ...form, subject })} />
-      <Field label='Labels' value={form.labels} onChangeText={(labels) => setForm({ ...form, labels })} placeholder='vip, follow-up' autoCapitalize='none' />
-      <Field label='Private notes' value={form.notes} onChangeText={(notes) => setForm({ ...form, notes })} multiline placeholder='Only your team sees these' />
+      <Field label={t('Name')} value={form.customerName} onChangeText={(customerName) => setForm({ ...form, customerName })} />
+      <Field label={t('Handle')} value={form.customerHandle} editable={false} />
+      <Field label={t('Subject')} value={form.subject} onChangeText={(subject) => setForm({ ...form, subject })} />
+      <Field label={t('Labels')} value={form.labels} onChangeText={(labels) => setForm({ ...form, labels })} placeholder={t('vip, follow-up')} autoCapitalize='none' />
+      <Field label={t('Private notes')} value={form.notes} onChangeText={(notes) => setForm({ ...form, notes })} multiline placeholder={t('Only your team sees these')} />
     </Drawer>
   );
 }
 
 export function TemplateDrawer({ conversationId, visible, onClose }: { conversationId: string; visible: boolean; onClose: () => void }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const templates = useQuery({
@@ -129,9 +132,9 @@ export function TemplateDrawer({ conversationId, visible, onClose }: { conversat
 
   return (
     <>
-      <Drawer visible={visible} onClose={onClose} title='Send a template' tall footer={<Button title='Send template' loading={send.isPending} disabled={!template} onPress={submit} />}>
+      <Drawer visible={visible} onClose={onClose} title={t('Send a template')} tall footer={<Button title='Send template' loading={send.isPending} disabled={!template} onPress={submit} />}>
         <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>
-          WhatsApp only allows free-form replies within 24 hours of the customer’s last message. After that, start with an approved template.
+          {t('WhatsApp only allows free-form replies within 24 hours of the customer’s last message. After that, start with an approved template.')}
         </Text>
         <Banner message={error} />
         {templates.isLoading ? (
@@ -139,10 +142,10 @@ export function TemplateDrawer({ conversationId, visible, onClose }: { conversat
         ) : templates.isError ? (
           <Banner message={errorMessage(templates.error)} />
         ) : approved.length === 0 ? (
-          <Empty icon='document-text-outline' title='No approved templates' message='Create and get templates approved in WhatsApp Manager first.' />
+          <Empty icon='document-text-outline' title={t('No approved templates')} message={t('Create and get templates approved in WhatsApp Manager first.')} />
         ) : (
           <>
-            <SelectField label='Template' value={template ? `${template.name} (${template.language ?? 'en_US'})` : undefined} onPress={() => setPicker(true)} />
+            <SelectField label={t('Template')} value={template ? `${template.name} (${template.language ?? 'en_US'})` : undefined} onPress={() => setPicker(true)} />
             {template ? (
               <View style={{ padding: space.md, borderRadius: 12, backgroundColor: colors.surface }}>
                 <Text style={{ fontSize: 14, lineHeight: 20, color: colors.text }}>{templateBody(template)}</Text>
@@ -151,7 +154,7 @@ export function TemplateDrawer({ conversationId, visible, onClose }: { conversat
             {Array.from({ length: variableCount }, (_, index) => (
               <Field
                 key={index}
-                label={`Variable {{${index + 1}}}`}
+                label={t('Variable {{{0}}}', index + 1)}
                 value={values[index] ?? ''}
                 onChangeText={(text) =>
                   setValues((current) => {
@@ -168,7 +171,7 @@ export function TemplateDrawer({ conversationId, visible, onClose }: { conversat
       <OptionsDrawer
         visible={picker}
         onClose={() => setPicker(false)}
-        title='Template'
+        title={t('Template')}
         value={templateId}
         options={approved.map((item) => ({ value: item.id, label: item.name, description: [item.language, item.category].filter(Boolean).join(' · ') }))}
         onSelect={(id) => {
@@ -191,6 +194,7 @@ export function EditMessageDrawer({
   onClose: () => void;
   onSave: (content: string) => Promise<unknown>;
 }) {
+  useLanguage();
   const [text, setText] = useState(initial);
   const [opened, setOpened] = useState(visible);
   const [busy, setBusy] = useState(false);
@@ -206,7 +210,7 @@ export function EditMessageDrawer({
     <Drawer
       visible={visible}
       onClose={onClose}
-      title='Edit message'
+      title={t('Edit message')}
       footer={
         <Button
           title='Save'

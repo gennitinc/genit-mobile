@@ -17,6 +17,7 @@ import { isLiveBrowserUrl, LiveBrowser } from './live-browser';
 import { AutomationPreview } from './automation-preview';
 import { type ChatPreview, ChatScreenContext, useChatScreen } from './chat-ui';
 import { DesignStudio, type StudioDesign } from './design-studio';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Props = {
   preview: ChatPreview | null;
@@ -43,6 +44,7 @@ function previewTitle(preview: ChatPreview | null) {
 
 /** Results opened from the chat: documents, the live browser, media, the design studio and workflows. */
 export function PreviewDrawer({ preview, projectId, onClose, designs, working }: Props) {
+  useLanguage();
   // The sheet renders in a portal at the app root, outside the chat screen's context.
   const screen = useChatScreen();
   return (
@@ -60,6 +62,7 @@ export function PreviewDrawer({ preview, projectId, onClose, designs, working }:
 }
 
 function WorkingBar({ text }: { text: string }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View accessibilityLiveRegion='polite' style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: space.page, marginBottom: space.sm, paddingHorizontal: space.md, paddingVertical: 8, borderRadius: radius.full, backgroundColor: colors.surface }}>
@@ -76,6 +79,7 @@ function fileName(url: string, fallback: string) {
 }
 
 function WebPreview({ preview }: { preview: Extract<ChatPreview, { kind: 'document' | 'website' }> }) {
+  useLanguage();
   const colors = useColors();
   const [reload, setReload] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -87,13 +91,13 @@ function WebPreview({ preview }: { preview: Extract<ChatPreview, { kind: 'docume
         <Text numberOfLines={1} style={{ flex: 1, fontSize: 12, color: colors.textMuted }}>
           {preview.displayUrl || preview.url}
         </Text>
-        <Button small variant='ghost' title='Reload' onPress={() => setReload((value) => value + 1)} />
-        <Button small variant='secondary' title='Open' onPress={() => WebBrowser.openBrowserAsync(external)} />
+        <Button small variant='ghost' title={t('Reload')} onPress={() => setReload((value) => value + 1)} />
+        <Button small variant='secondary' title={t('Open')} onPress={() => WebBrowser.openBrowserAsync(external)} />
         {preview.downloadUrl ? (
           <Button
             small
             variant='secondary'
-            title='Save'
+            title={t('Save')}
             loading={saving}
             onPress={async () => {
               setSaving(true);
@@ -132,11 +136,13 @@ function WebPreview({ preview }: { preview: Extract<ChatPreview, { kind: 'docume
 }
 
 function MediaVideo({ url }: { url: string }) {
+  useLanguage();
   const player = useVideoPlayer(url, (instance) => instance.play());
   return <VideoView player={player} style={{ flex: 1 }} nativeControls contentFit='contain' />;
 }
 
 function MediaPreview({ preview }: { preview: Extract<ChatPreview, { kind: 'media' }> }) {
+  useLanguage();
   const colors = useColors();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -160,7 +166,7 @@ function MediaPreview({ preview }: { preview: Extract<ChatPreview, { kind: 'medi
       <View style={{ flexDirection: 'row', gap: space.sm, paddingHorizontal: space.page, paddingBottom: space.xl }}>
         <Button
           flex
-          title='Save or share'
+          title={t('Save or share')}
           loading={saving}
           icon={<Icon name='share-outline' size={18} color={colors.onPrimary} />}
           onPress={async () => {
@@ -175,7 +181,7 @@ function MediaPreview({ preview }: { preview: Extract<ChatPreview, { kind: 'medi
             }
           }}
         />
-        <Button flex variant='secondary' title='Open' onPress={() => WebBrowser.openBrowserAsync(preview.url)} />
+        <Button flex variant='secondary' title={t('Open')} onPress={() => WebBrowser.openBrowserAsync(preview.url)} />
       </View>
     </View>
   );

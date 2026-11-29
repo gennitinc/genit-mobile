@@ -9,6 +9,7 @@ import { type BrandData, emptyBrand, type SocialPlatform, type SocialUrls } from
 
 import { Card, LogoPicker, SocialField, SOCIALS } from './brand-fields';
 import { importBrand } from './onboarding-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Props = {
   header: ReactNode;
@@ -32,6 +33,7 @@ const LOADING_MESSAGES = [
 const MANUAL_SOCIALS: SocialPlatform[] = ['facebook', 'instagram', 'linkedin', 'youtube', 'twitter'];
 
 export function StepImport({ header, onComplete, onSkip, skipping, skipError }: Props) {
+  useLanguage();
   const colors = useColors();
   const [mode, setMode] = useState<'import' | 'importing' | 'manual'>('import');
   const [url, setUrl] = useState('');
@@ -57,8 +59,8 @@ export function StepImport({ header, onComplete, onSkip, skipping, skipError }: 
   return (
     <Screen header={header}>
       <Heading
-        title="Let's import your brand"
-        subtitle="Paste a website or social profile. We'll sample your colors and draft your brand DNA in seconds."
+        title={t('Let\'s import your brand')}
+        subtitle={t('Paste a website or social profile. We\'ll sample your colors and draft your brand DNA in seconds.')}
       />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space.sm }}>
         <Icon name='globe-outline' size={26} color={colors.text} />
@@ -75,8 +77,8 @@ export function StepImport({ header, onComplete, onSkip, skipping, skipError }: 
       <Field
         value={url}
         onChangeText={setUrl}
-        placeholder='yoursite.com or instagram.com/you'
-        accessibilityLabel='Website or social link'
+        placeholder={t('yoursite.com or instagram.com/you')}
+        accessibilityLabel={t('Website or social link')}
         keyboardType='url'
         autoCapitalize='none'
         autoCorrect={false}
@@ -84,20 +86,21 @@ export function StepImport({ header, onComplete, onSkip, skipping, skipError }: 
         onSubmitEditing={handleImport}
         leading={<Icon name='link-outline' size={20} color={colors.textMuted} />}
       />
-      <Button title='Import brand' disabled={!url.trim()} onPress={handleImport} />
+      <Button title={t('Import brand')} disabled={!url.trim()} onPress={handleImport} />
       <Divider label='or' />
       <Button
-        title='Add brand manually'
+        title={t('Add brand manually')}
         variant='secondary'
         onPress={() => setMode('manual')}
         icon={<Icon name='add' size={20} color={colors.text} />}
       />
-      <Button title='Skip for now' variant='ghost' loading={skipping} onPress={onSkip} />
+      <Button title={t('Skip for now')} variant='ghost' loading={skipping} onPress={onSkip} />
     </Screen>
   );
 }
 
 function Importing({ header }: { header: ReactNode }) {
+  useLanguage();
   const colors = useColors();
   const [index, setIndex] = useState(0);
 
@@ -113,7 +116,7 @@ function Importing({ header }: { header: ReactNode }) {
     <Screen header={header} centered>
       <View style={{ alignItems: 'center', gap: space.lg }}>
         <ActivityIndicator size='large' color={colors.primary} />
-        <Text style={{ fontSize: 24, fontWeight: '700', color: colors.text }}>Reading your brand</Text>
+        <Text style={{ fontSize: 24, fontWeight: '700', color: colors.text }}>{t('Reading your brand')}</Text>
         <Text accessibilityLiveRegion='polite' style={{ fontSize: 15, textAlign: 'center', color: colors.textMuted }}>
           {LOADING_MESSAGES[index]}
         </Text>
@@ -131,6 +134,7 @@ function ManualSetup({
   onComplete: (brand: BrandData) => void;
   onBack: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const [logo, setLogo] = useState('');
   const [name, setName] = useState('');
@@ -171,12 +175,12 @@ function ManualSetup({
         </View>
       }
     >
-      <Heading title='Tell us about your brand' subtitle='No website yet? No problem, just add your socials.' />
+      <Heading title={t('Tell us about your brand')} subtitle={t('No website yet? No problem, just add your socials.')} />
       <Banner message={error} />
       <LogoPicker uri={logo} onUploaded={setLogo} />
-      <Field label='Business name' value={name} onChangeText={setName} placeholder='Your brand name' autoCapitalize='words' />
+      <Field label={t('Business name')} value={name} onChangeText={setName} placeholder={t('Your brand name')} autoCapitalize='words' />
       <Field
-        label='Website (optional)'
+        label={t('Website (optional)')}
         value={website}
         onChangeText={setWebsite}
         placeholder='https://'
@@ -185,7 +189,7 @@ function ManualSetup({
         autoCorrect={false}
         leading={<Icon name='globe-outline' size={18} color={colors.textMuted} />}
       />
-      <Card title='Social profiles'>
+      <Card title={t('Social profiles')}>
         {MANUAL_SOCIALS.map((platform) => (
           <SocialField
             key={platform}

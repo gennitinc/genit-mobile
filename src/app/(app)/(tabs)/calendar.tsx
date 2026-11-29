@@ -25,6 +25,7 @@ import { IntegrationDrawer } from '@/features/integrations/integration-drawer';
 import { CATALOG, useIntegrations } from '@/features/integrations/integrations-api';
 import { addDays, startOfDay, timeOnly } from '@/lib/format';
 import { radius, space, useColors } from '@/lib/theme';
+import { locale, t, useLanguage } from '@/lib/i18n';
 
 type CalendarView = 'month' | 'week' | 'day';
 
@@ -55,15 +56,16 @@ function step(view: CalendarView, anchor: Date, direction: 1 | -1) {
 }
 
 function title(view: CalendarView, anchor: Date) {
-  if (view === 'day') return anchor.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  if (view === 'day') return anchor.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' });
   if (view === 'week') {
     const { start, end } = rangeFor('week', anchor);
-    return `${start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${addDays(end, -1).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    return `${start.toLocaleDateString(locale(), { month: 'short', day: 'numeric' })} – ${addDays(end, -1).toLocaleDateString(locale(), { month: 'short', day: 'numeric' })}`;
   }
-  return anchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  return anchor.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
 }
 
 export default function CalendarScreen() {
+  useLanguage();
   const colors = useColors();
   const tabBarSpace = useTabBarSpace();
   const queryClient = useQueryClient();
@@ -118,15 +120,15 @@ export default function CalendarScreen() {
   const list = (events.data ?? []).filter((event) => event.status !== 'cancelled');
   const sorted = [...list].sort((a, b) => eventStart(a).getTime() - eventStart(b).getTime());
 
-  if (integrations.isLoading) return <Page title='Calendar'><Loading /></Page>;
+  if (integrations.isLoading) return <Page title={t('Calendar')}><Loading /></Page>;
 
   if (!account) {
     return (
-      <Page title='Calendar'>
+      <Page title={t('Calendar')}>
         <Empty
           icon='calendar-outline'
-          title='Connect Google Calendar'
-          message='See and manage your brand events here.'
+          title={t('Connect Google Calendar')}
+          message={t('See and manage your brand events here.')}
           action={{ label: 'Connect Google Calendar', onPress: () => setConnectOpen(true) }}
         />
         <IntegrationDrawer item={connectOpen ? GOOGLE_CALENDAR : null} onClose={() => setConnectOpen(false)} />
@@ -139,8 +141,8 @@ export default function CalendarScreen() {
 
   return (
     <Page
-      title='Calendar'
-      subtitle={`${list.length} event${list.length === 1 ? '' : 's'} in view`}
+      title={t('Calendar')}
+      subtitle={t('{0} event{1} in view', list.length, list.length === 1 ? '' : 's')}
       actions={<IconButton icon='add' label='New event' onPress={() => setDrawer({ mode: 'create', day: view === 'month' ? selectedDay : undefined })} />}
     >
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
@@ -159,12 +161,12 @@ export default function CalendarScreen() {
         />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <View style={{ flex: 1 }}>
-            <SearchField value={search} onChange={setSearch} placeholder='Search events' />
+            <SearchField value={search} onChange={setSearch} placeholder={t('Search events')} />
           </View>
           {(calendars.data?.length ?? 0) > 1 ? (
             <Pressable
               accessibilityRole='button'
-              accessibilityLabel={`Calendar: ${calendarName}`}
+              accessibilityLabel={t('Calendar: {0}', calendarName)}
               onPress={() => setCalendarPicker(true)}
               style={({ pressed }) => ({
                 width: 52,
@@ -183,12 +185,12 @@ export default function CalendarScreen() {
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <IconButton icon='chevron-back' label='Previous' onPress={() => setAnchor(step(view, anchor, -1))} />
+          <IconButton icon='chevron-back' label={t('Previous')} onPress={() => setAnchor(step(view, anchor, -1))} />
           <Text style={{ flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: colors.text }}>{title(view, anchor)}</Text>
-          <IconButton icon='chevron-forward' label='Next' onPress={() => setAnchor(step(view, anchor, 1))} />
+          <IconButton icon='chevron-forward' label={t('Next')} onPress={() => setAnchor(step(view, anchor, 1))} />
         </View>
         <Pressable accessibilityRole='button' onPress={() => (setAnchor(new Date()), setSelectedDay(startOfDay(new Date())))} style={{ alignSelf: 'center' }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.primary }}>Today</Text>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.primary }}>{t('Today')}</Text>
         </Pressable>
 
         {events.isError ? <LoadError error={events.error} onRetry={events.refetch} /> : null}
@@ -218,7 +220,7 @@ export default function CalendarScreen() {
       <OptionsDrawer
         visible={calendarPicker}
         onClose={() => setCalendarPicker(false)}
-        title='Calendar'
+        title={t('Calendar')}
         value={calendarId}
         options={(calendars.data ?? []).map((calendar) => ({ value: calendar.id, label: calendar.primary ? `${calendar.summary} (primary)` : calendar.summary }))}
         onSelect={setCalendarId}
@@ -252,6 +254,7 @@ function MonthGrid({
   onSelect: (day: Date) => void;
   onOpenDay: (day: Date) => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const today = dayKey(new Date());
   const days = Array.from({ length: 42 }, (_, index) => addDays(start, index)).filter(
@@ -276,7 +279,7 @@ function MonthGrid({
             <Pressable
               key={key}
               accessibilityRole='button'
-              accessibilityLabel={`${day.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}, ${count} event${count === 1 ? '' : 's'}`}
+              accessibilityLabel={t('{0}, {1} event{2}', day.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' }), count, count === 1 ? '' : 's')}
               accessibilityState={{ selected: isSelected }}
               onPress={() => onSelect(day)}
               onLongPress={() => onOpenDay(day)}
@@ -310,15 +313,16 @@ function MonthGrid({
 }
 
 function DayAgenda({ day, events, onOpen, compact }: { day: Date; events: CalendarEvent[]; onOpen: (event: CalendarEvent) => void; compact?: boolean }) {
+  useLanguage();
   const colors = useColors();
   const isToday = dayKey(day) === dayKey(new Date());
   return (
     <View style={{ gap: space.sm }}>
       <Text style={{ fontSize: 13, fontWeight: '600', color: isToday ? colors.primary : colors.textMuted }}>
-        {day.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
+        {day.toLocaleDateString(locale(), { weekday: 'long', month: 'short', day: 'numeric' })}
       </Text>
       {events.length === 0 ? (
-        compact ? null : <Text style={{ fontSize: 14, color: colors.textFaint }}>No events</Text>
+        compact ? null : <Text style={{ fontSize: 14, color: colors.textFaint }}>{t('No events')}</Text>
       ) : (
         events.map((event) => (
           <Pressable
@@ -336,11 +340,11 @@ function DayAgenda({ day, events, onOpen, compact }: { day: Date; events: Calend
             })}
           >
             <Text style={{ width: 64, fontSize: 13, color: colors.textMuted }}>
-              {isAllDay(event) ? 'All day' : `${timeOnly(eventStart(event))}\n${timeOnly(eventEnd(event))}`}
+              {isAllDay(event) ? t('All day') : `${timeOnly(eventStart(event))}\n${timeOnly(eventEnd(event))}`}
             </Text>
             <View style={{ flex: 1, gap: 2 }}>
               <Text numberOfLines={2} style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>
-                {event.summary || '(No title)'}
+                {event.summary || t('(No title)')}
               </Text>
               {event.location ? (
                 <Text numberOfLines={1} style={{ fontSize: 13, color: colors.textMuted }}>

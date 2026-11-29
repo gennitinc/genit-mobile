@@ -27,10 +27,12 @@ import { PipelineSetup } from '@/features/pipeline/pipeline-setup';
 import { errorMessage } from '@/lib/api';
 import { compactNumber, dateTime, money, relativeTime } from '@/lib/format';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Tab = 'board' | 'funnel' | 'setup';
 
 export default function PipelineScreen() {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>('board');
@@ -54,7 +56,7 @@ export default function PipelineScreen() {
 
   return (
     <Page
-      title='Pipeline'
+      title={t('Pipeline')}
       back={() => router.back()}
       actions={<IconButton icon='person-add-outline' label='Add lead' onPress={() => setAdding(true)} />}
     >
@@ -67,14 +69,14 @@ export default function PipelineScreen() {
       >
         <View style={{ paddingHorizontal: space.page, gap: space.md }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            <Stat label='New enquiries (30d)' value={r ? r.totals.captured : '—'} />
-            <Stat label='Qualified' value={r ? r.totals.qualified : '—'} />
-            <Stat label='Booked' value={r ? r.totals.booked : '—'} hint={r ? `${r.totals.bookingRate}% of enquiries` : undefined} />
-            <Stat label='Won' value={r ? compactNumber(r.totals.wonValue) : '—'} hint={r ? `${r.totals.won} deal${r.totals.won === 1 ? '' : 's'}` : undefined} />
+            <Stat label={t('New enquiries (30d)')} value={r ? r.totals.captured : '—'} />
+            <Stat label={t('Qualified')} value={r ? r.totals.qualified : '—'} />
+            <Stat label={t('Booked')} value={r ? r.totals.booked : '—'} hint={r ? t('{0}% of enquiries', r.totals.bookingRate) : undefined} />
+            <Stat label={t('Won')} value={r ? compactNumber(r.totals.wonValue) : '—'} hint={r ? t('{0} deal{1}', r.totals.won, r.totals.won === 1 ? '' : 's') : undefined} />
             <Stat
-              label='Median first reply'
+              label={t('Median first reply')}
               value={r ? formatMinutes(r.speedToLead.medianMinutes) : '—'}
-              hint={r?.speedToLead.responded ? `${r.speedToLead.within5MinutesPct}% within 5 min` : undefined}
+              hint={r?.speedToLead.responded ? t('{0}% within 5 min', r.speedToLead.within5MinutesPct) : undefined}
             />
           </View>
           <Segmented<Tab>
@@ -91,7 +93,7 @@ export default function PipelineScreen() {
         {tab === 'board' ? (
           <>
             <View style={{ paddingHorizontal: space.page }}>
-              <SearchField value={search} onChange={setSearch} placeholder='Search name, email or phone' />
+              <SearchField value={search} onChange={setSearch} placeholder={t('Search name, email or phone')} />
             </View>
             <ChipRow>
               {LEAD_STAGES.map((s) => (
@@ -112,7 +114,7 @@ export default function PipelineScreen() {
               ) : leads.isError ? (
                 <LoadError error={leads.error} onRetry={leads.refetch} />
               ) : inStage.length === 0 ? (
-                <Empty icon='people-outline' title={`No ${STAGE_LABEL[stage].toLowerCase()} leads`} />
+                <Empty icon='people-outline' title={t('No {0} leads', STAGE_LABEL[stage].toLowerCase())} />
               ) : (
                 inStage.map((lead) => (
                   <LeadCard
@@ -123,7 +125,7 @@ export default function PipelineScreen() {
                   />
                 ))
               )}
-              <Text style={{ fontSize: 12, textAlign: 'center', color: colors.textFaint }}>Long-press a lead to move it to another stage.</Text>
+              <Text style={{ fontSize: 12, textAlign: 'center', color: colors.textFaint }}>{t('Long-press a lead to move it to another stage.')}</Text>
             </View>
           </>
         ) : tab === 'funnel' ? (
@@ -135,18 +137,18 @@ export default function PipelineScreen() {
             ) : r ? (
               <>
                 <Card>
-                  <SectionTitle title='Last 30 days' />
+                  <SectionTitle title={t('Last 30 days')} />
                   <BarList items={r.steps.map((step) => ({ label: `${STAGE_LABEL[step.stage]} · ${step.ofCaptured}%`, value: step.count }))} />
                 </Card>
                 <Card>
-                  <SectionTitle title='Speed to lead' />
+                  <SectionTitle title={t('Speed to lead')} />
                   <Text style={{ fontSize: 14, color: colors.text }}>
-                    Median first reply {formatMinutes(r.speedToLead.medianMinutes)} · {r.speedToLead.within5MinutesPct}% within 5 minutes · {r.speedToLead.unanswered} unanswered
+                    {t('Median first reply')}{' '}{formatMinutes(r.speedToLead.medianMinutes)} · {r.speedToLead.within5MinutesPct}{t('% within 5 minutes ·')}{' '}{r.speedToLead.unanswered}{' '}{t('unanswered')}
                   </Text>
                 </Card>
                 {r.bySource.length ? (
                   <Card>
-                    <SectionTitle title='By source' />
+                    <SectionTitle title={t('By source')} />
                     {r.bySource.map((row) => (
                       <SourceRow key={row.name} name={SOURCE_LABEL[row.name] ?? row.name} captured={row.captured} booked={row.booked} won={row.won} />
                     ))}
@@ -154,7 +156,7 @@ export default function PipelineScreen() {
                 ) : null}
                 {r.byChannel.length ? (
                   <Card>
-                    <SectionTitle title='By channel' />
+                    <SectionTitle title={t('By channel')} />
                     {r.byChannel.map((row) => (
                       <SourceRow key={row.name} name={row.name} captured={row.captured} booked={row.booked} won={row.won} />
                     ))}
@@ -162,7 +164,7 @@ export default function PipelineScreen() {
                 ) : null}
                 {r.upcomingBookings.length ? (
                   <Card>
-                    <SectionTitle title='Upcoming bookings' />
+                    <SectionTitle title={t('Upcoming bookings')} />
                     {r.upcomingBookings.map((lead) => (
                       <Pressable key={lead._id} accessibilityRole='button' onPress={() => router.push({ pathname: '/pipeline/[id]', params: { id: lead._id } })}>
                         <Text style={{ fontSize: 14, color: colors.text }}>
@@ -185,7 +187,7 @@ export default function PipelineScreen() {
       <OptionsDrawer
         visible={!!moving}
         onClose={() => setMoving(null)}
-        title={`Move ${moving?.fullName ?? 'lead'}`}
+        title={t('Move {0}', moving?.fullName ?? 'lead')}
         value={moving ? leadStage(moving) : undefined}
         options={LEAD_STAGES.map((s) => ({ value: s, label: STAGE_LABEL[s], icon: <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: STAGE_COLOR[s] }} /> }))}
         onSelect={(to) => moving && leadStage(moving) !== to && move.mutate({ lead: moving, to })}
@@ -197,12 +199,13 @@ export default function PipelineScreen() {
 }
 
 function LeadCard({ lead, onPress, onMove }: { lead: PipelineLead; onPress: () => void; onMove: () => void }) {
+  useLanguage();
   const colors = useColors();
   const answered = Object.keys(lead.qualification?.answers ?? {}).length;
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityHint='Long press to move to another stage'
+      accessibilityHint={t('Long press to move to another stage')}
       onPress={onPress}
       onLongPress={onMove}
       style={({ pressed }) => ({ padding: space.md, gap: 4, borderRadius: radius.md, backgroundColor: pressed ? colors.surfacePressed : colors.surface })}
@@ -217,27 +220,29 @@ function LeadCard({ lead, onPress, onMove }: { lead: PipelineLead; onPress: () =
         {[SOURCE_LABEL[lead.source] ?? lead.source, lead.channel, lead.dealValue ? money(lead.dealValue, lead.currency) : null].filter(Boolean).join(' · ')}
       </Text>
       <Text style={{ fontSize: 12, color: colors.textFaint }}>
-        {answered ? `${answered} answer${answered === 1 ? '' : 's'} · ` : ''}
-        {lead.followUp?.nextAt ? `Follow-up ${relativeTime(lead.followUp.nextAt)}` : `Updated ${relativeTime(lead.updatedAt)}`}
-        {lead.agentSkippedReason === 'plan_limit' ? ' · Over plan limit' : ''}
+        {answered ? t('{0} answer{1} · ', answered, answered === 1 ? '' : 's') : ''}
+        {lead.followUp?.nextAt ? t('Follow-up {0}', relativeTime(lead.followUp.nextAt)) : t('Updated {0}', relativeTime(lead.updatedAt))}
+        {lead.agentSkippedReason === 'plan_limit' ? t(' · Over plan limit') : ''}
       </Text>
     </Pressable>
   );
 }
 
 function SourceRow({ name, captured, booked, won }: { name: string; captured: number; booked: number; won: number }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Text style={{ fontSize: 14, color: colors.text }}>{name}</Text>
       <Text style={{ fontSize: 13, color: colors.textMuted }}>
-        {captured} in · {booked} booked · {won} won
+        {captured}{' '}{t('in ·')}{' '}{booked}{' '}{t('booked ·')}{' '}{won}{' '}{t('won')}
       </Text>
     </View>
   );
 }
 
 function AddLeadDrawer({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  useLanguage();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({ name: '', email: '', phone: '', dealValue: '', notes: '', startFollowUp: true });
   const [error, setError] = useState('');
@@ -269,14 +274,14 @@ function AddLeadDrawer({ visible, onClose }: { visible: boolean; onClose: () => 
   };
 
   return (
-    <Drawer visible={visible} onClose={onClose} title='Add lead' tall footer={<Button title='Add lead' loading={add.isPending} onPress={submit} />}>
+    <Drawer visible={visible} onClose={onClose} title={t('Add lead')} tall footer={<Button title='Add lead' loading={add.isPending} onPress={submit} />}>
       <Banner message={error} />
-      <Field label='Name' value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
-      <Field label='Email' value={form.email} onChangeText={(email) => setForm({ ...form, email })} keyboardType='email-address' autoCapitalize='none' />
-      <Field label='Phone' value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} keyboardType='phone-pad' />
-      <Field label='Deal value' value={form.dealValue} onChangeText={(dealValue) => setForm({ ...form, dealValue })} keyboardType='decimal-pad' />
-      <Field label='Notes' value={form.notes} onChangeText={(notes) => setForm({ ...form, notes })} multiline />
-      <Toggle label='Start follow-ups' description='The assistant reaches out and keeps following up.' value={form.startFollowUp} onChange={(startFollowUp) => setForm({ ...form, startFollowUp })} />
+      <Field label={t('Name')} value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
+      <Field label={t('Email')} value={form.email} onChangeText={(email) => setForm({ ...form, email })} keyboardType='email-address' autoCapitalize='none' />
+      <Field label={t('Phone')} value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} keyboardType='phone-pad' />
+      <Field label={t('Deal value')} value={form.dealValue} onChangeText={(dealValue) => setForm({ ...form, dealValue })} keyboardType='decimal-pad' />
+      <Field label={t('Notes')} value={form.notes} onChangeText={(notes) => setForm({ ...form, notes })} multiline />
+      <Toggle label={t('Start follow-ups')} description={t('The assistant reaches out and keeps following up.')} value={form.startFollowUp} onChange={(startFollowUp) => setForm({ ...form, startFollowUp })} />
     </Drawer>
   );
 }

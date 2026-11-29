@@ -10,6 +10,7 @@ import { space, useColors } from '@/lib/theme';
 
 import { haptic } from './haptics';
 import { aiHandoff, type InboxConversation, senderLogo, textPreview } from './inbox-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 export type SwipeAction = 'read' | 'pin' | 'resolve' | 'reopen' | 'more';
 
@@ -32,6 +33,7 @@ export function ConversationRow({
   onLongPress: () => void;
   onSwipeAction: (action: SwipeAction) => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const swipeable = useRef<SwipeableMethods>(null);
   const unread = conversation.unreadCount > 0;
@@ -44,12 +46,12 @@ export function ConversationRow({
   };
 
   const leading = unread
-    ? { action: 'read' as const, label: 'Read', icon: 'checkmark-done' as IconName, color: colors.primary }
+    ? { action: 'read' as const, label: t('Read'), icon: 'checkmark-done' as IconName, color: colors.primary }
     : { action: 'pin' as const, label: conversation.isPinned ? 'Unpin' : 'Pin', icon: 'pin' as IconName, color: '#F59E0B' };
   const resolve =
     conversation.status === 'resolved'
-      ? { action: 'reopen' as const, label: 'Reopen', icon: 'arrow-undo' as IconName, color: '#2563EB' }
-      : { action: 'resolve' as const, label: 'Resolve', icon: 'checkmark-circle' as IconName, color: '#16A34A' };
+      ? { action: 'reopen' as const, label: t('Reopen'), icon: 'arrow-undo' as IconName, color: '#2563EB' }
+      : { action: 'resolve' as const, label: t('Resolve'), icon: 'checkmark-circle' as IconName, color: '#16A34A' };
 
   return (
     <ReanimatedSwipeable
@@ -73,7 +75,7 @@ export function ConversationRow({
         accessibilityRole='button'
         accessibilityState={{ selected }}
         accessibilityLabel={`${conversation.customerName}, ${unread ? `${conversation.unreadCount} unread, ` : ''}${textPreview(conversation.lastMessage)}`}
-        accessibilityHint={selecting ? 'Toggles selection' : 'Opens the conversation. Swipe for actions, long press to select.'}
+        accessibilityHint={selecting ? t('Toggles selection') : t('Opens the conversation. Swipe for actions, long press to select.')}
         accessibilityActions={[
           { name: 'read', label: 'Mark as read' },
           { name: 'resolve', label: conversation.status === 'resolved' ? 'Reopen' : 'Resolve' },
@@ -110,9 +112,9 @@ export function ConversationRow({
             <Text numberOfLines={1} style={{ flex: 1, fontSize: 16, fontWeight: unread ? '700' : '500', color: colors.text }}>
               {conversation.customerName}
             </Text>
-            {conversation.isPinned ? <Icon name='pin' size={13} color={colors.textMuted} accessibilityLabel='Pinned' /> : null}
-            {conversation.isMuted ? <Icon name='notifications-off' size={13} color={colors.textMuted} accessibilityLabel='Muted' /> : null}
-            {conversation.isBlocked ? <Icon name='ban' size={13} color={colors.danger} accessibilityLabel='Blocked' /> : null}
+            {conversation.isPinned ? <Icon name='pin' size={13} color={colors.textMuted} accessibilityLabel={t('Pinned')} /> : null}
+            {conversation.isMuted ? <Icon name='notifications-off' size={13} color={colors.textMuted} accessibilityLabel={t('Muted')} /> : null}
+            {conversation.isBlocked ? <Icon name='ban' size={13} color={colors.danger} accessibilityLabel={t('Blocked')} /> : null}
             <Text style={{ fontSize: 12, color: unread ? colors.primary : colors.textFaint }}>{relativeTime(conversation.lastMessageAt)}</Text>
           </View>
           {conversation.subject ? (
@@ -122,7 +124,7 @@ export function ConversationRow({
           ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <Text numberOfLines={2} style={{ flex: 1, fontSize: 14, color: unread ? colors.text : colors.textMuted }}>
-              {textPreview(conversation.lastMessage) || 'No messages yet'}
+              {textPreview(conversation.lastMessage) || t('No messages yet')}
             </Text>
             {unread ? (
               <View style={{ minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}>
@@ -138,7 +140,7 @@ export function ConversationRow({
               {handoff ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                   <Icon name='person' size={11} color='#D97706' />
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: '#D97706' }}>Needs a person</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: '#D97706' }}>{t('Needs a person')}</Text>
                 </View>
               ) : null}
             </View>
@@ -150,6 +152,7 @@ export function ConversationRow({
 }
 
 function SwipeButton({ label, icon, color, onPress }: { action: SwipeAction; label: string; icon: IconName; color: string; onPress: () => void }) {
+  useLanguage();
   return (
     <Pressable
       accessibilityRole='button'

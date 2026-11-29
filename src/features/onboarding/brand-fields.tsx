@@ -10,6 +10,7 @@ import { radius, space, useColors } from '@/lib/theme';
 import type { SocialPlatform } from '@/lib/types';
 
 import { pickAndUploadLogo } from './onboarding-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 
 export const SOCIALS: Record<
@@ -33,6 +34,7 @@ export function SocialField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const meta = SOCIALS[platform];
   return (
@@ -50,6 +52,7 @@ export function SocialField({
 }
 
 export function Card({ title, children }: { title: string; children: ReactNode }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.surface }}>
@@ -70,6 +73,7 @@ export function Card({ title, children }: { title: string; children: ReactNode }
 }
 
 export function LogoPicker({ uri, onUploaded }: { uri: string; onUploaded: (url: string) => void }) {
+  useLanguage();
   const colors = useColors();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -93,7 +97,7 @@ export function LogoPicker({ uri, onUploaded }: { uri: string; onUploaded: (url:
       <View style={{ gap: space.sm }}>
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel='Change logo'
+          accessibilityLabel={t('Change logo')}
           disabled={uploading}
           onPress={pick}
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: pressed ? 0.7 : 1 })}
@@ -120,10 +124,10 @@ export function LogoPicker({ uri, onUploaded }: { uri: string; onUploaded: (url:
             )}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 15, fontWeight: '500', color: colors.text }}>Logo</Text>
-            <Text style={{ fontSize: 13, color: colors.textMuted }}>PNG or JPG, up to 5MB</Text>
+            <Text style={{ fontSize: 15, fontWeight: '500', color: colors.text }}>{t('Logo')}</Text>
+            <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('PNG or JPG, up to 5MB')}</Text>
           </View>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.primary }}>{uploading ? 'Uploading…' : 'Change'}</Text>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.primary }}>{uploading ? t('Uploading…') : t('Change')}</Text>
         </Pressable>
         <Banner message={error} />
       </View>
@@ -134,7 +138,7 @@ export function LogoPicker({ uri, onUploaded }: { uri: string; onUploaded: (url:
     <View style={{ gap: space.sm }}>
       <Pressable
         accessibilityRole='button'
-        accessibilityLabel={uri ? 'Change logo' : 'Upload logo'}
+        accessibilityLabel={uri ? t('Change logo') : t('Upload logo')}
         disabled={uploading}
         onPress={pick}
         style={{
@@ -157,8 +161,8 @@ export function LogoPicker({ uri, onUploaded }: { uri: string; onUploaded: (url:
         ) : (
           <>
             <Icon name='cloud-upload-outline' size={24} color={colors.textMuted} />
-            <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>Upload your logo</Text>
-            <Text style={{ fontSize: 12, color: colors.textMuted }}>PNG or JPG, up to 5MB</Text>
+            <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>{t('Upload your logo')}</Text>
+            <Text style={{ fontSize: 12, color: colors.textMuted }}>{t('PNG or JPG, up to 5MB')}</Text>
           </>
         )}
       </Pressable>
@@ -189,6 +193,7 @@ export function FontPicker({
   value: string;
   onChange: (value: string) => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const [open, setOpen] = useState(false);
   const options = value && !FONT_OPTIONS.includes(value) ? [value, ...FONT_OPTIONS] : FONT_OPTIONS;
@@ -198,7 +203,7 @@ export function FontPicker({
       <Text style={{ fontSize: 13, color: colors.textMuted }}>{label}</Text>
       <Pressable
         accessibilityRole='button'
-        accessibilityLabel={`${label} font: ${value || 'not selected'}`}
+        accessibilityLabel={t('{0} font: {1}', label, value || 'not selected')}
         onPress={() => setOpen(true)}
         style={{
           height: 48,
@@ -213,11 +218,11 @@ export function FontPicker({
         }}
       >
         <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, color: value ? colors.text : colors.textFaint }}>
-          {value || 'Select font'}
+          {value || t('Select font')}
         </Text>
         <Icon name='chevron-down' size={16} color={colors.textMuted} />
       </Pressable>
-      <Drawer title={`${label} font`} visible={open} onClose={() => setOpen(false)} tall>
+      <Drawer title={t('{0} font', label)} visible={open} onClose={() => setOpen(false)} tall>
         <View style={{ marginHorizontal: -space.page }}>
           {options.map((font) => (
             <Pressable
@@ -264,19 +269,20 @@ function ColorSheet({
   onRemove?: () => void;
   onClose: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const [hex, setHex] = useState(initial);
   const valid = HEX.test(hex);
 
   return (
-    <Drawer title={onRemove ? 'Edit color' : 'Add a color'} visible onClose={onClose} tall>
+    <Drawer title={onRemove ? t('Edit color') : t('Add a color')} visible onClose={onClose} tall>
         <View style={{ height: 72, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: valid ? hex : colors.surface }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
           {SWATCHES.map((swatch) => (
             <Pressable
               key={swatch}
               accessibilityRole='button'
-              accessibilityLabel={`Use ${swatch}`}
+              accessibilityLabel={t('Use {0}', swatch)}
               onPress={() => setHex(swatch)}
               style={{
                 width: 44,
@@ -290,7 +296,7 @@ function ColorSheet({
           ))}
         </View>
         <Field
-          label='Hex code'
+          label={t('Hex code')}
           value={hex}
           onChangeText={setHex}
           placeholder='#4F46E5'
@@ -299,13 +305,14 @@ function ColorSheet({
           maxLength={7}
           error={hex.length === 7 && !valid ? 'Use a color like #4F46E5' : undefined}
         />
-        <Button title='Save color' disabled={!valid} onPress={() => onSave(hex.toUpperCase())} />
-        {onRemove ? <Button title='Remove color' variant='danger' onPress={onRemove} /> : null}
+        <Button title={t('Save color')} disabled={!valid} onPress={() => onSave(hex.toUpperCase())} />
+        {onRemove ? <Button title={t('Remove color')} variant='danger' onPress={onRemove} /> : null}
     </Drawer>
   );
 }
 
 export function ColorEditor({ values, onChange }: { values: string[]; onChange: (values: string[]) => void }) {
+  useLanguage();
   const colors = useColors();
   // Index being edited, with values.length meaning a new color.
   const [editing, setEditing] = useState<number | null>(null);
@@ -316,7 +323,7 @@ export function ColorEditor({ values, onChange }: { values: string[]; onChange: 
         <Pressable
           key={`${value}-${index}`}
           accessibilityRole='button'
-          accessibilityLabel={`Edit color ${value}`}
+          accessibilityLabel={t('Edit color {0}', value)}
           onPress={() => setEditing(index)}
           style={{ alignItems: 'center', gap: space.xs }}
         >
@@ -327,7 +334,7 @@ export function ColorEditor({ values, onChange }: { values: string[]; onChange: 
       {values.length < MAX_COLORS ? (
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel='Add a color'
+          accessibilityLabel={t('Add a color')}
           onPress={() => setEditing(values.length)}
           style={{
             width: 48,
@@ -378,6 +385,7 @@ export function TagEditor({
   placeholder: string;
   max?: number;
 }) {
+  useLanguage();
   const colors = useColors();
   const [draft, setDraft] = useState('');
   const atLimit = max !== undefined && values.length >= max;
@@ -396,7 +404,7 @@ export function TagEditor({
             <Pressable
               key={value}
               accessibilityRole='button'
-              accessibilityLabel={`Remove ${value}`}
+              accessibilityLabel={t('Remove {0}', value)}
               onPress={() => onChange(values.filter((item) => item !== value))}
               style={{
                 flexDirection: 'row',

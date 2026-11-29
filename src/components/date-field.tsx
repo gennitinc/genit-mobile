@@ -8,14 +8,15 @@ import { Drawer } from './drawer';
 import { useInDrawer } from './drawer-context';
 import { SelectField } from './kit';
 import { Button } from './ui';
+import { locale, t, useLanguage } from '@/lib/i18n';
 
 type Mode = 'date' | 'datetime' | 'time';
 
 function label(value: Date | null, mode: Mode) {
   if (!value) return '';
-  if (mode === 'date') return value.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  if (mode === 'time') return value.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  return value.toLocaleString(undefined, {
+  if (mode === 'date') return value.toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  if (mode === 'time') return value.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
+  return value.toLocaleString(locale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -45,6 +46,7 @@ export function DateField({
   error?: string;
   placeholder?: string;
 }) {
+  useLanguage();
   const scheme = useColorScheme();
   // Inside a drawer, a second drawer would dismiss the first (and this field with it),
   // so the picker opens in place under the field instead.
@@ -110,7 +112,7 @@ export function DateField({
         <Drawer
           visible={open}
           onClose={() => setOpen(false)}
-          title={fieldLabel ?? 'Choose a date'}
+          title={fieldLabel ?? t('Choose a date')}
           footer={
             <Button
               title='Done'

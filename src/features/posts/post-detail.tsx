@@ -22,6 +22,7 @@ import {
   type SocialComment,
   type SocialPost,
 } from './posts-api';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 type Tab = 'analytics' | 'comments';
 
@@ -34,6 +35,7 @@ export function PostDetailDrawer({
   capabilities: SocialCapability[];
   onClose: () => void;
 }) {
+  useLanguage();
   const [tab, setTab] = useState<Tab>('analytics');
   const integrationId = post?.integration ? String(post.integration) : '';
   const externalId = post?.externalId ?? '';
@@ -52,7 +54,7 @@ export function PostDetailDrawer({
     <Drawer
       visible={!!post}
       onClose={onClose}
-      title='Post details'
+      title={t('Post details')}
       tall
       footer={
         post?.permalink ? (
@@ -88,7 +90,7 @@ export function PostDetailDrawer({
               ]}
             />
             {hasAnalytics ? (
-              <Button title='Refresh' variant='ghost' small loading={analytics.isFetching} onPress={() => analytics.refetch()} />
+              <Button title={t('Refresh')} variant='ghost' small loading={analytics.isFetching} onPress={() => analytics.refetch()} />
             ) : null}
           </>
         )
@@ -100,12 +102,13 @@ export function PostDetailDrawer({
 }
 
 function PostSummary({ post }: { post: SocialPost }) {
+  useLanguage();
   const colors = useColors();
   const meta = platformMeta(post.platform);
   return (
     <View style={{ gap: space.xs }}>
       <Text style={{ fontSize: 13, color: colors.textMuted }}>
-        {meta.label}
+        {tx(meta.label)}
         {post.accountName ? ` · @${post.accountName}` : ''}
         {post.publishedAt ? ` · ${relativeTime(post.publishedAt)}` : ''}
       </Text>
@@ -118,6 +121,7 @@ function PostSummary({ post }: { post: SocialPost }) {
 }
 
 function Comments({ integrationId, externalId }: { integrationId: string; externalId: string }) {
+  useLanguage();
   const queryClient = useQueryClient();
   const key = ['social-posts', 'comments', integrationId, externalId];
   const comments = useQuery({ queryKey: key, queryFn: () => fetchComments(integrationId, externalId) });
@@ -144,7 +148,7 @@ function Comments({ integrationId, externalId }: { integrationId: string; extern
   return (
     <View style={{ gap: space.md }}>
       {data.comments.length === 0 ? (
-        <Empty icon='chatbubble-outline' title='No comments yet' />
+        <Empty icon='chatbubble-outline' title={t('No comments yet')} />
       ) : (
         data.comments.map((comment) => (
           <CommentItem key={comment.id} comment={comment} onReply={data.canReply ? () => setReplyTo(comment) : undefined} />
@@ -154,15 +158,15 @@ function Comments({ integrationId, externalId }: { integrationId: string; extern
       {canWrite ? (
         <View style={{ gap: space.sm }}>
           <Field
-            label={replyTo ? `Reply to ${replyTo.authorName ?? 'comment'}` : 'Add a comment'}
+            label={replyTo ? t('Reply to {0}', replyTo.authorName ?? 'comment') : t('Add a comment')}
             value={text}
             onChangeText={setText}
-            placeholder='Write a comment'
+            placeholder={t('Write a comment')}
             multiline
           />
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            {replyTo ? <Button title='Cancel reply' variant='ghost' small flex onPress={() => setReplyTo(null)} /> : null}
-            <Button title='Send' small flex disabled={!text.trim()} loading={send.isPending} onPress={() => send.mutate()} />
+            {replyTo ? <Button title={t('Cancel reply')} variant='ghost' small flex onPress={() => setReplyTo(null)} /> : null}
+            <Button title={t('Send')} small flex disabled={!text.trim()} loading={send.isPending} onPress={() => send.mutate()} />
           </View>
         </View>
       ) : null}
@@ -171,6 +175,7 @@ function Comments({ integrationId, externalId }: { integrationId: string; extern
 }
 
 function CommentItem({ comment, onReply, depth = 0 }: { comment: SocialComment; onReply?: () => void; depth?: number }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ gap: space.xs, marginLeft: depth * space.xl }}>
@@ -178,13 +183,13 @@ function CommentItem({ comment, onReply, depth = 0 }: { comment: SocialComment; 
         <Avatar uri={comment.authorAvatar} name={comment.authorName} size={28} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>
-            {comment.authorName ?? 'Someone'}{' '}
+            {comment.authorName ?? t('Someone')}{' '}
             <Text style={{ fontWeight: '400', color: colors.textFaint }}>{relativeTime(comment.createdAt)}</Text>
           </Text>
           <Text style={{ fontSize: 14, lineHeight: 20, color: colors.text }}>{comment.text}</Text>
           {onReply && depth === 0 ? (
             <Pressable accessibilityRole='button' onPress={onReply} hitSlop={8}>
-              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primary }}>Reply</Text>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primary }}>{t('Reply')}</Text>
             </Pressable>
           ) : null}
         </View>

@@ -13,6 +13,7 @@ import { space, useColors } from '@/lib/theme';
 import { fetchTemplates, type InboxConversation, inboxKeys, whatsappWindowClosed } from '../inbox-api';
 import { callController } from './call-controller';
 import { createCall, endCall, fetchConversationCalls, requestCallPermission } from './calls-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 const PROVIDER = { google_meet: 'Google Meet', microsoft_teams: 'Microsoft Teams' } as const;
 
@@ -31,6 +32,7 @@ export function CallDrawer({
   /** Which header button opened it: the meeting link is sent as an audio or a video call. */
   callType?: 'audio' | 'video';
 }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const [message, setMessage] = useState('');
@@ -76,7 +78,7 @@ export function CallDrawer({
 
   return (
     <>
-      <Drawer visible={visible} onClose={onClose} title={`${callType === 'audio' ? 'Voice' : 'Video'} call ${conversation.customerName}`}>
+      <Drawer visible={visible} onClose={onClose} title={t('{0} call {1}', callType === 'audio' ? 'Voice' : 'Video', conversation.customerName)}>
         <Banner message={error} />
         <Banner tone='success' message={notice} />
         {calls.isLoading ? (
@@ -85,12 +87,12 @@ export function CallDrawer({
           <Banner message={errorMessage(calls.error)} />
         ) : (
           <>
-            <Field label='Message (optional)' value={message} onChangeText={setMessage} placeholder='Sent with the invite or request' multiline />
+            <Field label={t('Message (optional)')} value={message} onChangeText={setMessage} placeholder={t('Sent with the invite or request')} multiline />
 
             {conversation.platform !== 'whatsapp' ? null : native?.available ? (
               native.permissionGranted ? (
                 <Button
-                  title='Start WhatsApp call'
+                  title={t('Start WhatsApp call')}
                   loading={busy}
                   onPress={() =>
                     run(async () => {
@@ -102,17 +104,17 @@ export function CallDrawer({
               ) : (
                 <View style={{ gap: space.sm }}>
                   <Text style={{ fontSize: 14, color: colors.textMuted }}>
-                    WhatsApp needs the customer’s permission before you can call them. Send a request; they’ll get a prompt to allow calls.
+                    {t('WhatsApp needs the customer’s permission before you can call them. Send a request; they’ll get a prompt to allow calls.')}
                   </Text>
                   {windowClosed ? (
                     <SelectField
-                      label='Template (required after 24 hours)'
+                      label={t('Template (required after 24 hours)')}
                       value={template?.name}
                       onPress={() => setTemplatePicker(true)}
                     />
                   ) : null}
                   <Button
-                    title='Request call permission'
+                    title={t('Request call permission')}
                     variant='secondary'
                     loading={busy}
                     disabled={windowClosed && !template}
@@ -137,7 +139,7 @@ export function CallDrawer({
               ? providers.map((provider) => (
                   <Button
                     key={provider}
-                    title={`Send ${PROVIDER[provider]} ${callType === 'audio' ? 'voice' : 'video'} call link`}
+                    title={t('Send {0} {1} call link', PROVIDER[provider], callType === 'audio' ? 'voice' : 'video')}
                     variant='secondary'
                     loading={busy}
                     onPress={() =>
@@ -154,28 +156,28 @@ export function CallDrawer({
                   />
                 ))
               : (
-                <Banner message='Connect Google Meet, or reconnect Outlook with Teams, to send call links in this chat.' />
+                <Banner message={t('Connect Google Meet, or reconnect Outlook with Teams, to send call links in this chat.')} />
               )}
 
-            <SectionTitle title='History' />
+            <SectionTitle title={t('History')} />
             {(calls.data?.calls ?? []).length === 0 ? (
-              <Text style={{ fontSize: 14, color: colors.textFaint }}>No calls yet</Text>
+              <Text style={{ fontSize: 14, color: colors.textFaint }}>{t('No calls yet')}</Text>
             ) : (
               calls.data!.calls.map((call) => (
                 <View key={call._id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 14, color: colors.text }}>
-                      {call.mode === 'meeting_link' ? `${PROVIDER[call.metadata?.meetingProvider ?? 'google_meet']} link` : `WhatsApp ${call.direction} call`}
+                      {call.mode === 'meeting_link' ? t('{0} link', PROVIDER[call.metadata?.meetingProvider ?? 'google_meet']) : t('WhatsApp {0} call', call.direction)}
                     </Text>
                     <Text style={{ fontSize: 12, color: colors.textMuted }}>{dateTime(call.createdAt)}</Text>
                     {call.error ? <Text style={{ fontSize: 12, color: colors.danger }}>{call.error}</Text> : null}
                   </View>
                   <Pill label={call.status.replace('_', ' ')} tone={call.status === 'failed' ? 'danger' : call.status === 'answered' ? 'success' : 'neutral'} />
                   {call.joinUrl && !['ended', 'failed'].includes(call.status) ? (
-                    <Button title='Join' variant='ghost' small onPress={() => void WebBrowser.openBrowserAsync(call.joinUrl!)} />
+                    <Button title={t('Join')} variant='ghost' small onPress={() => void WebBrowser.openBrowserAsync(call.joinUrl!)} />
                   ) : null}
                   {['invited', 'ringing', 'answered'].includes(call.status) ? (
-                    <Button title='End' variant='ghost' small disabled={busy} onPress={() => run(() => endCall(call._id), 'Call ended.')} />
+                    <Button title={t('End')} variant='ghost' small disabled={busy} onPress={() => run(() => endCall(call._id), 'Call ended.')} />
                   ) : null}
                 </View>
               ))
@@ -186,7 +188,7 @@ export function CallDrawer({
       <OptionsDrawer
         visible={templatePicker}
         onClose={() => setTemplatePicker(false)}
-        title='Template'
+        title={t('Template')}
         value={templateId}
         options={(templates.data ?? []).map((item) => ({ value: item.id, label: item.name, description: item.language }))}
         onSelect={setTemplateId}

@@ -8,6 +8,7 @@ import { radius, space, useColors } from '@/lib/theme';
 import type { AgentRun, ChatProject } from './chat-api';
 import { fullUrl, useChatScreen } from './chat-ui';
 import type { LiveDesign } from './use-chat-live';
+import { t, useLanguage } from '@/lib/i18n';
 
 export type StudioDesign = { key: string; url: string; isVideo: boolean; name: string; prompt?: string; at: number };
 
@@ -52,25 +53,26 @@ export function chatDesigns(project: ChatProject | undefined, runs: AgentRun[], 
 
 /** A two-column board of the chat's designs; tapping one opens it full size. */
 export function DesignStudio({ designs, working }: { designs: StudioDesign[]; working?: boolean }) {
+  useLanguage();
   const colors = useColors();
   const { openPreview } = useChatScreen();
   const { width } = useWindowDimensions();
   const tile = (width - space.page * 2 - space.sm) / 2;
 
   if (!designs.length && !working) {
-    return <Empty icon='images-outline' title='No designs yet' message='Designs Genit makes in this chat collect here.' />;
+    return <Empty icon='images-outline' title={t('No designs yet')} message={t('Designs Genit makes in this chat collect here.')} />;
   }
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.page, paddingBottom: space.xxl, gap: space.md }}>
       <Text style={{ fontSize: 13, color: colors.textMuted }}>
-        {designs.length} design{designs.length === 1 ? '' : 's'} in this chat
+        {designs.length}{' '}{t('design')}{designs.length === 1 ? '' : 's'}{' '}{t('in this chat')}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {designs.map((design) => (
           <Pressable
             key={design.key}
             accessibilityRole='imagebutton'
-            accessibilityLabel={`Open ${design.name}`}
+            accessibilityLabel={t('Open {0}', design.name)}
             onPress={() => openPreview({ kind: 'media', title: design.name, url: design.url, isVideo: design.isVideo, prompt: design.prompt })}
             style={({ pressed }) => ({ width: tile, gap: 4, opacity: pressed ? 0.8 : 1 })}
           >
@@ -89,7 +91,7 @@ export function DesignStudio({ designs, working }: { designs: StudioDesign[]; wo
         {working ? (
           <View style={{ width: tile, height: tile, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
             <Icon name='sparkles-outline' size={22} color={colors.textMuted} />
-            <Text style={{ fontSize: 12.5, color: colors.textMuted }}>Generating…</Text>
+            <Text style={{ fontSize: 12.5, color: colors.textMuted }}>{t('Generating…')}</Text>
           </View>
         ) : null}
       </View>

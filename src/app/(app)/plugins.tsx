@@ -21,6 +21,7 @@ import {
 } from '@/features/integrations/integrations-api';
 import { WEB_URL } from '@/lib/config';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 type Filter = 'All' | CatalogCategory;
 
@@ -31,6 +32,7 @@ const TILE = 48;
 
 /** The plugin's logo in a soft bordered tile, as on the web Plugins page. */
 function LogoTile({ item }: { item: CatalogItem }) {
+  useLanguage();
   const colors = useColors();
   const glyph = 26;
   return (
@@ -56,6 +58,7 @@ function LogoTile({ item }: { item: CatalogItem }) {
 }
 
 function PluginListRow({ item, connected, onPress }: { item: CatalogItem; connected: boolean; onPress: () => void }) {
+  useLanguage();
   const colors = useColors();
   // On the free plan, plugins other than Gmail and Outlook carry a gold crown.
   const pro = useIsFreePlan() && isProPlugin(item) && !connected;
@@ -81,7 +84,7 @@ function PluginListRow({ item, connected, onPress }: { item: CatalogItem; connec
           {pro ? <ProCrown /> : null}
         </View>
         <Text numberOfLines={2} style={{ fontSize: 13, lineHeight: 17, color: colors.textMuted }}>
-          {item.description}
+          {tx(item.description)}
         </Text>
       </View>
       {connected ? (
@@ -91,7 +94,7 @@ function PluginListRow({ item, connected, onPress }: { item: CatalogItem; connec
       ) : (
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel={`Connect ${item.name}`}
+          accessibilityLabel={t('Connect {0}', item.name)}
           onPress={onPress}
           style={({ pressed }) => ({
             paddingHorizontal: space.md,
@@ -100,7 +103,7 @@ function PluginListRow({ item, connected, onPress }: { item: CatalogItem; connec
             backgroundColor: pressed ? colors.primaryPressed : colors.primary,
           })}
         >
-          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.onPrimary }}>{pro ? 'Upgrade' : 'Connect'}</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.onPrimary }}>{pro ? t('Upgrade') : t('Connect')}</Text>
         </Pressable>
       )}
     </Pressable>
@@ -109,6 +112,7 @@ function PluginListRow({ item, connected, onPress }: { item: CatalogItem; connec
 
 /** Mirrors the web Plugins page: added plugins, search, category tabs and a grouped list. */
 export default function PluginsScreen() {
+  useLanguage();
   const colors = useColors();
   const integrations = useIntegrations();
   const catalog = usePluginCatalog();
@@ -144,19 +148,19 @@ export default function PluginsScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       {/* Title, count and tagline */}
       <View style={{ paddingHorizontal: space.page, paddingTop: space.sm, gap: space.md }}>
-        <IconButton icon='chevron-back' label='Back' onPress={() => router.back()} />
+        <IconButton icon='chevron-back' label={t('Back')} onPress={() => router.back()} />
         <View style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Text accessibilityRole='header' style={{ fontSize: 30, fontWeight: '700', letterSpacing: -0.6, color: colors.text }}>
-              Plugins
+              {t('Plugins')}
             </Text>
             <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
               <Text style={{ fontSize: 12, fontWeight: '500', fontVariant: ['tabular-nums'], color: colors.textMuted }}>
-                {available.length.toLocaleString()} plugins
+                {available.length.toLocaleString()}{' '}{t('plugins')}
               </Text>
             </View>
           </View>
-          <Text style={{ fontSize: 14, color: colors.textMuted }}>Work with Genit across your favorite tools</Text>
+          <Text style={{ fontSize: 14, color: colors.textMuted }}>{t('Work with Genit across your favorite tools')}</Text>
         </View>
       </View>
 
@@ -181,7 +185,7 @@ export default function PluginsScreen() {
             <TextInput
               value={search}
               onChangeText={setSearch}
-              placeholder='Search plugins and skills'
+              placeholder={t('Search plugins and skills')}
               placeholderTextColor={colors.textFaint}
               autoCapitalize='none'
               autoCorrect={false}
@@ -192,7 +196,7 @@ export default function PluginsScreen() {
           </View>
           <Pressable
             accessibilityRole='button'
-            accessibilityLabel='Clear search and filters'
+            accessibilityLabel={t('Clear search and filters')}
             accessibilityState={{ disabled: !filtered }}
             disabled={!filtered}
             onPress={() => {

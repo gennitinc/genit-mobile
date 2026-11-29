@@ -23,8 +23,10 @@ import { errorMessage } from '@/lib/api';
 import { relativeTime } from '@/lib/format';
 import { openChatById, openNewChat } from '@/features/chat/navigate';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 export default function AutomationScreen() {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
@@ -42,8 +44,8 @@ export default function AutomationScreen() {
 
   return (
     <Page
-      title='Automations'
-      subtitle={total ? `${total} automation${total === 1 ? '' : 's'}` : undefined}
+      title={t('Automations')}
+      subtitle={total ? t('{0} automation{1}', total, total === 1 ? '' : 's') : undefined}
       back={() => router.back()}
       actions={
         <IconButton
@@ -102,9 +104,9 @@ export default function AutomationScreen() {
       <ConfirmDrawer
         visible={!!deleting}
         onClose={() => setDeleting(null)}
-        title='Delete automation?'
-        message={`“${deleting?.title ?? 'This automation'}” stops running and is deleted. This can't be undone.`}
-        confirmLabel='Delete'
+        title={t('Delete automation?')}
+        message={t('“{0}” stops running and is deleted. This can\'t be undone.', deleting?.title ?? 'This automation')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           if (!deleting) return;
@@ -117,6 +119,7 @@ export default function AutomationScreen() {
 }
 
 function AutomationCard({ project, onConfigure, onDelete }: { project: AutomationProject; onConfigure: () => void; onDelete: () => void }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const document = useQuery({ queryKey: automationKeys.document(project._id), queryFn: () => getAutomation(project._id) });
@@ -136,9 +139,9 @@ function AutomationCard({ project, onConfigure, onDelete }: { project: Automatio
           <Text numberOfLines={2} style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>
             {project.title}
           </Text>
-          <Text style={{ fontSize: 13, color: colors.textMuted }}>Updated {relativeTime(project.updatedAt)}</Text>
+          <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Updated')}{' '}{relativeTime(project.updatedAt)}</Text>
         </View>
-        <IconButton icon='trash-outline' label='Delete automation' onPress={onDelete} />
+        <IconButton icon='trash-outline' label={t('Delete automation')} onPress={onDelete} />
       </View>
       {steps.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
@@ -151,8 +154,8 @@ function AutomationCard({ project, onConfigure, onDelete }: { project: Automatio
         </View>
       ) : null}
       {toggle.isError ? <Banner message={errorMessage(toggle.error)} /> : null}
-      <Toggle label={shown ? 'Active' : 'Paused'} value={shown} disabled={toggle.isPending || document.isLoading} onChange={(next) => toggle.mutate(next)} />
-      <Button title='Configure' variant='secondary' small onPress={onConfigure} />
+      <Toggle label={shown ? t('Active') : t('Paused')} value={shown} disabled={toggle.isPending || document.isLoading} onChange={(next) => toggle.mutate(next)} />
+      <Button title={t('Configure')} variant='secondary' small onPress={onConfigure} />
     </Card>
   );
 }

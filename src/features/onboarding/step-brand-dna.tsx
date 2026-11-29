@@ -7,6 +7,7 @@ import { radius, space } from '@/lib/theme';
 import type { BrandData, SocialPlatform } from '@/lib/types';
 
 import { Card, ColorEditor, FontPicker, LogoPicker, SocialField, SOCIALS, TagEditor } from './brand-fields';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Props = {
   header: ReactNode;
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function StepBrandDna({ header, brand, onChange, onContinue, onBack, saving, error }: Props) {
+  useLanguage();
   const colors = brand.brandColors.length
     ? brand.brandColors
     : [brand.primaryColor, brand.secondaryColor].filter(Boolean);
@@ -33,15 +35,15 @@ export function StepBrandDna({ header, brand, onChange, onContinue, onBack, savi
         </View>
       }
     >
-      <Heading title='Your brand, distilled' subtitle="Review and tweak anything that doesn't feel right." />
+      <Heading title={t('Your brand, distilled')} subtitle={t('Review and tweak anything that doesn\'t feel right.')} />
       <Banner message={error} />
 
-      <Card title='Brand'>
+      <Card title={t('Brand')}>
         <LogoPicker uri={brand.brandLogo} onUploaded={(brandLogo) => onChange({ brandLogo })} />
         <Field
           value={brand.businessName}
           onChangeText={(businessName) => onChange({ businessName })}
-          placeholder='Brand name'
+          placeholder={t('Brand name')}
           autoCapitalize='words'
         />
         <Field
@@ -55,24 +57,24 @@ export function StepBrandDna({ header, brand, onChange, onContinue, onBack, savi
         <Field
           value={brand.businessBio}
           onChangeText={(businessBio) => onChange({ businessBio })}
-          placeholder='One-line description'
+          placeholder={t('One-line description')}
           multiline
         />
       </Card>
 
       {brand.screenshot ? (
-        <Card title='Source preview'>
+        <Card title={t('Source preview')}>
           <Image
             source={{ uri: brand.screenshot }}
             contentFit='cover'
             contentPosition='top'
             style={{ height: 180, borderRadius: radius.md }}
-            accessibilityLabel='Screenshot of your site'
+            accessibilityLabel={t('Screenshot of your site')}
           />
         </Card>
       ) : null}
 
-      <Card title='Colors'>
+      <Card title={t('Colors')}>
         <ColorEditor
           values={colors}
           onChange={(next) =>
@@ -81,62 +83,62 @@ export function StepBrandDna({ header, brand, onChange, onContinue, onBack, savi
         />
       </Card>
 
-      <Card title='Fonts'>
+      <Card title={t('Fonts')}>
         <View style={{ flexDirection: 'row', gap: space.md }}>
-          <FontPicker label='Headline' value={brand.fontHeadline} onChange={(fontHeadline) => onChange({ fontHeadline })} />
-          <FontPicker label='Body' value={brand.fontBody} onChange={(fontBody) => onChange({ fontBody })} />
+          <FontPicker label={t('Headline')} value={brand.fontHeadline} onChange={(fontHeadline) => onChange({ fontHeadline })} />
+          <FontPicker label={t('Body')} value={brand.fontBody} onChange={(fontBody) => onChange({ fontBody })} />
         </View>
       </Card>
 
-      <Card title='About us'>
+      <Card title={t('About us')}>
         <Field
           value={brand.aboutUs}
           onChangeText={(aboutUs) => onChange({ aboutUs })}
-          placeholder='What does your brand do, and for whom?'
+          placeholder={t('What does your brand do, and for whom?')}
           multiline
         />
       </Card>
 
-      <Card title='Mission'>
+      <Card title={t('Mission')}>
         <Field
           value={brand.mission}
           onChangeText={(mission) => onChange({ mission })}
-          placeholder='One sentence: what you do, now.'
+          placeholder={t('One sentence: what you do, now.')}
           multiline
         />
       </Card>
 
-      <Card title='Vision'>
+      <Card title={t('Vision')}>
         <Field
           value={brand.vision}
           onChangeText={(vision) => onChange({ vision })}
-          placeholder="One sentence: where you're going."
+          placeholder={t('One sentence: where you\'re going.')}
           multiline
         />
       </Card>
 
-      <Card title='Slogan'>
-        <Field value={brand.slogan} onChangeText={(slogan) => onChange({ slogan })} placeholder='A short tagline' />
+      <Card title={t('Slogan')}>
+        <Field value={brand.slogan} onChangeText={(slogan) => onChange({ slogan })} placeholder={t('A short tagline')} />
       </Card>
 
-      <Card title='Values'>
+      <Card title={t('Values')}>
         <TagEditor
           values={brand.values}
           onChange={(values) => onChange({ values })}
-          placeholder='Add a value (e.g. Integrity)'
+          placeholder={t('Add a value (e.g. Integrity)')}
         />
       </Card>
 
-      <Card title='Voice tone'>
+      <Card title={t('Voice tone')}>
         <TagEditor
           values={brand.voiceTone}
           onChange={(voiceTone) => onChange({ voiceTone })}
-          placeholder='Add a tone word'
+          placeholder={t('Add a tone word')}
           max={5}
         />
       </Card>
 
-      <Card title='Social profiles'>
+      <Card title={t('Social profiles')}>
         {(Object.keys(SOCIALS) as SocialPlatform[]).map((platform) => (
           <SocialField
             key={platform}

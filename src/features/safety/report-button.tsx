@@ -4,8 +4,10 @@ import { Drawer } from '@/components/drawer';
 import { Banner, Button, Field } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 export function ReportButton({ kind, contentId, label = 'Report content' }: { kind: 'ai' | 'community' | 'support'; contentId: string; label?: string }) {
+  useLanguage();
   const colors = useColors();
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState('');
@@ -25,9 +27,9 @@ export function ReportButton({ kind, contentId, label = 'Report content' }: { ki
     <Button small variant='ghost' title={label} onPress={() => { setSent(false); setError(''); setOpen(true); }} />
     <Drawer visible={open} onClose={() => setOpen(false)} title={label} footer={<Button title={sent ? 'Done' : 'Send report'} loading={busy} onPress={sent ? () => setOpen(false) : send} />}>
       <View style={{ gap: space.md }}>
-        {sent ? <Text style={{ color: colors.text }}>Your report has been received for review. Thank you.</Text> : <>
-          <Text style={{ color: colors.textMuted }}>Tell us what is wrong. The content reference and your account contact details will be sent to Genit’s support team.</Text>
-          <Field label='Details' multiline maxLength={4000} value={details} onChangeText={setDetails} placeholder='Describe the issue…' />
+        {sent ? <Text style={{ color: colors.text }}>{t('Your report has been received for review. Thank you.')}</Text> : <>
+          <Text style={{ color: colors.textMuted }}>{t('Tell us what is wrong. The content reference and your account contact details will be sent to Genit’s support team.')}</Text>
+          <Field label={t('Details')} multiline maxLength={4000} value={details} onChangeText={setDetails} placeholder={t('Describe the issue…')} />
           <Banner message={error} />
         </>}
       </View>

@@ -15,8 +15,10 @@ import { StepQuestions } from '@/features/onboarding/step-questions';
 import { errorMessage } from '@/lib/api';
 import { radius, space, useColors } from '@/lib/theme';
 import { type BrandData, emptyBrand, type OnboardingStep } from '@/lib/types';
+import { t, useLanguage } from '@/lib/i18n';
 
 export default function OnboardingScreen() {
+  useLanguage();
   const { user, refreshUser } = useAuth();
   const record = onboardingRecord(user);
   const [step, setStep] = useState<OnboardingStep>(() => stepFromRecord(record));
@@ -106,6 +108,7 @@ export default function OnboardingScreen() {
 }
 
 function OnboardingHeader({ step }: { step: OnboardingStep }) {
+  useLanguage();
   const colors = useColors();
   const { current, total } = stepNumber(step);
   return (
@@ -122,10 +125,10 @@ function OnboardingHeader({ step }: { step: OnboardingStep }) {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Logo size={28} />
-        <Text style={{ fontSize: 18, fontWeight: '600', color: colors.text }}>Genit</Text>
+        <Text style={{ fontSize: 18, fontWeight: '600', color: colors.text }}>{t('Genit')}</Text>
       </View>
       <View
-        accessibilityLabel={`Step ${current} of ${total}`}
+        accessibilityLabel={t('Step {0} of {1}', current, total)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, width: 140 }}
       >
         <View style={{ flex: 1, height: 6, overflow: 'hidden', borderRadius: radius.full, backgroundColor: colors.surfacePressed }}>

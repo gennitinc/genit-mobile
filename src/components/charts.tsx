@@ -3,8 +3,10 @@ import { type LayoutChangeEvent, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
 
 import { space, useColors } from '@/lib/theme';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 export function Sparkline({ values: daily, color, height = 28, maxPoints = 12 }: { values: number[]; color?: string; height?: number; maxPoints?: number }) {
+  useLanguage();
   const colors = useColors();
   const [width, setWidth] = useState(0);
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
@@ -92,6 +94,7 @@ function compact(value: number) {
  * the left, dates along the bottom and a colored legend at the top right.
  */
 export function LineChart({ series: daily, labels: dailyLabels, height = 200, maxPoints = 12, legend = true }: { series: ChartSeries[]; labels: string[]; height?: number; maxPoints?: number; legend?: boolean }) {
+  useLanguage();
   const colors = useColors();
   const [width, setWidth] = useState(0);
   // Long ranges are summed into at most `maxPoints` periods, so the curves stay smooth and readable.
@@ -118,13 +121,13 @@ export function LineChart({ series: daily, labels: dailyLabels, height = 200, ma
   const shownLabels = [...new Set(Array.from({ length: labelCount }, (_, i) => Math.round((i * (labels.length - 1)) / Math.max(1, labelCount - 1))))].map((index) => ({ label: labels[index], index }));
 
   return (
-    <View accessible accessibilityLabel={`Activity chart. Totals: ${summary}`} style={{ gap: space.sm }}>
+    <View accessible accessibilityLabel={t('Activity chart. Totals: {0}', summary)} style={{ gap: space.sm }}>
       {legend ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', columnGap: space.md, rowGap: 4 }}>
           {series.map((line) => (
             <View key={line.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: line.color }} />
-              <Text style={{ fontSize: 12.5, color: line.color }}>{line.label}</Text>
+              <Text style={{ fontSize: 12.5, color: line.color }}>{tx(line.label)}</Text>
             </View>
           ))}
         </View>
@@ -178,6 +181,7 @@ export function LineChart({ series: daily, labels: dailyLabels, height = 200, ma
 
 /** Horizontal bars, e.g. post metrics or a funnel. */
 export function BarList({ items, color }: { items: { label: string; value: number }[]; color?: string }) {
+  useLanguage();
   const colors = useColors();
   const max = Math.max(1, ...items.map((item) => item.value));
   return (
@@ -185,7 +189,7 @@ export function BarList({ items, color }: { items: { label: string; value: numbe
       {items.map((item) => (
         <View key={item.label} style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 13, color: colors.textMuted }}>{item.label}</Text>
+            <Text style={{ fontSize: 13, color: colors.textMuted }}>{tx(item.label)}</Text>
             <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{item.value.toLocaleString()}</Text>
           </View>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.surfacePressed, overflow: 'hidden' }}>

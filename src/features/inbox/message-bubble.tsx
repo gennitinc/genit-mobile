@@ -16,6 +16,7 @@ import { radius, space, useColors } from '@/lib/theme';
 
 import { EmailBody } from './email-body';
 import { fetchLinkPreview, firstLink, gmailAttachmentPath, type InboxAttachment, type InboxMessage, isHtml, quotedTextStart } from './inbox-api';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 const STATUS_ICON = {
   queued: 'time-outline',
@@ -56,6 +57,7 @@ export function MessageBubble({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
+  useLanguage();
   const colors = useColors();
   const { width } = useWindowDimensions();
   const [showQuoted, setShowQuoted] = useState(false);
@@ -83,7 +85,7 @@ export function MessageBubble({
     <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', gap: 4 }}>
       <Pressable
         accessibilityRole={onLongPress ? 'button' : undefined}
-        accessibilityHint={onLongPress ? 'Long press for message actions' : undefined}
+        accessibilityHint={onLongPress ? t('Long press for message actions') : undefined}
         onLongPress={onLongPress}
         style={{
           maxWidth,
@@ -101,7 +103,7 @@ export function MessageBubble({
         }}
       >
         {message.senderType === 'bot' ? (
-          <Text style={{ fontSize: 11, fontWeight: '600', color: html ? '#52525B' : textColor, opacity: 0.8 }}>AI reply</Text>
+          <Text style={{ fontSize: 11, fontWeight: '600', color: html ? '#52525B' : textColor, opacity: 0.8 }}>{t('AI reply')}</Text>
         ) : null}
         {html ? (
           <EmailBody html={html} width={maxWidth - space.sm * 2} />
@@ -115,7 +117,7 @@ export function MessageBubble({
         {quoteAt > 0 ? (
           <Pressable accessibilityRole='button' onPress={() => setShowQuoted(!showQuoted)} hitSlop={8}>
             <Text style={{ fontSize: 13, fontWeight: '600', color: textColor, opacity: 0.8 }}>
-              {showQuoted ? 'Hide quoted text' : 'Show quoted text'}
+              {showQuoted ? t('Hide quoted text') : t('Show quoted text')}
             </Text>
           </Pressable>
         ) : null}
@@ -143,7 +145,7 @@ export function MessageBubble({
           {message.error ? <Text style={{ fontSize: 12, color: colors.danger, textAlign: 'right' }}>{message.error}</Text> : null}
           {onRetry ? (
             <Pressable accessibilityRole='button' onPress={onRetry} disabled={retrying} hitSlop={8}>
-              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.danger }}>{retrying ? 'Retrying…' : 'Retry'}</Text>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.danger }}>{retrying ? t('Retrying…') : t('Retry')}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -153,6 +155,7 @@ export function MessageBubble({
 }
 
 function Attachment({ attachment, tint }: { attachment: InboxAttachment; tint: string }) {
+  useLanguage();
   const colors = useColors();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -201,7 +204,7 @@ function Attachment({ attachment, tint }: { attachment: InboxAttachment; tint: s
   if (attachment.kind === 'image' && attachment.url && !attachment.providerAttachmentId) {
     return (
       <View style={{ width: 220, gap: space.xs }}>
-        <Pressable accessibilityRole='button' accessibilityLabel={`Image ${attachment.name}`} onPress={open}>
+        <Pressable accessibilityRole='button' accessibilityLabel={t('Image {0}', attachment.name)} onPress={open}>
           <Image source={{ uri: attachment.url }} style={{ width: 220, height: 220, borderRadius: radius.md }} contentFit='cover' />
         </Pressable>
         {attachment.share ? <SharedFrom share={attachment.share} tint={tint} /> : null}
@@ -213,7 +216,7 @@ function Attachment({ attachment, tint }: { attachment: InboxAttachment; tint: s
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel={`Attachment ${attachment.name}`}
+      accessibilityLabel={t('Attachment {0}', attachment.name)}
       onPress={open}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.sm, backgroundColor: 'rgba(127,127,127,0.15)' }}
     >
@@ -223,7 +226,7 @@ function Attachment({ attachment, tint }: { attachment: InboxAttachment; tint: s
           {attachment.name}
         </Text>
         <Text style={{ fontSize: 12, color: error ? colors.danger : tint, opacity: 0.75 }}>
-          {error || (isLink ? 'Open link' : attachment.kind === 'video' ? 'Play video' : attachment.kind === 'audio' ? 'Play audio' : formatBytes(attachment.size))}
+          {error || (isLink ? t('Open link') : attachment.kind === 'video' ? t('Play video') : attachment.kind === 'audio' ? t('Play audio') : formatBytes(attachment.size))}
         </Text>
       </View>
     </Pressable>
@@ -235,12 +238,13 @@ function Attachment({ attachment, tint }: { attachment: InboxAttachment; tint: s
  * tapped, so a long conversation doesn't load every video at once.
  */
 function InlineVideo({ url, name }: { url: string; name: string }) {
+  useLanguage();
   const [playing, setPlaying] = useState(false);
   if (!playing) {
     return (
       <Pressable
         accessibilityRole='button'
-        accessibilityLabel={`Play video ${name}`}
+        accessibilityLabel={t('Play video {0}', name)}
         onPress={() => setPlaying(true)}
         style={{ width: 200, height: 300, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: '#111114' }}
       >
@@ -254,12 +258,14 @@ function InlineVideo({ url, name }: { url: string; name: string }) {
 }
 
 function PlayingVideo({ url }: { url: string }) {
+  useLanguage();
   const player = useVideoPlayer(url, (instance) => instance.play());
   return <VideoView player={player} nativeControls contentFit='contain' style={{ width: 200, height: 300, borderRadius: radius.md, backgroundColor: '#111114' }} />;
 }
 
 /** A shared post, reel or page as a card: where it's from and its title, opening in the in-app browser. */
 function LinkCard({ url, name, tint, onPress, busy }: { url: string; name: string; tint: string; onPress: () => void; busy: boolean }) {
+  useLanguage();
   let host = '';
   try {
     host = new URL(url).hostname.replace(/^www\./, '');
@@ -270,7 +276,7 @@ function LinkCard({ url, name, tint, onPress, busy }: { url: string; name: strin
   return (
     <Pressable
       accessibilityRole='link'
-      accessibilityLabel={`Open ${name}`}
+      accessibilityLabel={t('Open {0}', name)}
       onPress={onPress}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: 'rgba(127,127,127,0.15)' }}
     >
@@ -279,7 +285,7 @@ function LinkCard({ url, name, tint, onPress, busy }: { url: string; name: strin
       </View>
       <View style={{ flexShrink: 1, gap: 2 }}>
         <Text numberOfLines={2} style={{ fontSize: 14, fontWeight: '600', color: tint }}>
-          {reel ? 'Shared reel' : name}
+          {reel ? t('Shared reel') : name}
         </Text>
         <Text numberOfLines={1} style={{ fontSize: 12, color: tint, opacity: 0.75 }}>
           {host}
@@ -294,6 +300,7 @@ function LinkCard({ url, name, tint, onPress, busy }: { url: string; name: strin
  * anything inside it (or the button) opens the post on the platform itself.
  */
 function SocialPost({ embed }: { embed: SocialEmbed }) {
+  useLanguage();
   const colors = useColors();
   const width = 240;
   const height = Math.min(Math.round(width / embed.aspect), 430);
@@ -324,7 +331,7 @@ function SocialPost({ embed }: { embed: SocialEmbed }) {
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, opacity: pressed ? 0.6 : 1 })}
       >
         <BrandLogo platform={embed.platform} size={16} />
-        <Text style={{ fontSize: 13, fontWeight: '600', color: colors.textMuted }}>Open in {embed.label}</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: colors.textMuted }}>{t('Open in')}{' '}{tx(embed.label)}</Text>
       </Pressable>
     </View>
   );
@@ -342,6 +349,7 @@ function UnsharedContent({
   platform?: string;
   contact?: { customerName: string; customerHandle?: string; customerAvatar?: string; customerId?: string };
 }) {
+  useLanguage();
   const colors = useColors();
   const dark = useColorScheme() === 'dark';
   const target = platform ? platformChatUrl(platform, contact ?? {}) : null;
@@ -352,7 +360,7 @@ function UnsharedContent({
       {/* The hidden post: blurred photo, frosted glass, and the way to it on top. */}
       <Pressable
         accessibilityRole='link'
-        accessibilityLabel={target ? `Open in ${target.label}` : 'Shared post'}
+        accessibilityLabel={target ? t('Open in {0}', target.label) : t('Shared post')}
         disabled={!target}
         onPress={() => target && void Linking.openURL(target.url)}
         style={{ width, height: 220, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
@@ -382,7 +390,7 @@ function UnsharedContent({
             }}
           >
             {platform ? <BrandLogo platform={platform} size={18} /> : null}
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>{target ? `Open in ${target.label}` : 'Shared post'}</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>{target ? t('Open in {0}', target.label) : t('Shared post')}</Text>
           </View>
         </View>
       </Pressable>
@@ -393,16 +401,16 @@ function UnsharedContent({
         ) : null}
         <View style={{ flex: 1 }}>
           <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>
-            {contact?.customerName || 'Shared post'}
+            {contact?.customerName || t('Shared post')}
           </Text>
           <Text numberOfLines={1} style={{ fontSize: 12, color: colors.textMuted }}>
-            {handle ? `@${handle} · ` : ''}shared a post
+            {handle ? `@${handle} · ` : ''}{t('shared a post')}
           </Text>
         </View>
         {platform ? <BrandLogo platform={platform} size={20} /> : null}
       </View>
       <Text style={{ paddingHorizontal: space.md, paddingBottom: space.md, fontSize: 12, lineHeight: 17, color: colors.textMuted }}>
-        {target ? `${target.label} only shows this one in its own app. Tap to open the chat there.` : 'Only its own app can show this one.'}
+        {target ? t('{0} only shows this one in its own app. Tap to open the chat there.', target.label) : t('Only its own app can show this one.')}
       </Text>
     </View>
   );
@@ -410,6 +418,7 @@ function UnsharedContent({
 
 /** Under a shared reel or post: its caption, and "Open in Instagram" (the post, or the app when its page isn't known). */
 function SharedFrom({ share, tint }: { share: NonNullable<InboxAttachment['share']>; tint: string }) {
+  useLanguage();
   const colors = useColors();
   const target = share.permalink ? { url: share.permalink, label: platformInboxUrl(share.platform)?.label ?? 'the app' } : platformInboxUrl(share.platform);
   return (
@@ -428,7 +437,7 @@ function SharedFrom({ share, tint }: { share: NonNullable<InboxAttachment['share
         >
           <BrandLogo platform={share.platform} size={14} />
           <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textMuted }}>
-            {share.permalink ? `Open ${share.contentType} in ${target.label}` : `Open ${target.label}`}
+            {share.permalink ? t('Open {0} in {1}', share.contentType, target.label) : t('Open {0}', target.label)}
           </Text>
         </Pressable>
       ) : null}
@@ -438,6 +447,7 @@ function SharedFrom({ share, tint }: { share: NonNullable<InboxAttachment['share
 
 /** The card WhatsApp and Telegram show under a link: image, site, title and description. Opens the page. */
 function LinkPreviewCard({ url, tint }: { url: string; tint: string }) {
+  useLanguage();
   const preview = useQuery({
     queryKey: ['inbox', 'link-preview', url],
     queryFn: () => fetchLinkPreview(url),
@@ -449,7 +459,7 @@ function LinkPreviewCard({ url, tint }: { url: string; tint: string }) {
   return (
     <Pressable
       accessibilityRole='link'
-      accessibilityLabel={`Open ${data.title ?? url}`}
+      accessibilityLabel={t('Open {0}', data.title ?? url)}
       onPress={() => void WebBrowser.openBrowserAsync(url)}
       style={({ pressed }) => ({ width: 240, borderRadius: radius.md, overflow: 'hidden', backgroundColor: 'rgba(127,127,127,0.15)', opacity: pressed ? 0.8 : 1 })}
     >

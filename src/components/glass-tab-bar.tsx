@@ -7,6 +7,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { space, useColors } from '@/lib/theme';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 const BAR_HEIGHT = 66;
 const INSET = 5;
@@ -28,6 +29,7 @@ function barBottom(safeBottom: number) {
  * stretches) to the tab you pick. Elsewhere it falls back to a frosted look.
  */
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+  useLanguage();
   const colors = useColors();
   const dark = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();
@@ -107,14 +109,14 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                 key={route.key}
                 accessibilityRole='tab'
                 accessibilityState={{ selected: focused }}
-                accessibilityLabel={`${label}, tab, ${index + 1} of ${count}`}
+                accessibilityLabel={t('{0}, tab, {1} of {2}', tx(label), index + 1, count)}
                 onPress={press}
                 onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
                 style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }}
               >
                 {(options.tabBarIcon?.({ focused, color: tint, size: 24 }) as ReactNode) ?? null}
                 <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: focused ? '700' : '600', color: tint }}>
-                  {label}
+                  {tx(label)}
                 </Text>
               </Pressable>
             );
@@ -127,6 +129,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
 
 /** Soft lift under the frosted fallback. Liquid Glass draws its own depth. */
 function Shadow({ background, children }: { background?: string; children: ReactNode }) {
+  useLanguage();
   if (!background) return children;
   return (
     <View

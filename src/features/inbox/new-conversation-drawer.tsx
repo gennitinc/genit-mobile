@@ -13,6 +13,7 @@ import { useColors } from '@/lib/theme';
 
 import { accountLabel, canStartConversation, inboxPlatform } from './inbox-accounts';
 import { createConversation, type InboxConversation, inboxKeys, isEmail, sendMessage } from './inbox-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 const RECIPIENT_HINT: Record<string, { label: string; placeholder: string; keyboard: 'email-address' | 'phone-pad' | 'default' }> = {
   gmail: { label: 'Email address', placeholder: 'name@company.com', keyboard: 'email-address' },
@@ -32,6 +33,7 @@ export function NewConversationDrawer({
   accounts: IntegrationConnection[];
   onCreated: (conversation: InboxConversation) => void;
 }) {
+  useLanguage();
   const queryClient = useQueryClient();
   const startable = accounts.filter(canStartConversation);
   const [accountId, setAccountId] = useState('');
@@ -45,7 +47,7 @@ export function NewConversationDrawer({
   const account = startable.find((item) => item._id === accountId) ?? startable[0];
   const platform = account ? inboxPlatform(account) : '';
   const colors = useColors();
-  const hint = RECIPIENT_HINT[platform] ?? { label: 'Username', placeholder: '@handle', keyboard: 'default' as const };
+  const hint = RECIPIENT_HINT[platform] ?? { label: t('Username'), placeholder: t('@handle'), keyboard: 'default' as const };
 
   const reset = () => {
     setName('');
@@ -94,7 +96,7 @@ export function NewConversationDrawer({
       <Drawer
         visible={visible}
         onClose={onClose}
-        title='Start a conversation'
+        title={t('Start a conversation')}
         footer={
           <Button
             title={platform === 'whatsapp' ? 'Continue' : 'Send'}
@@ -107,16 +109,16 @@ export function NewConversationDrawer({
       >
         <Banner message={error} />
         {startable.length === 0 ? (
-          <Banner message='None of your connected channels can start new conversations. Connect Gmail, Outlook, WhatsApp, Instagram, Messenger or Telegram.' />
+          <Banner message={t('None of your connected channels can start new conversations. Connect Gmail, Outlook, WhatsApp, Instagram, Messenger or Telegram.')} />
         ) : (
           <>
             <SelectField
-              label='Send from'
+              label={t('Send from')}
               value={account ? `${accountLabel(account)} · ${platformMeta(platform).label}` : undefined}
               leading={account ? <BrandLogo platform={platform} size={22} /> : <Icon name='apps' size={20} color={colors.textMuted} />}
               onPress={() => setPicker(true)}
             />
-            <Field label='Name' value={name} onChangeText={setName} placeholder='Who are you writing to?' leading={<Icon name='person-circle-outline' size={20} color={colors.textMuted} />} />
+            <Field label={t('Name')} value={name} onChangeText={setName} placeholder={t('Who are you writing to?')} leading={<Icon name='person-circle-outline' size={20} color={colors.textMuted} />} />
             <Field
               label={hint.label}
               value={recipient}
@@ -127,11 +129,11 @@ export function NewConversationDrawer({
               autoCapitalize='none'
               autoCorrect={false}
             />
-            {isEmail(platform) ? <Field label='Subject' value={subject} onChangeText={setSubject} leading={<Icon name='document-text-outline' size={20} color={colors.textMuted} />} /> : null}
+            {isEmail(platform) ? <Field label={t('Subject')} value={subject} onChangeText={setSubject} leading={<Icon name='document-text-outline' size={20} color={colors.textMuted} />} /> : null}
             {platform === 'whatsapp' ? (
-              <Banner tone='success' message="WhatsApp conversations start with an approved template. You'll pick one next." />
+              <Banner tone='success' message={t('WhatsApp conversations start with an approved template. You\'ll pick one next.')} />
             ) : (
-              <Field label='Message' value={message} onChangeText={setMessage} multiline placeholder='Write your first message' />
+              <Field label={t('Message')} value={message} onChangeText={setMessage} multiline placeholder={t('Write your first message')} />
             )}
           </>
         )}
@@ -139,7 +141,7 @@ export function NewConversationDrawer({
       <OptionsDrawer
         visible={picker}
         onClose={() => setPicker(false)}
-        title='Send from'
+        title={t('Send from')}
         value={account?._id}
         options={startable.map((item) => ({ value: item._id, label: accountLabel(item), description: platformMeta(inboxPlatform(item)).label, icon: <BrandLogo platform={inboxPlatform(item)} size={24} /> }))}
         onSelect={setAccountId}

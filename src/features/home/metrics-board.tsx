@@ -7,6 +7,7 @@ import { LoadError } from '@/components/kit';
 import type { PostStats } from '@/features/posts/posts-api';
 import { compactNumber, shortDate } from '@/lib/format';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 export type RangePreset = 7 | 30 | 90 | 'custom';
 
@@ -48,6 +49,7 @@ export function RangeControl({
   customLabel: string;
   onCustom: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const options: { key: RangePreset; label: string }[] = [
     { key: 7, label: '7D' },
@@ -64,7 +66,7 @@ export function RangeControl({
             key={String(option.key)}
             accessibilityRole='tab'
             accessibilityState={{ selected: active }}
-            accessibilityLabel={option.key === 'custom' ? `Custom range${preset === 'custom' ? `, ${customLabel}` : ''}` : `Last ${option.key} days`}
+            accessibilityLabel={option.key === 'custom' ? t('Custom range{0}', preset === 'custom' ? `, ${customLabel}` : '') : t('Last {0} days', option.key)}
             onPress={() => (option.key === 'custom' ? onCustom() : onPreset(option.key))}
             style={{
               flexGrow: option.key === 'custom' ? 1.6 : 1,
@@ -82,7 +84,7 @@ export function RangeControl({
           >
             {option.key === 'custom' ? <Icon name='calendar-outline' size={13} color={active ? colors.text : colors.textMuted} /> : null}
             <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: active ? '600' : '500', color: active ? colors.text : colors.textMuted }}>
-              {option.label}
+              {tx(option.label)}
             </Text>
           </Pressable>
         );
@@ -92,6 +94,7 @@ export function RangeControl({
 }
 
 function Delta({ values }: { values: number[] }) {
+  useLanguage();
   const colors = useColors();
   const result = trend(values);
   if (!result) return <Text style={{ fontSize: 12, color: colors.textFaint }}> </Text>;
@@ -99,19 +102,20 @@ function Delta({ values }: { values: number[] }) {
   return (
     <View
       accessible
-      accessibilityLabel={`${percent === 0 ? 'No change' : `${percent > 0 ? 'Up' : 'Down'} ${Math.abs(percent)} percent`} versus the previous ${result.days} days`}
+      accessibilityLabel={t('{0} versus the previous {1} days', percent === 0 ? 'No change' : `${percent > 0 ? 'Up' : 'Down'} ${Math.abs(percent)} percent`, result.days)}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}
     >
       {percent !== 0 ? <Icon name='arrow-up' size={11} color={colors.text} style={percent < 0 ? { transform: [{ rotate: '180deg' }] } : undefined} /> : null}
       <Text style={[{ fontSize: 12, fontWeight: '600', color: colors.text }, TABULAR]}>{Math.abs(percent)}%</Text>
       <Text numberOfLines={1} style={{ fontSize: 12, color: colors.textFaint }}>
-        vs prior {result.days}d
+        {t('vs prior')}{' '}{result.days}d
       </Text>
     </View>
   );
 }
 
 function Kpi({ label, value, values, caption, last, right }: { label: string; value?: number; values?: number[]; caption?: string; last?: boolean; right?: boolean }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View
@@ -145,6 +149,7 @@ function Kpi({ label, value, values, caption, last, right }: { label: string; va
  * brand color is used only for the chart line.
  */
 export function MetricsBoard({ stats, error, onRetry, channels }: { stats?: PostStats; error?: unknown; onRetry: () => void; channels: number }) {
+  useLanguage();
   const colors = useColors();
   const [metric, setMetric] = useState<MetricKey>('projects');
   const activity = stats?.activity ?? [];
@@ -158,16 +163,16 @@ export function MetricsBoard({ stats, error, onRetry, channels }: { stats?: Post
   return (
     <View style={{ gap: space.md }}>
       <View style={[panel, { flexDirection: 'row', flexWrap: 'wrap' }]}>
-        <Kpi label='Posts drafted' value={stats?.drafted} values={series('drafted')} />
-        <Kpi label='Active projects' value={stats?.activeProjects} values={series('projects')} right />
-        <Kpi label='Engagement' value={stats?.engagement} values={series('engagement')} last />
-        <Kpi label='Channels' value={channels} caption='Ready to publish' last right />
+        <Kpi label={t('Posts drafted')} value={stats?.drafted} values={series('drafted')} />
+        <Kpi label={t('Active projects')} value={stats?.activeProjects} values={series('projects')} right />
+        <Kpi label={t('Engagement')} value={stats?.engagement} values={series('engagement')} last />
+        <Kpi label={t('Channels')} value={channels} caption={t('Ready to publish')} last right />
       </View>
 
       {activity.length > 1 ? (
         <View style={{ paddingVertical: space.lg, gap: space.lg }}>
           <View style={{ gap: 4 }}>
-            <Text style={{ fontSize: 12.5, fontWeight: '500', color: colors.textMuted }}>Activity</Text>
+            <Text style={{ fontSize: 12.5, fontWeight: '500', color: colors.textMuted }}>{t('Activity')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
               <Text style={[{ fontSize: 28, fontWeight: '600', letterSpacing: -0.8, color: colors.text }, TABULAR]}>{compactNumber(total)}</Text>
               <Text style={{ fontSize: 13, color: colors.textMuted }}>
@@ -191,7 +196,7 @@ export function MetricsBoard({ stats, error, onRetry, channels }: { stats?: Post
                   {/* The underline is only as wide as the label, not the whole tab. */}
                   <View style={{ paddingBottom: 10, borderBottomWidth: 1, borderColor: active ? colors.text : 'transparent' }}>
                     <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: active ? '600' : '500', color: active ? colors.text : colors.textMuted }}>
-                      {item.label}
+                      {tx(item.label)}
                     </Text>
                   </View>
                 </Pressable>

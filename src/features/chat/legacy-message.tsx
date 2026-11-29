@@ -33,6 +33,7 @@ import {
 import { CardButton, fullUrl, openExternal, useChatScreen } from './chat-ui';
 import { useChatPrefs } from './chat-prefs';
 import { Markdown } from './markdown';
+import { t, useLanguage } from '@/lib/i18n';
 
 export const messageId = (message: ProjectMessage) => String(message.id || message._id || '');
 
@@ -64,6 +65,7 @@ function filesOf(message: ProjectMessage) {
 
 /** A message saved on the project, from chats made before agent runs. */
 export function LegacyMessage({ project, message }: { project: ChatProject; message: ProjectMessage }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const id = messageId(message);
@@ -124,7 +126,7 @@ export function LegacyMessage({ project, message }: { project: ChatProject; mess
       {message.totalTime && message.totalTime > 0 ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Icon name='time-outline' size={12} color={colors.textMuted} />
-          <Text style={{ fontSize: 12, color: colors.textMuted }}>Processed in {formatDuration(message.totalTime)}</Text>
+          <Text style={{ fontSize: 12, color: colors.textMuted }}>{t('Processed in')}{' '}{formatDuration(message.totalTime)}</Text>
         </View>
       ) : null}
       <ReportButton kind='ai' contentId={`message:${id || 'unknown'}`} />
@@ -132,9 +134,9 @@ export function LegacyMessage({ project, message }: { project: ChatProject; mess
       <ConfirmDrawer
         visible={deleting}
         onClose={() => setDeleting(false)}
-        title='Delete this reply?'
-        message='This reply, the message before it and everything after it are deleted from the chat.'
-        confirmLabel='Delete'
+        title={t('Delete this reply?')}
+        message={t('This reply, the message before it and everything after it are deleted from the chat.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           await deleteProjectMessages(project._id, id);
@@ -149,6 +151,7 @@ const isVideoItem = (item: GenerationItem) => !!item.type?.startsWith('video/') 
 
 /** The versions of one generated design, with view, use, save, publish, edit and delete. */
 function VersionsCard({ project, group, prompt }: { project: ChatProject; group: GenerationGroup; prompt: string }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const { openPreview, sendToAgent } = useChatScreen();
@@ -197,16 +200,16 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: 10, backgroundColor: colors.surface }}>
         <Icon name='layers-outline' size={15} color={colors.textMuted} />
         <Text numberOfLines={1} style={{ flex: 1, fontSize: 13.5, fontWeight: '600', color: colors.text }}>
-          {group.title || current.name || 'Generated design'}
+          {group.title || current.name || t('Generated design')}
         </Text>
         <Text style={{ fontSize: 12, color: colors.textMuted }}>
-          Version {index + 1} of {items.length}
+          {t('Version')}{' '}{index + 1}{' '}{t('of')}{' '}{items.length}
         </Text>
       </View>
 
       <Pressable
         accessibilityRole='imagebutton'
-        accessibilityLabel='View full size'
+        accessibilityLabel={t('View full size')}
         disabled={!url || current.status === 'generating'}
         onPress={() => openPreview({ kind: 'media', title: current.name || 'Design', url, isVideo: video, prompt })}
         style={{ height: 260, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}
@@ -214,19 +217,19 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
         {current.status === 'generating' ? (
           <View style={{ alignItems: 'center', gap: space.sm }}>
             <ActivityIndicator />
-            <Text style={{ fontSize: 13, color: colors.textMuted }}>Generating…</Text>
+            <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Generating…')}</Text>
           </View>
         ) : current.status === 'error' ? (
-          <Text style={{ fontSize: 13, color: colors.danger }}>This version failed to generate.</Text>
+          <Text style={{ fontSize: 13, color: colors.danger }}>{t('This version failed to generate.')}</Text>
         ) : current.videoConfig && !url ? (
           <View style={{ alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg }}>
             <Icon name='film-outline' size={40} color={colors.textMuted} />
-            <Text style={{ fontSize: 13, color: colors.textMuted, textAlign: 'center' }}>This animated preview plays on the web app.</Text>
+            <Text style={{ fontSize: 13, color: colors.textMuted, textAlign: 'center' }}>{t('This animated preview plays on the web app.')}</Text>
           </View>
         ) : video ? (
           <View style={{ alignItems: 'center', gap: space.sm }}>
             <Icon name='play-circle' size={56} color={colors.text} />
-            <Text style={{ fontSize: 13, color: colors.textMuted }}>Tap to play</Text>
+            <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Tap to play')}</Text>
           </View>
         ) : url ? (
           <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} contentFit='contain' />
@@ -241,7 +244,7 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
               <Pressable
                 key={item.id || itemIndex}
                 accessibilityRole='button'
-                accessibilityLabel={`Version ${itemIndex + 1}`}
+                accessibilityLabel={t('Version {0}', itemIndex + 1)}
                 accessibilityState={{ selected: itemIndex === index }}
                 onPress={() => setIndex(itemIndex)}
                 style={{ width: 52, height: 52, borderRadius: radius.sm, overflow: 'hidden', borderWidth: 2, borderColor: itemIndex === index ? colors.primary : 'transparent', backgroundColor: colors.surface }}
@@ -256,7 +259,7 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
       {url && current.status !== 'generating' ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, padding: space.md, paddingTop: items.length > 1 ? 0 : space.md }}>
           <CardButton
-            label={activeId === current.id ? 'In use' : 'Use this version'}
+            label={activeId === current.id ? t('In use') : t('Use this version')}
             icon={activeId === current.id ? 'checkmark-circle' : 'radio-button-off'}
             disabled={activeId === current.id}
             busy={busy === 'active'}
@@ -267,11 +270,11 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
               }, 'This version is now the one in use.')
             }
           />
-          {!video ? <CardButton label='Edit area' icon='brush-outline' onPress={() => router.push({ pathname: '/chat/inpaint', params: { projectId: project._id, imageUrl: url, groupId } })} /> : null}
-          {!video ? <CardButton label='Convert to video' icon='film-outline' busy={busy === 'animate'} disabled={!sendToAgent} onPress={animate} /> : null}
+          {!video ? <CardButton label={t('Edit area')} icon='brush-outline' onPress={() => router.push({ pathname: '/chat/inpaint', params: { projectId: project._id, imageUrl: url, groupId } })} /> : null}
+          {!video ? <CardButton label={t('Convert to video')} icon='film-outline' busy={busy === 'animate'} disabled={!sendToAgent} onPress={animate} /> : null}
           {current.publishStatus === 'published' && !unpublished.has(current.id) ? (
             <CardButton
-              label='Unpublish'
+              label={t('Unpublish')}
               icon='eye-off-outline'
               busy={busy === 'publish'}
               onPress={() =>
@@ -288,7 +291,7 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
             />
           ) : (
             <CardButton
-              label='Publish'
+              label={t('Publish')}
               icon='share-outline'
               busy={busy === 'publish'}
               onPress={() =>
@@ -314,8 +317,8 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
               }
             />
           )}
-          <CardButton label='Save' icon='download-outline' busy={busy === 'save'} onPress={() => run('save', () => shareRemoteFile(url, current.name || url.split('/').pop() || 'genit-design'))} />
-          <CardButton label='Delete' icon='trash-outline' onPress={() => setConfirmDelete(true)} />
+          <CardButton label={t('Save')} icon='download-outline' busy={busy === 'save'} onPress={() => run('save', () => shareRemoteFile(url, current.name || url.split('/').pop() || 'genit-design'))} />
+          <CardButton label={t('Delete')} icon='trash-outline' onPress={() => setConfirmDelete(true)} />
         </View>
       ) : null}
       {notice ? <Text style={{ paddingHorizontal: space.md, paddingBottom: space.md, fontSize: 13, color: colors.textMuted }}>{notice}</Text> : null}
@@ -323,9 +326,9 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
       <ConfirmDrawer
         visible={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        title='Delete this version?'
-        message="This version is removed from the card. It can't be undone."
-        confirmLabel='Delete'
+        title={t('Delete this version?')}
+        message={t('This version is removed from the card. It can\'t be undone.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           await deleteGenerationItem(project._id, groupId, current.id);
@@ -345,6 +348,7 @@ const PROJECT_TYPES = ['Flyer or Poster', 'Logo or Branding', 'Social Media Grap
 
 /** Suggested replies under a saved reply. Choosing one sends it through the same pipeline as the web. */
 function ReplyOptions({ project, options }: { project: ChatProject; options: string[] }) {
+  useLanguage();
   const colors = useColors();
   const prefs = useChatPrefs();
   const [sending, setSending] = useState<string | null>(null);
@@ -367,7 +371,7 @@ function ReplyOptions({ project, options }: { project: ChatProject; options: str
 
   return (
     <View style={{ gap: space.sm }}>
-      {projectType ? <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>Select project type</Text> : null}
+      {projectType ? <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{t('Select project type')}</Text> : null}
       <View accessibilityRole={projectType ? 'radiogroup' : undefined} style={{ flexDirection: projectType ? 'column' : 'row', flexWrap: 'wrap', gap: space.sm }}>
         {options.map((option) => {
           const selected = projectType && project.category === option;
@@ -435,6 +439,7 @@ export function replyLinks(text: string) {
 }
 
 function ReplyLinks({ text }: { text: string }) {
+  useLanguage();
   const links = replyLinks(text);
   // Replies that already carry a connect link get a button from the markdown.
   const hasConnectLink = /\[\s*(?:re)?connect\b[^\]]*\]\(https?:\/\//i.test(text);
@@ -444,8 +449,8 @@ function ReplyLinks({ text }: { text: string }) {
       {links.integration && !hasConnectLink ? (
         <CardButton primary label={`${links.reconnect ? 'Reconnect' : 'Connect'} ${links.integration}`} icon='link-outline' onPress={() => router.push('/plugins')} />
       ) : null}
-      {links.metaTopUp ? <CardButton label='Top up Meta Ads balance' icon='open-outline' onPress={() => openExternal('https://business.facebook.com/ads/manager/billing_history/summary/')} /> : null}
-      {links.googleTopUp ? <CardButton label='Top up Google Ads balance' icon='open-outline' onPress={() => openExternal('https://ads.google.com/aw/billing/summary')} /> : null}
+      {links.metaTopUp ? <CardButton label={t('Top up Meta Ads balance')} icon='open-outline' onPress={() => openExternal('https://business.facebook.com/ads/manager/billing_history/summary/')} /> : null}
+      {links.googleTopUp ? <CardButton label={t('Top up Google Ads balance')} icon='open-outline' onPress={() => openExternal('https://ads.google.com/aw/billing/summary')} /> : null}
     </View>
   );
 }
@@ -469,6 +474,7 @@ function animationPrompt(designType: string | undefined, original: string) {
 
 /** A saved canvas snapshot: an automation (opens the workflow) or a legacy design workflow. */
 function SnapshotCard({ item, kind }: { item: GenerationItem; kind: 'automation' | 'workflow' }) {
+  useLanguage();
   const colors = useColors();
   const { openPreview } = useChatScreen();
   const nodes = item.data?.nodes?.length ?? 0;
@@ -480,13 +486,13 @@ function SnapshotCard({ item, kind }: { item: GenerationItem; kind: 'automation'
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>
-          {item.name || (kind === 'automation' ? 'Automation canvas' : 'Workflow canvas')}
+          {item.name || (kind === 'automation' ? t('Automation canvas') : t('Workflow canvas'))}
         </Text>
         <Text style={{ fontSize: 12.5, color: colors.textMuted }}>
-          {kind === 'automation' ? 'Automation' : 'Workflow'} · {nodes} nodes · {edges} connections
+          {kind === 'automation' ? t('Automation') : t('Workflow')} · {nodes}{' '}{t('nodes ·')}{' '}{edges}{' '}{t('connections')}
         </Text>
       </View>
-      {kind === 'automation' ? <CardButton label='View canvas' icon='git-network-outline' onPress={() => openPreview({ kind: 'automation' })} /> : null}
+      {kind === 'automation' ? <CardButton label={t('View canvas')} icon='git-network-outline' onPress={() => openPreview({ kind: 'automation' })} /> : null}
     </View>
   );
 }

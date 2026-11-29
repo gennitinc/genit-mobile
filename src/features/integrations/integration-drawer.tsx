@@ -26,6 +26,7 @@ import {
   updateTelegramSettings,
   useIntegrations,
 } from './integrations-api';
+import { t, useLanguage } from '@/lib/i18n';
 
 const INBOX_PLATFORMS = new Set(['instagram', 'linkedin', 'x', 'gmail', 'outlook', 'whatsapp', 'messenger', 'telegram', 'facebook']);
 
@@ -33,6 +34,7 @@ type Props = { item: CatalogItem | null; onClose: () => void };
 
 /** Connect an account, or manage the ones already connected for this platform. */
 export function IntegrationDrawer({ item, onClose }: Props) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const { integrations } = useIntegrations();
@@ -117,17 +119,17 @@ export function IntegrationDrawer({ item, onClose }: Props) {
         ))}
 
         {item?.status === 'soon' ? (
-          <Pill label='Coming soon' />
+          <Pill label={t('Coming soon')} />
         ) : needsPro ? (
           <View style={{ gap: space.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(229,164,0,0.12)' }}>
               <ProCrown size={20} />
               <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: colors.text }}>
-                {item?.name} is a Pro plugin. Gmail and Outlook are free on every plan.
+                {item?.name}{' '}{t('is a Pro plugin. Gmail and Outlook are free on every plan.')}
               </Text>
             </View>
             <Button
-              title='Upgrade to Pro'
+              title={t('Upgrade to Pro')}
               onPress={() => {
                 close();
                 router.push('/billing');
@@ -137,7 +139,7 @@ export function IntegrationDrawer({ item, onClose }: Props) {
         ) : (
           <View style={{ gap: space.sm }}>
             <Button
-              title={limited ? 'Reconnect' : connections.length ? 'Connect another account' : `Connect ${item?.name ?? ''}`}
+              title={limited ? t('Reconnect') : connections.length ? t('Connect another account') : t('Connect {0}', item?.name ?? '')}
               variant={connections.length ? 'secondary' : 'primary'}
               loading={busy}
               onPress={connect}
@@ -145,8 +147,8 @@ export function IntegrationDrawer({ item, onClose }: Props) {
             {limited ? (
               <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textMuted, textAlign: 'center' }}>
                 {activeCount > 1
-                  ? `Only one ${item?.name} account can be connected to an organization. These stay connected, but no more can be added; disconnect the extras to keep one.`
-                  : `One ${item?.name} account per organization. To use a different one, disconnect this account first.`}
+                  ? t('Only one {0} account can be connected to an organization. These stay connected, but no more can be added; disconnect the extras to keep one.', item?.name)
+                  : t('One {0} account per organization. To use a different one, disconnect this account first.', item?.name)}
               </Text>
             ) : null}
           </View>
@@ -156,9 +158,9 @@ export function IntegrationDrawer({ item, onClose }: Props) {
       <ConfirmDrawer
         visible={!!disconnecting}
         onClose={() => setDisconnecting(null)}
-        title='Disconnect account?'
-        message={`Genit will stop posting, reading messages and syncing for ${disconnecting?.accountName ?? 'this account'}. You can connect it again later.`}
-        confirmLabel='Disconnect'
+        title={t('Disconnect account?')}
+        message={t('Genit will stop posting, reading messages and syncing for {0}. You can connect it again later.', disconnecting?.accountName ?? 'this account')}
+        confirmLabel={t('Disconnect')}
         destructive
         onConfirm={async () => {
           if (!disconnecting) return;
@@ -181,6 +183,7 @@ function ConnectionCard({
   onChanged: () => void;
   onDisconnect: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const [error, setError] = useState('');
   const [instruction, setInstruction] = useState<string>(connection.metadata?.inboxAutoReplyInstruction ?? '');
@@ -211,8 +214,8 @@ function ConnectionCard({
             {connection.accountName}
           </Text>
           <View style={{ flexDirection: 'row', gap: space.xs }}>
-            <Pill label={connection.status === 'active' ? 'Connected' : connection.status} tone={statusTone} />
-            {connection.isPrimary ? <Pill label='Primary' tone='primary' /> : null}
+            <Pill label={connection.status === 'active' ? t('Connected') : connection.status} tone={statusTone} />
+            {connection.isPrimary ? <Pill label={t('Primary')} tone='primary' /> : null}
           </View>
         </View>
       </View>
@@ -221,7 +224,7 @@ function ConnectionCard({
       {showInboxSettings && connection.status === 'active' ? (
         <View style={{ gap: space.md }}>
           <Toggle
-            label='AI auto-reply to messages'
+            label={t('AI auto-reply to messages')}
             // The server stores this as inboxAutoReplyEnabled (telegramAutoReplyEnabled for Telegram).
             value={!!(connection.metadata?.inboxAutoReplyEnabled || connection.metadata?.telegramAutoReplyEnabled)}
             disabled={saving}
@@ -235,7 +238,7 @@ function ConnectionCard({
           />
           {!isTelegram ? (
             <Toggle
-              label='AI auto-reply to comments'
+              label={t('AI auto-reply to comments')}
               value={!!connection.metadata?.commentAutoReplyEnabled}
               disabled={saving}
               onChange={(value) => run(() => updateInboxSettings(connection._id, { commentAutoReplyEnabled: value }))}
@@ -244,14 +247,14 @@ function ConnectionCard({
           {!isTelegram && connection.metadata?.inboxAutoReplyEnabled ? (
             <>
               <Field
-                label='Reply instructions'
+                label={t('Reply instructions')}
                 value={instruction}
                 onChangeText={setInstruction}
-                placeholder='e.g. Keep it short and offer a call'
+                placeholder={t('e.g. Keep it short and offer a call')}
                 multiline
               />
               <Button
-                title='Save instructions'
+                title={t('Save instructions')}
                 variant='secondary'
                 small
                 loading={saving}
@@ -264,9 +267,9 @@ function ConnectionCard({
 
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         {!connection.isPrimary && connection.status === 'active' ? (
-          <Button title='Make primary' variant='secondary' small flex onPress={() => run(() => setPrimaryIntegration(connection._id))} />
+          <Button title={t('Make primary')} variant='secondary' small flex onPress={() => run(() => setPrimaryIntegration(connection._id))} />
         ) : null}
-        <Button title='Disconnect' variant='danger' small flex onPress={onDisconnect} />
+        <Button title={t('Disconnect')} variant='danger' small flex onPress={onDisconnect} />
       </View>
     </View>
   );

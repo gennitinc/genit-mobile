@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { radius, space, useColors } from '@/lib/theme';
 
 import { useInDrawer } from './drawer-context';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 export type TextInputRef = ComponentRef<typeof TextInput>;
 
@@ -33,6 +34,7 @@ type ScreenProps = {
 };
 
 export function Screen({ children, footer, header, centered, underHeader }: ScreenProps) {
+  useLanguage();
   const colors = useColors();
   return (
     <SafeAreaView
@@ -78,16 +80,18 @@ export function Screen({ children, footer, header, centered, underHeader }: Scre
 }
 
 export function Logo({ size = 56 }: { size?: number }) {
+  useLanguage();
   return (
     <Image
       source={require('@/assets/images/logo.png')}
       style={{ width: size, height: size, borderRadius: size * 0.22 }}
-      accessibilityLabel='Genit logo'
+      accessibilityLabel={t('Genit logo')}
     />
   );
 }
 
 export function Heading({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ gap: space.sm }}>
@@ -95,10 +99,10 @@ export function Heading({ title, subtitle }: { title: string; subtitle?: ReactNo
         accessibilityRole='header'
         style={{ fontSize: 28, fontWeight: '700', letterSpacing: -0.5, color: colors.text }}
       >
-        {title}
+        {tx(title)}
       </Text>
       {subtitle ? (
-        <Text style={{ fontSize: 15, lineHeight: 22, color: colors.textMuted }}>{subtitle}</Text>
+        <Text style={{ fontSize: 15, lineHeight: 22, color: colors.textMuted }}>{tx(subtitle)}</Text>
       ) : null}
     </View>
   );
@@ -126,6 +130,7 @@ export function Button({
   flex,
   small,
 }: ButtonProps) {
+  useLanguage();
   const colors = useColors();
   const inactive = disabled || loading;
   const foreground = {
@@ -170,7 +175,7 @@ export function Button({
       ) : (
         <>
           {icon}
-          <Text style={{ fontSize: small ? 14 : 16, fontWeight: '600', color: foreground }}>{title}</Text>
+          <Text style={{ fontSize: small ? 14 : 16, fontWeight: '600', color: foreground }}>{tx(title)}</Text>
         </>
       )}
     </Pressable>
@@ -185,6 +190,7 @@ type TextLinkProps = {
 };
 
 export function TextLink({ title, prefix, onPress, disabled }: TextLinkProps) {
+  useLanguage();
   const colors = useColors();
 
   let questionPrefix = prefix;
@@ -216,6 +222,7 @@ export function TextLink({ title, prefix, onPress, disabled }: TextLinkProps) {
 }
 
 export function Banner({ message, tone = 'error' }: { message?: string; tone?: 'error' | 'success' }) {
+  useLanguage();
   const colors = useColors();
   if (!message) return null;
   const error = tone === 'error';
@@ -237,7 +244,7 @@ export function Banner({ message, tone = 'error' }: { message?: string; tone?: '
         color={error ? colors.danger : colors.success}
       />
       <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: error ? colors.text : colors.success }}>
-        {message}
+        {tx(message)}
       </Text>
     </View>
   );
@@ -252,6 +259,7 @@ type FieldProps = TextInputProps & {
 };
 
 export function Field({ label, error, leading, trailing, ref, multiline, ...input }: FieldProps) {
+  useLanguage();
   const colors = useColors();
   // Inside a drawer the sheet must know about the input to move above the keyboard.
   const Input = (useInDrawer() ? BottomSheetTextInput : TextInput) as typeof TextInput;
@@ -259,7 +267,7 @@ export function Field({ label, error, leading, trailing, ref, multiline, ...inpu
   return (
     <View style={{ gap: 6 }}>
       {label ? (
-        <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>{label}</Text>
+        <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>{tx(label)}</Text>
       ) : null}
       <View
         style={{
@@ -280,7 +288,7 @@ export function Field({ label, error, leading, trailing, ref, multiline, ...inpu
           multiline={multiline}
           placeholderTextColor={colors.textFaint}
           selectionColor={colors.primary}
-          accessibilityLabel={label ?? input.placeholder}
+          accessibilityLabel={tx(label ?? input.placeholder)}
           {...input}
           onFocus={(event) => {
             setFocused(true);
@@ -307,6 +315,7 @@ export function Field({ label, error, leading, trailing, ref, multiline, ...inpu
 }
 
 export function PasswordField(props: FieldProps) {
+  useLanguage();
   const colors = useColors();
   const [visible, setVisible] = useState(false);
   return (
@@ -330,12 +339,13 @@ export function PasswordField(props: FieldProps) {
 }
 
 export function Divider({ label }: { label: string }) {
+  useLanguage();
   const colors = useColors();
   const line = <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
       {line}
-      <Text style={{ fontSize: 12, color: colors.textFaint, textTransform: 'uppercase' }}>{label}</Text>
+      <Text style={{ fontSize: 12, color: colors.textFaint, textTransform: 'uppercase' }}>{tx(label)}</Text>
       {line}
     </View>
   );
@@ -351,6 +361,7 @@ type OtpInputProps = {
 
 /** One real input stretched over six boxes, so paste and iOS code autofill just work. */
 export function OtpInput({ value, onChange, disabled }: OtpInputProps) {
+  useLanguage();
   const colors = useColors();
   const input = useRef<TextInputRef>(null);
   const [focused, setFocused] = useState(false);
@@ -391,7 +402,7 @@ export function OtpInput({ value, onChange, disabled }: OtpInputProps) {
         textContentType='oneTimeCode'
         autoComplete='one-time-code'
         maxLength={OTP_LENGTH}
-        accessibilityLabel='6-digit code'
+        accessibilityLabel={t('6-digit code')}
         caretHidden
         style={{
           position: 'absolute',

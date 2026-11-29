@@ -19,6 +19,7 @@ import {
   type GoogleCalendar,
   isAllDay,
 } from './calendar-api';
+import { locale, t, useLanguage } from '@/lib/i18n';
 
 type Values = {
   summary: string;
@@ -104,6 +105,7 @@ export function EventDrawer({
   onSave: (input: EventInput, event?: CalendarEvent) => Promise<unknown>;
   onDelete: (event: CalendarEvent) => Promise<unknown>;
 }) {
+  useLanguage();
   const colors = useColors();
   const [values, setValues] = useState<Values>(() => initialValues(null, calendarId));
   const [error, setError] = useState('');
@@ -155,7 +157,7 @@ export function EventDrawer({
         <Drawer
           visible
           onClose={onClose}
-          title={event.summary || '(No title)'}
+          title={event.summary || t('(No title)')}
           footer={
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <Button title='Edit event' variant='secondary' flex onPress={() => onChangeMode({ mode: 'edit', event })} />
@@ -163,7 +165,7 @@ export function EventDrawer({
             </View>
           }
         >
-          <InfoLine icon='time-outline' text={`${eventStart(event).toLocaleString(undefined, format)} – ${eventEnd(event).toLocaleString(undefined, format)}${allDay ? ' (all day)' : ''}`} />
+          <InfoLine icon='time-outline' text={`${eventStart(event).toLocaleString(locale(), format)} – ${eventEnd(event).toLocaleString(locale(), format)}${allDay ? ' (all day)' : ''}`} />
           {event.location ? <InfoLine icon='location-outline' text={event.location} /> : null}
           {event.attendees?.length ? (
             <InfoLine
@@ -172,15 +174,15 @@ export function EventDrawer({
             />
           ) : null}
           {event.description ? <Text style={{ fontSize: 15, lineHeight: 22, color: colors.text }}>{event.description}</Text> : null}
-          {event.hangoutLink ? <Button title='Join video call' variant='secondary' small onPress={() => WebBrowser.openBrowserAsync(event.hangoutLink!)} /> : null}
-          {event.htmlLink ? <Button title='Open in Google Calendar' variant='ghost' small onPress={() => WebBrowser.openBrowserAsync(event.htmlLink!)} /> : null}
+          {event.hangoutLink ? <Button title={t('Join video call')} variant='secondary' small onPress={() => WebBrowser.openBrowserAsync(event.hangoutLink!)} /> : null}
+          {event.htmlLink ? <Button title={t('Open in Google Calendar')} variant='ghost' small onPress={() => WebBrowser.openBrowserAsync(event.htmlLink!)} /> : null}
         </Drawer>
         <ConfirmDrawer
           visible={confirmDelete}
           onClose={() => setConfirmDelete(false)}
-          title='Delete event?'
-          message="This deletes the event for everyone and notifies guests. It can't be undone."
-          confirmLabel='Delete event'
+          title={t('Delete event?')}
+          message={t('This deletes the event for everyone and notifies guests. It can\'t be undone.')}
+          confirmLabel={t('Delete event')}
           destructive
           onConfirm={async () => {
             await onDelete(event);
@@ -196,33 +198,33 @@ export function EventDrawer({
       <Drawer
         visible={!!state}
         onClose={onClose}
-        title={state?.mode === 'edit' ? 'Edit event' : 'New event'}
+        title={state?.mode === 'edit' ? t('Edit event') : t('New event')}
         tall
         footer={<Button title={state?.mode === 'edit' ? 'Save changes' : 'Create event'} loading={saving} onPress={save} />}
       >
         <Banner message={error} />
-        <Field label='Title' value={values.summary} onChangeText={(summary) => set({ summary })} placeholder='Team sync' />
-        <Toggle label='All day' value={values.allDay} onChange={(allDay) => set({ allDay })} />
-        <DateField label='Starts' mode={values.allDay ? 'date' : 'datetime'} value={values.start} onChange={(start) => set({ start, end: start > values.end ? new Date(start.getTime() + 60 * 60_000) : values.end })} />
-        <DateField label='Ends' mode={values.allDay ? 'date' : 'datetime'} value={values.end} minimumDate={values.start} onChange={(end) => set({ end })} />
+        <Field label={t('Title')} value={values.summary} onChangeText={(summary) => set({ summary })} placeholder={t('Team sync')} />
+        <Toggle label={t('All day')} value={values.allDay} onChange={(allDay) => set({ allDay })} />
+        <DateField label={t('Starts')} mode={values.allDay ? 'date' : 'datetime'} value={values.start} onChange={(start) => set({ start, end: start > values.end ? new Date(start.getTime() + 60 * 60_000) : values.end })} />
+        <DateField label={t('Ends')} mode={values.allDay ? 'date' : 'datetime'} value={values.end} minimumDate={values.start} onChange={(end) => set({ end })} />
         {writable.length > 1 ? (
-          <SelectField label='Calendar' value={calendars.find((c) => c.id === values.calendarId)?.summary ?? 'Primary'} onPress={() => setCalendarPicker(true)} />
+          <SelectField label={t('Calendar')} value={calendars.find((c) => c.id === values.calendarId)?.summary ?? 'Primary'} onPress={() => setCalendarPicker(true)} />
         ) : null}
-        <Field label='Location' value={values.location} onChangeText={(location) => set({ location })} placeholder='Add a place or link' />
+        <Field label={t('Location')} value={values.location} onChangeText={(location) => set({ location })} placeholder={t('Add a place or link')} />
         <Field
-          label='Guests'
+          label={t('Guests')}
           value={values.guests}
           onChangeText={(guests) => set({ guests })}
-          placeholder='Emails, separated by commas'
+          placeholder={t('Emails, separated by commas')}
           autoCapitalize='none'
           keyboardType='email-address'
         />
-        <Field label='Notes' value={values.description} onChangeText={(description) => set({ description })} multiline />
+        <Field label={t('Notes')} value={values.description} onChangeText={(description) => set({ description })} multiline />
       </Drawer>
       <OptionsDrawer
         visible={calendarPicker}
         onClose={() => setCalendarPicker(false)}
-        title='Calendar'
+        title={t('Calendar')}
         value={values.calendarId}
         options={writable.map((calendar) => ({ value: calendar.id, label: calendar.primary ? `${calendar.summary} (primary)` : calendar.summary }))}
         onSelect={(id) => set({ calendarId: id })}
@@ -232,6 +234,7 @@ export function EventDrawer({
 }
 
 function InfoLine({ icon, text }: { icon: 'time-outline' | 'location-outline' | 'people-outline'; text: string }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexDirection: 'row', gap: space.sm }}>

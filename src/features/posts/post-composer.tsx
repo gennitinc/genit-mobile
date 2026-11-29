@@ -38,6 +38,7 @@ import {
   updatePost,
   updateRemotePost,
 } from './posts-api';
+import { t as tr, tx, useLanguage } from '@/lib/i18n';
 
 export type ComposerTarget =
   | { mode: 'create'; campaignId?: string }
@@ -61,6 +62,7 @@ const PRIVACY_OPTIONS: { value: YoutubePrivacy; label: string }[] = [
 type Playlist = { id: string; snippet?: { title: string; description?: string }; status?: { privacyStatus?: YoutubePrivacy } };
 
 export function PostComposer({ target, onClose }: { target: ComposerTarget | null; onClose: () => void }) {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const { activeFor } = useIntegrations();
@@ -213,7 +215,7 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
       <Drawer
         visible={!!target}
         onClose={onClose}
-        title={editing ? 'Edit post' : 'New post'}
+        title={editing ? tr('Edit post') : tr('New post')}
         tall
         footer={<Button title={saveLabel} loading={save.isPending} onPress={submit} />}
       >
@@ -222,10 +224,10 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
 
         {!remote ? (
           <View style={{ gap: space.md }}>
-            <SectionTitle title='Post to' />
+            <SectionTitle title={tr('Post to')} />
             {connectedPlatforms.length === 0 ? (
               <Text style={{ fontSize: 14, color: colors.textMuted }}>
-                Connect a social account in Plugins to choose where this post goes. You can still save a draft later.
+                {tr('Connect a social account in Plugins to choose where this post goes. You can still save a draft later.')}
               </Text>
             ) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -255,12 +257,12 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                 <View key={platform} style={{ gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                     <BrandLogo platform={platform} size={20} />
-                    <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{meta.label}</Text>
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{tx(meta.label)}</Text>
                   </View>
                   <Text style={{ fontSize: 13, color: colors.textMuted }}>{PLATFORM_RULES[platform]?.summary}</Text>
                   {accounts.length > 1 ? (
                     <SelectField
-                      label='Account'
+                      label={tr('Account')}
                       value={account?.accountName}
                       onPress={() => setPicker({ kind: 'account', platform })}
                     />
@@ -272,15 +274,15 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                   ) : null}
                   {platform !== 'youtube' && options?.targets.length ? (
                     <SelectField
-                      label={TARGET_LABEL[platform] ?? 'Destination'}
+                      label={TARGET_LABEL[platform] ?? tr('Destination')}
                       value={targetName}
-                      placeholder={`Select ${(TARGET_LABEL[platform] ?? 'destination').toLowerCase()}`}
+                      placeholder={tr('Select {0}', (TARGET_LABEL[platform] ?? 'destination').toLowerCase())}
                       onPress={() => setPicker({ kind: 'target', platform })}
                     />
                   ) : null}
                   {platform === 'tiktok' && options?.privacyLevels.length ? (
                     <SelectField
-                      label='Who can view'
+                      label={tr('Who can view')}
                       value={options.privacyLevels.find((level) => level.value === form.tiktokPrivacyLevel)?.label}
                       onPress={() => setPicker({ kind: 'tiktokPrivacy' })}
                     />
@@ -288,7 +290,7 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                   {platform === 'youtube' ? (
                     <>
                       <SelectField
-                        label='Playlist'
+                        label={tr('Playlist')}
                         value={
                           form.youtubeNewPlaylist
                             ? 'New playlist…'
@@ -303,28 +305,28 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                           <Field
                             value={form.youtubePlaylistTitle}
                             onChangeText={(youtubePlaylistTitle) => set({ youtubePlaylistTitle })}
-                            placeholder='Playlist name'
+                            placeholder={tr('Playlist name')}
                           />
                           <Field
                             value={form.youtubePlaylistDescription}
                             onChangeText={(youtubePlaylistDescription) => set({ youtubePlaylistDescription })}
-                            placeholder='Playlist description (optional)'
+                            placeholder={tr('Playlist description (optional)')}
                             multiline
                           />
                           <SelectField
-                            label='Playlist visibility'
+                            label={tr('Playlist visibility')}
                             value={PRIVACY_OPTIONS.find((o) => o.value === form.youtubePlaylistPrivacyStatus)?.label}
                             onPress={() => setPicker({ kind: 'playlistPrivacy' })}
                           />
                         </>
                       ) : null}
                       <SelectField
-                        label='Video visibility'
+                        label={tr('Video visibility')}
                         value={PRIVACY_OPTIONS.find((o) => o.value === form.youtubePrivacyStatus)?.label}
                         onPress={() => setPicker({ kind: 'youtubePrivacy' })}
                       />
                       <Toggle
-                        label='Made for kids'
+                        label={tr('Made for kids')}
                         value={form.youtubeMadeForKids}
                         onChange={(youtubeMadeForKids) => set({ youtubeMadeForKids })}
                       />
@@ -338,13 +340,13 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
 
         <View style={{ gap: space.sm }}>
           <Field
-            label={form.platforms.includes('youtube') ? 'Title (required for YouTube)' : 'Title'}
+            label={form.platforms.includes('youtube') ? tr('Title (required for YouTube)') : tr('Title')}
             value={form.title}
             onChangeText={(title) => set({ title })}
-            placeholder='Add a title'
+            placeholder={tr('Add a title')}
           />
           <Button
-            title='Enhance with AI'
+            title={tr('Enhance with AI')}
             variant='ghost'
             small
             loading={enhancing === 'title'}
@@ -356,15 +358,15 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
 
         <View style={{ gap: space.sm }}>
           <Field
-            label='Caption'
+            label={tr('Caption')}
             value={form.content}
             onChangeText={(content) => set({ content })}
-            placeholder='What do you want to say?'
+            placeholder={tr('What do you want to say?')}
             multiline
           />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Button
-              title='Enhance with AI'
+              title={tr('Enhance with AI')}
               variant='ghost'
               small
               loading={enhancing === 'content'}
@@ -388,7 +390,7 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
         {!remote ? (
           <>
             <View style={{ gap: space.sm }}>
-              <SectionTitle title='Media' />
+              <SectionTitle title={tr('Media')} />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                 {form.media.map((item, index) => (
                   <View key={`${item.url}-${index}`} style={{ width: 84, height: 84, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.surface }}>
@@ -401,7 +403,7 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                     )}
                     <Pressable
                       accessibilityRole='button'
-                      accessibilityLabel='Remove media'
+                      accessibilityLabel={tr('Remove media')}
                       onPress={() => set({ media: form.media.filter((_, i) => i !== index) })}
                       hitSlop={8}
                       style={{ position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)' }}
@@ -412,7 +414,7 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                 ))}
                 <Pressable
                   accessibilityRole='button'
-                  accessibilityLabel='Add media'
+                  accessibilityLabel={tr('Add media')}
                   onPress={() => setMediaOpen(true)}
                   style={{ width: 84, height: 84, borderRadius: radius.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' }}
                 >
@@ -422,13 +424,13 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
             </View>
 
             <SelectField
-              label='Campaign'
+              label={tr('Campaign')}
               value={campaigns.data?.find((c) => c._id === form.campaignId)?.name ?? (form.campaignId ? 'Linked campaign' : 'No campaign')}
               onPress={() => setPicker({ kind: 'campaign' })}
             />
 
             <View style={{ gap: space.sm }}>
-              <SectionTitle title='When' />
+              <SectionTitle title={tr('When')} />
               <Segmented<PostWhen>
                 value={form.when}
                 onChange={(when) => set({ when })}
@@ -440,7 +442,7 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
               />
               {form.when === 'scheduled' ? (
                 <DateField
-                  label='Publish at'
+                  label={tr('Publish at')}
                   value={form.scheduledFor}
                   minimumDate={new Date()}
                   onChange={(scheduledFor) => set({ scheduledFor })}
@@ -490,6 +492,7 @@ function ComposerPickers({
   playlists: Playlist[];
   campaigns: { _id: string; name: string; status?: string }[];
 }) {
+  useLanguage();
   const visible = !!picker;
   if (picker?.kind === 'account') {
     const { platform } = picker;
@@ -497,7 +500,7 @@ function ComposerPickers({
       <OptionsDrawer
         visible={visible}
         onClose={onClose}
-        title={`${platformMeta(platform).label} account`}
+        title={tr('{0} account', platformMeta(platform).label)}
         value={form.integrationIds[platform]}
         options={activeFor(platform).map((account) => ({ value: account._id, label: account.accountName }))}
         onSelect={(id) =>
@@ -515,7 +518,7 @@ function ComposerPickers({
       <OptionsDrawer
         visible={visible}
         onClose={onClose}
-        title={TARGET_LABEL[platform] ?? 'Destination'}
+        title={TARGET_LABEL[platform] ?? tr('Destination')}
         value={form.providerTargetIds[platform]}
         options={(optionsFor(platform)?.targets ?? []).map((t) => ({ value: t.id, label: t.name, description: t.description }))}
         onSelect={(id) => set({ providerTargetIds: { ...form.providerTargetIds, [platform]: id } })}
@@ -527,7 +530,7 @@ function ComposerPickers({
       <OptionsDrawer
         visible={visible}
         onClose={onClose}
-        title='Who can view'
+        title={tr('Who can view')}
         value={form.tiktokPrivacyLevel}
         options={(optionsFor('tiktok')?.privacyLevels ?? []).map((level) => ({ value: level.value, label: level.label }))}
         onSelect={(tiktokPrivacyLevel) => set({ tiktokPrivacyLevel })}
@@ -539,7 +542,7 @@ function ComposerPickers({
       <OptionsDrawer
         visible={visible}
         onClose={onClose}
-        title='Playlist'
+        title={tr('Playlist')}
         value={form.youtubeNewPlaylist ? '__new__' : form.youtubePlaylistId || '__none__'}
         options={[
           { value: '__none__', label: 'No playlist' },
@@ -571,7 +574,7 @@ function ComposerPickers({
       <OptionsDrawer
         visible={visible}
         onClose={onClose}
-        title={picker.kind === 'youtubePrivacy' ? 'Video visibility' : 'Playlist visibility'}
+        title={picker.kind === 'youtubePrivacy' ? tr('Video visibility') : tr('Playlist visibility')}
         value={form[key]}
         options={PRIVACY_OPTIONS}
         onSelect={(value) => set({ [key]: value })}
@@ -583,7 +586,7 @@ function ComposerPickers({
       <OptionsDrawer
         visible={visible}
         onClose={onClose}
-        title='Campaign'
+        title={tr('Campaign')}
         value={form.campaignId || '__none__'}
         options={[
           { value: '__none__', label: 'No campaign' },

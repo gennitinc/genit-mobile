@@ -50,6 +50,7 @@ import { errorMessage } from '@/lib/api';
 import { type LocalFile } from '@/lib/files';
 import { platformMeta } from '@/lib/platforms';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 const INBOX_PATTERN_LIGHT = require('../../../../assets/images/inbox-pattern-light.png');
 const INBOX_PATTERN_DARK = require('../../../../assets/images/inbox-pattern-dark.png');
@@ -62,6 +63,7 @@ type Draft = { reply: string; attachments: InboxAttachment[] };
 const drafts = new Map<string, Draft>();
 
 export default function ConversationScreen() {
+  useLanguage();
   const colors = useColors();
   const dark = useColorScheme() === 'dark';
   const [callType] = useState<'audio' | 'video'>('video');
@@ -167,7 +169,7 @@ export default function ConversationScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <IconButton icon='chevron-back' label='Back' onPress={() => router.back()} />
+          <IconButton icon='chevron-back' label={t('Back')} onPress={() => router.back()} />
           {conversationQuery.isLoading ? <ChatHeaderSkeleton /> : null}
         </View>
         {conversationQuery.isLoading ? (
@@ -177,7 +179,7 @@ export default function ConversationScreen() {
             {conversationQuery.isError ? (
               <LoadError error={conversationQuery.error} onRetry={conversationQuery.refetch} />
             ) : (
-              <Empty icon='chatbubble-outline' title='Conversation not found' message='It may have been deleted.' />
+              <Empty icon='chatbubble-outline' title={t('Conversation not found')} message={t('It may have been deleted.')} />
             )}
           </View>
         )}
@@ -230,8 +232,8 @@ export default function ConversationScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'bottom']}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-        <IconButton icon='chevron-back' label='Back' onPress={() => router.back()} />
-        <Pressable accessibilityRole='button' accessibilityLabel='Conversation actions and contact details' onPress={() => setActionsOpen(true)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <IconButton icon='chevron-back' label={t('Back')} onPress={() => router.back()} />
+        <Pressable accessibilityRole='button' accessibilityLabel={t('Conversation actions and contact details')} onPress={() => setActionsOpen(true)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <Avatar uri={conversation.customerAvatar} fallbackUri={senderLogo(conversation)} name={conversation.customerName} size={36} />
           <View style={{ flex: 1 }}>
             <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>
@@ -248,11 +250,11 @@ export default function ConversationScreen() {
         {canCall ? (
           <>
             {/* Voice and video calls are coming soon: the buttons say so instead of calling. */}
-            <IconButton icon='call-outline' label='Voice call, coming soon' onPress={announceCalls} />
-            <IconButton icon='videocam' label='Video call, coming soon' onPress={announceCalls} />
+            <IconButton icon='call-outline' label={t('Voice call, coming soon')} onPress={announceCalls} />
+            <IconButton icon='videocam' label={t('Video call, coming soon')} onPress={announceCalls} />
           </>
         ) : null}
-        <IconButton icon='ellipsis-horizontal' label='Conversation actions' busy={update.isPending} onPress={() => setActionsOpen(true)} />
+        <IconButton icon='ellipsis-horizontal' label={t('Conversation actions')} busy={update.isPending} onPress={() => setActionsOpen(true)} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -265,10 +267,10 @@ export default function ConversationScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: space.page, marginTop: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(217,119,6,0.12)' }}>
             <Icon name='person-circle-outline' size={22} color='#D97706' />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>AI auto-reply paused</Text>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{t('AI auto-reply paused')}</Text>
               <Text style={{ fontSize: 13, color: colors.textMuted }}>{handoff}</Text>
             </View>
-            <Button title='Resume AI' variant='secondary' small loading={update.isPending} onPress={() => update.mutate({ resumeAi: true })} />
+            <Button title={t('Resume AI')} variant='secondary' small loading={update.isPending} onPress={() => update.mutate({ resumeAi: true })} />
           </View>
         ) : null}
         {/* The web's chat wallpaper, pre-rendered for each theme. Email reads like a document, so it stays plain. */}
@@ -290,7 +292,7 @@ export default function ConversationScreen() {
               {messages.isError ? (
                 <LoadError error={messages.error} onRetry={messages.refetch} />
               ) : (
-                <Empty icon='chatbubble-outline' title='No messages yet' />
+                <Empty icon='chatbubble-outline' title={t('No messages yet')} />
               )}
             </View>
           )
@@ -332,17 +334,17 @@ export default function ConversationScreen() {
             <View style={{ gap: space.sm }}>
               <Text style={{ fontSize: 14, color: colors.textMuted, textAlign: 'center' }}>{blockedReason}</Text>
               {conversation.isBlocked ? (
-                <Button title='Unblock' variant='secondary' small loading={update.isPending} onPress={() => update.mutate({ isBlocked: false })} />
+                <Button title={t('Unblock')} variant='secondary' small loading={update.isPending} onPress={() => update.mutate({ isBlocked: false })} />
               ) : conversation.status === 'resolved' ? (
-                <Button title='Reopen' variant='secondary' small loading={update.isPending} onPress={() => update.mutate({ status: 'open' })} />
+                <Button title={t('Reopen')} variant='secondary' small loading={update.isPending} onPress={() => update.mutate({ status: 'open' })} />
               ) : null}
             </View>
           ) : waClosed ? (
             <View style={{ gap: space.sm }}>
               <Text style={{ fontSize: 14, color: colors.textMuted, textAlign: 'center' }}>
-                It’s been more than 24 hours since this customer wrote. WhatsApp requires an approved template to reply.
+                {t('It’s been more than 24 hours since this customer wrote. WhatsApp requires an approved template to reply.')}
               </Text>
-              <Button title='Send template' onPress={() => setDrawer('template')} />
+              <Button title={t('Send template')} onPress={() => setDrawer('template')} />
             </View>
           ) : (
             <>
@@ -352,7 +354,7 @@ export default function ConversationScreen() {
                     <Pressable
                       key={`${attachment.url}-${index}`}
                       accessibilityRole='button'
-                      accessibilityLabel={`Remove ${attachment.name}`}
+                      accessibilityLabel={t('Remove {0}', attachment.name)}
                       onPress={() => setAttachments((current) => current.filter((_, i) => i !== index))}
                       style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.sm, paddingVertical: 4, borderRadius: radius.full, backgroundColor: colors.surface }}
                     >
@@ -366,7 +368,7 @@ export default function ConversationScreen() {
               ) : null}
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
                 {supportsAttachments(conversation) ? (
-                  <IconButton icon='attach' label='Attach files' busy={uploading} disabled={attachments.length >= MAX_ATTACHMENTS} onPress={() => setDrawer('attach')} />
+                  <IconButton icon='attach' label={t('Attach files')} busy={uploading} disabled={attachments.length >= MAX_ATTACHMENTS} onPress={() => setDrawer('attach')} />
                 ) : null}
                 <View
                   style={{
@@ -380,7 +382,7 @@ export default function ConversationScreen() {
                 >
                   <Pressable
                     accessibilityRole='button'
-                    accessibilityLabel='Add emoji'
+                    accessibilityLabel={t('Add emoji')}
                     onPress={() => {
                       Keyboard.dismiss();
                       setDrawer('emoji');
@@ -396,10 +398,10 @@ export default function ConversationScreen() {
                     }}
                     value={reply}
                     onChangeText={(text) => setReply(maxLength ? text.slice(0, maxLength) : text)}
-                    placeholder={email ? 'Write a reply' : 'Message'}
+                    placeholder={email ? t('Write a reply') : t('Message')}
                     placeholderTextColor={colors.textFaint}
                     multiline
-                    accessibilityLabel='Reply'
+                    accessibilityLabel={t('Reply')}
                     style={{
                       flex: 1,
                       maxHeight: 140,
@@ -415,7 +417,7 @@ export default function ConversationScreen() {
                   {reply.trim() || draft.isPending ? (
                     <Pressable
                       accessibilityRole='button'
-                      accessibilityLabel='Improve with AI'
+                      accessibilityLabel={t('Improve with AI')}
                       disabled={draft.isPending}
                       onPress={() => {
                         setError('');
@@ -430,7 +432,7 @@ export default function ConversationScreen() {
                 </View>
                 <Pressable
                   accessibilityRole='button'
-                  accessibilityLabel='Send'
+                  accessibilityLabel={t('Send')}
                   disabled={!canSend || send.isPending}
                   onPress={() => {
                     setError('');
@@ -463,7 +465,7 @@ export default function ConversationScreen() {
       <OptionsDrawer
         visible={drawer === 'attach'}
         onClose={() => setDrawer(null)}
-        title='Attach'
+        title={t('Attach')}
         options={[
           { value: 'media', label: 'Photos and videos' },
           { value: 'files', label: 'Files' },
@@ -482,7 +484,7 @@ export default function ConversationScreen() {
       <OptionsDrawer
         visible={!!messageMenu}
         onClose={() => setMessageMenu(null)}
-        title='Message'
+        title={t('Message')}
         options={[
           { value: 'edit', label: 'Edit' },
           { value: 'delete', label: 'Delete' },
@@ -507,9 +509,9 @@ export default function ConversationScreen() {
       <ConfirmDrawer
         visible={!!deletingMessage}
         onClose={() => setDeletingMessage(null)}
-        title='Delete this message?'
-        message="It's removed from Genit and, where the channel allows it, from the conversation too."
-        confirmLabel='Delete'
+        title={t('Delete this message?')}
+        message={t('It\'s removed from Genit and, where the channel allows it, from the conversation too.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={async () => {
           if (!deletingMessage) return;

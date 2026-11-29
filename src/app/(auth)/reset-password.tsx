@@ -5,8 +5,10 @@ import { Banner, Button, Heading, OtpInput, PasswordField, Screen, type TextInpu
 import { MIN_PASSWORD_LENGTH, passwordError } from '@/features/auth/validation';
 import { useResendCooldown } from '@/features/auth/use-resend-cooldown';
 import { api, errorMessage } from '@/lib/api';
+import { t, useLanguage } from '@/lib/i18n';
 
 export default function ResetPasswordScreen() {
+  useLanguage();
   const { email } = useLocalSearchParams<{ email: string }>();
   const confirmInput = useRef<TextInputRef>(null);
   const [step, setStep] = useState<'code' | 'password'>('code');
@@ -78,14 +80,14 @@ export default function ResetPasswordScreen() {
     return (
       <Screen underHeader>
         <Heading
-          title='Check your email'
-          subtitle={`Enter the 6-digit code sent to ${email}. It expires in 10 minutes.`}
+          title={t('Check your email')}
+          subtitle={t('Enter the 6-digit code sent to {0}. It expires in 10 minutes.', email)}
         />
         <Banner message={error} />
         <Banner tone='success' message={notice} />
         <OtpInput value={code} onChange={handleCode} disabled={busy} />
         <Button
-          title='Verify code'
+          title={t('Verify code')}
           loading={busy}
           disabled={code.length !== 6}
           onPress={() => verifyCode(code)}
@@ -97,14 +99,14 @@ export default function ResetPasswordScreen() {
 
   return (
     <Screen underHeader>
-      <Heading title='Choose a new password' subtitle={`Use at least ${MIN_PASSWORD_LENGTH} characters.`} />
+      <Heading title={t('Choose a new password')} subtitle={t('Use at least {0} characters.', MIN_PASSWORD_LENGTH)} />
       <Banner message={error} />
       <PasswordField
-        label='New password'
+        label={t('New password')}
         value={password}
         onChangeText={setPassword}
         error={errors.password}
-        placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+        placeholder={t('At least {0} characters', MIN_PASSWORD_LENGTH)}
         autoComplete='new-password'
         textContentType='newPassword'
         returnKeyType='next'
@@ -113,17 +115,17 @@ export default function ResetPasswordScreen() {
       />
       <PasswordField
         ref={confirmInput}
-        label='Confirm password'
+        label={t('Confirm password')}
         value={confirm}
         onChangeText={setConfirm}
         error={errors.confirm}
-        placeholder='Repeat your new password'
+        placeholder={t('Repeat your new password')}
         autoComplete='new-password'
         textContentType='newPassword'
         returnKeyType='go'
         onSubmitEditing={updatePassword}
       />
-      <Button title='Update password' loading={busy} onPress={updatePassword} />
+      <Button title={t('Update password')} loading={busy} onPress={updatePassword} />
     </Screen>
   );
 }

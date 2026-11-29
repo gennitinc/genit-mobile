@@ -13,8 +13,10 @@ import { errorMessage } from '@/lib/api';
 import { relativeTime } from '@/lib/format';
 import { openChatById, openNewChat } from '@/features/chat/navigate';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 export default function HistoryScreen() {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
@@ -67,8 +69,8 @@ export default function HistoryScreen() {
 
   return (
     <Page
-      title='History'
-      subtitle='Your chats with Genit'
+      title={t('History')}
+      subtitle={t('Your chats with Genit')}
       back={() => router.back()}
       actions={
         <IconButton
@@ -191,7 +193,7 @@ export default function HistoryScreen() {
       <OptionsDrawer
         visible={!!menu}
         onClose={() => setMenu(null)}
-        title={menu?.title || 'Chat'}
+        title={menu?.title || t('Chat')}
         options={[
           { value: 'open', label: 'Open' },
           { value: 'archive', label: 'Archive' },
@@ -211,9 +213,9 @@ export default function HistoryScreen() {
       <ConfirmDrawer
         visible={!!deleting}
         onClose={() => setDeleting(null)}
-        title={deleting && deleting.length > 1 ? `Delete ${deleting.length} conversations?` : 'Delete conversation?'}
-        message="The chat and everything in it is deleted. This can't be undone."
-        confirmLabel='Delete'
+        title={deleting && deleting.length > 1 ? t('Delete {0} conversations?', deleting.length) : t('Delete conversation?')}
+        message={t('The chat and everything in it is deleted. This can\'t be undone.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={() => deleting && removeMany(deleting)}
       />

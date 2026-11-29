@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Banner, Button, Heading, Screen } from '@/components/ui';
 import { radius, space, useColors } from '@/lib/theme';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 type Option = { id: string; label: string; icon: IconName };
 
@@ -42,6 +43,7 @@ type Props = {
 };
 
 export function StepQuestions({ header, initialRole, initialHear, onSubmit, onBack, submitting, error }: Props) {
+  useLanguage();
   const [role, setRole] = useState(initialRole);
   const [hear, setHear] = useState(initialHear);
 
@@ -61,10 +63,10 @@ export function StepQuestions({ header, initialRole, initialHear, onSubmit, onBa
         </View>
       }
     >
-      <Heading title='Tell us a little about yourself' subtitle='This helps us tailor your experience.' />
+      <Heading title={t('Tell us a little about yourself')} subtitle={t('This helps us tailor your experience.')} />
       <Banner message={error} />
-      <OptionGrid title='What best describes you?' options={ROLES} value={role} onChange={setRole} />
-      <OptionGrid title='How did you find us?' options={HEAR_OPTIONS} value={hear} onChange={setHear} />
+      <OptionGrid title={t('What best describes you?')} options={ROLES} value={role} onChange={setRole} />
+      <OptionGrid title={t('How did you find us?')} options={HEAR_OPTIONS} value={hear} onChange={setHear} />
     </Screen>
   );
 }
@@ -80,6 +82,7 @@ function OptionGrid({
   value: string;
   onChange: (value: string) => void;
 }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ gap: space.md, marginTop: space.sm }}>
@@ -108,7 +111,7 @@ function OptionGrid({
             >
               <Icon name={option.icon} size={18} color={active ? colors.selectedText : colors.textMuted} />
               <Text style={{ fontSize: 14, fontWeight: active ? '600' : '400', color: active ? colors.selectedText : colors.text }}>
-                {option.label}
+                {tx(option.label)}
               </Text>
             </Pressable>
           );

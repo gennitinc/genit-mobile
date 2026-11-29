@@ -9,8 +9,10 @@ import { Card, Pill } from '@/components/kit';
 import { useColors } from '@/lib/theme';
 
 import type { CatalogItem } from './integrations-api';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 export function PluginRow({ item, connected, onPress }: { item: CatalogItem; connected: boolean; onPress: () => void }) {
+  useLanguage();
   const colors = useColors();
   // On the free plan, plugins other than Gmail and Outlook carry a gold crown.
   const pro = useIsFreePlan() && isProPlugin(item) && !connected && item.status !== 'soon';
@@ -27,17 +29,17 @@ export function PluginRow({ item, connected, onPress }: { item: CatalogItem; con
           {pro ? <ProCrown /> : null}
         </View>
         <Text numberOfLines={1} style={{ fontSize: 13, color: colors.textMuted }}>
-          {item.description}
+          {tx(item.description)}
         </Text>
       </View>
       {connected ? (
-        <Icon name='checkmark-circle' size={24} color={colors.success} accessibilityLabel='Connected' />
+        <Icon name='checkmark-circle' size={24} color={colors.success} accessibilityLabel={t('Connected')} />
       ) : item.status === 'soon' ? (
-        <Pill label='Soon' />
+        <Pill label={t('Soon')} />
       ) : pro ? (
-        <Pill label='Pro' />
+        <Pill label={t('Pro')} />
       ) : (
-        <Pill label='Add' tone='primary' />
+        <Pill label={t('Add')} tone='primary' />
       )}
     </Card>
   );

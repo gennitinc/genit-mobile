@@ -15,6 +15,7 @@ import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '@/lib/config';
 import { radius, space } from '@/lib/theme';
 
 import { useAuth } from './auth-context';
+import { t, useLanguage } from '@/lib/i18n';
 
 /**
  * Google Sign-In requires the @react-native-google-signin native module, which is
@@ -33,6 +34,7 @@ export const isGoogleAvailable =
   !isPlainExpoGo;
 
 export function GoogleColorIcon({ size = 20 }: { size?: number }) {
+  useLanguage();
   return (
     <Svg width={size} height={size} viewBox='0 0 24 24'>
       <Path
@@ -61,6 +63,7 @@ type Props = {
 };
 
 export function GoogleButton({ onError, referralCode }: Props) {
+  useLanguage();
   const isDark = useColorScheme() === 'dark';
   const { signInWithGoogle } = useAuth();
   const [busy, setBusy] = useState(false);
@@ -116,7 +119,7 @@ export function GoogleButton({ onError, referralCode }: Props) {
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel='Continue with Google'
+      accessibilityLabel={t('Continue with Google')}
       disabled={busy}
       onPress={handlePress}
       style={({ pressed }) => [
@@ -135,7 +138,7 @@ export function GoogleButton({ onError, referralCode }: Props) {
         <>
           <GoogleColorIcon size={20} />
           <Text style={[styles.text, { color: textColor }]}>
-            Continue with Google
+            {t('Continue with Google')}
           </Text>
         </>
       )}

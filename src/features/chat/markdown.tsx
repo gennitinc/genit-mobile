@@ -4,6 +4,7 @@ import { Fragment, type ReactNode, useMemo } from 'react';
 import { Platform, ScrollView, Text, type TextStyle, View } from 'react-native';
 
 import { radius, space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 /** Links like "Connect HubSpot" that the web turns into connect buttons. */
 const CONNECTION_LABEL = /^(?:re)?connect\b|^authorize\b/i;
@@ -36,6 +37,7 @@ function openLink(href: string) {
 
 /** Markdown as native views: headings, lists, tables, code, quotes and links. */
 export function Markdown({ children, muted, size = 15, renderConnection }: Props) {
+  useLanguage();
   const colors = useColors();
   const tokens = useMemo(() => marked.lexer(children ?? '', { gfm: true, breaks: true }), [children]);
   const color = muted ? colors.textMuted : colors.text;
@@ -88,7 +90,7 @@ export function Markdown({ children, muted, size = 15, renderConnection }: Props
         case 'image':
           return (
             <Text key={k} onPress={() => openLink((token as Tokens.Image).href)} style={{ color: colors.primary }}>
-              {(token as Tokens.Image).text || 'Image'}
+              {(token as Tokens.Image).text || t('Image')}
             </Text>
           );
         case 'text': {

@@ -5,11 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabBarSpace } from '@/components/glass-tab-bar';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 const SIZE = 56;
 
 /** Floating shortcut to Genit's AI chat, shown everywhere except the inbox. */
 export function ChatFab() {
+  useLanguage();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
@@ -24,7 +26,7 @@ export function ChatFab() {
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel='Open chat'
+      accessibilityLabel={t('Open chat')}
       onPress={() => router.push('/chat')}
       style={({ pressed }) => ({
         position: 'absolute',

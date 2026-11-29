@@ -23,10 +23,12 @@ import { type AgentAttachedFile, type AgentRun, type AgentToolCall, answerAgent,
 import { AgentCard, CardButton, CardIcon, humanizeToolName, LinkText, PluginLogo, useChatScreen } from './chat-ui';
 import { Markdown } from './markdown';
 import { renderToolResult } from './result-cards';
+import { t, useLanguage } from '@/lib/i18n';
 
 // ─── Shared message chrome ────────────────────────────────────────────────────
 
 export function UserBubble({ text, files, actions }: { text: string; files?: AgentAttachedFile[]; actions?: ReactNode }) {
+  useLanguage();
   const colors = useColors();
   const { openPreview } = useChatScreen();
   const shown = stripTimeContext(text);
@@ -77,11 +79,12 @@ export function UserBubble({ text, files, actions }: { text: string; files?: Age
 }
 
 export function GenitHeader({ status }: { status?: ReactNode }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
       <GenitMark size={26} />
-      <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>Genit</Text>
+      <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>{t('Genit')}</Text>
       <View style={{ flex: 1 }} />
       {status}
     </View>
@@ -105,6 +108,7 @@ export function MessageActions({
   onDelete?: () => void;
   onEdit?: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const [copied, setCopied] = useState(false);
   const action = (icon: IconName, label: string, onPress: () => void, active?: boolean) => (
@@ -138,6 +142,7 @@ export function MessageActions({
 }
 
 function StatusBadge({ status }: { status: AgentRun['status'] }) {
+  useLanguage();
   const colors = useColors();
   const badge = (label: string, tone: 'muted' | 'amber', spinner?: boolean) => (
     <View
@@ -339,6 +344,7 @@ function pendingLabel(call: AgentToolCall) {
 }
 
 function ToolCall({ call, inspiration }: { call: AgentToolCall; inspiration?: { onSelect?: (image: string) => Promise<unknown> } }) {
+  useLanguage();
   const colors = useColors();
   if (call.name === 'request_user_input' || call.name.toUpperCase().startsWith('COMPOSIO_')) return null;
 
@@ -347,7 +353,7 @@ function ToolCall({ call, inspiration }: { call: AgentToolCall; inspiration?: { 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border }}>
         <ActivityIndicator size='small' color={colors.textMuted} />
         <Text numberOfLines={1} style={{ flex: 1, fontSize: 13, color: colors.textMuted }}>
-          <Text style={{ fontWeight: '600', color: colors.text }}>{pendingLabel(call)}</Text> running…
+          <Text style={{ fontWeight: '600', color: colors.text }}>{pendingLabel(call)}</Text>{' '}{t('running…')}
         </Text>
       </View>
     );
@@ -374,6 +380,7 @@ function ToolCall({ call, inspiration }: { call: AgentToolCall; inspiration?: { 
 }
 
 function ToolLinks({ links }: { links: { url: string; label: string }[] }) {
+  useLanguage();
   const colors = useColors();
   const [all, setAll] = useState(false);
   if (!links.length) return null;
@@ -385,7 +392,7 @@ function ToolLinks({ links }: { links: { url: string; label: string }[] }) {
       ))}
       {links.length > 6 && !all ? (
         <Text onPress={() => setAll(true)} style={{ fontSize: 13, color: colors.textMuted }}>
-          {links.length - 6} more {links.length - 6 === 1 ? 'link' : 'links'}
+          {links.length - 6}{' '}{t('more')}{' '}{links.length - 6 === 1 ? 'link' : 'links'}
         </Text>
       ) : null}
     </View>
@@ -401,6 +408,7 @@ function contactSupport(subject: string, prompt: string) {
 // ─── A whole run ──────────────────────────────────────────────────────────────
 
 export function AgentMessage({ run, onDelete }: { run: AgentRun; onDelete: () => Promise<unknown> }) {
+  useLanguage();
   const colors = useColors();
   const [confirming, setConfirming] = useState(false);
   const isDone = run.status !== 'running';
@@ -476,11 +484,11 @@ export function AgentMessage({ run, onDelete }: { run: AgentRun; onDelete: () =>
 
         {run.status === 'failed' && errorCode === 'genit_feature_missing' ? (
           <View style={{ gap: space.sm, padding: space.md, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border }}>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>Want Genit to support this?</Text>
-            <Text style={{ fontSize: 13, color: colors.textMuted }}>Send the request to our team, or contact support if you expected it to work already.</Text>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{t('Want Genit to support this?')}</Text>
+            <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Send the request to our team, or contact support if you expected it to work already.')}</Text>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <CardButton primary label='Request this feature' onPress={() => contactSupport('Feature request', run.prompt)} />
-              <CardButton label='Contact support' onPress={() => contactSupport('Support request', run.prompt)} />
+              <CardButton primary label={t('Request this feature')} onPress={() => contactSupport('Feature request', run.prompt)} />
+              <CardButton label={t('Contact support')} onPress={() => contactSupport('Support request', run.prompt)} />
             </View>
           </View>
         ) : null}
@@ -491,9 +499,9 @@ export function AgentMessage({ run, onDelete }: { run: AgentRun; onDelete: () =>
       <ConfirmDrawer
         visible={confirming}
         onClose={() => setConfirming(false)}
-        title='Delete this reply?'
-        message='The prompt and everything Genit did for it are deleted from this chat.'
-        confirmLabel='Delete'
+        title={t('Delete this reply?')}
+        message={t('The prompt and everything Genit did for it are deleted from this chat.')}
+        confirmLabel={t('Delete')}
         destructive
         onConfirm={onDelete}
       />

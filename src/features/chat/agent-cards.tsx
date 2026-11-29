@@ -24,11 +24,13 @@ import {
 import { AgentCard, CardButton, CardIcon, PluginLogo, useChatScreen } from './chat-ui';
 import { Markdown } from './markdown';
 import { InspirationStrip } from './result-cards';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 // ─── Thinking and plan ────────────────────────────────────────────────────────
 
 /** The agent's reasoning: open while it streams, collapsible afterwards. */
 export function ThinkingStream({ text, active }: { text: string; active: boolean }) {
+  useLanguage();
   const colors = useColors();
   const [userOpen, setUserOpen] = useState(false);
   const [wasActive, setWasActive] = useState(active);
@@ -47,7 +49,7 @@ export function ThinkingStream({ text, active }: { text: string; active: boolean
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: 9 }}
       >
         <Icon name='bulb-outline' size={15} color={active ? colors.text : colors.textMuted} />
-        <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.text }}>{active ? 'Thinking…' : 'Thought process'}</Text>
+        <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.text }}>{active ? t('Thinking…') : t('Thought process')}</Text>
         {active ? <ActivityIndicator size='small' color={colors.textMuted} /> : <Icon name={open ? 'chevron-down' : 'chevron-forward'} size={15} color={colors.textMuted} />}
       </Pressable>
       {open ? (
@@ -62,11 +64,12 @@ export function ThinkingStream({ text, active }: { text: string; active: boolean
 }
 
 export function PlanCard({ tasks }: { tasks: AgentTask[] }) {
+  useLanguage();
   const colors = useColors();
   if (!tasks?.length) return null;
   const done = tasks.filter((task) => task.status === 'done').length;
   return (
-    <AgentCard icon={<CardIcon name='list-outline' />} title='Plan' meta={`${done}/${tasks.length}`}>
+    <AgentCard icon={<CardIcon name='list-outline' />} title={t('Plan')} meta={`${done}/${tasks.length}`}>
       {tasks.map((task) => (
         <View key={task.id} style={{ flexDirection: 'row', gap: space.sm }}>
           <View style={{ width: 16, paddingTop: 2 }}>
@@ -128,13 +131,14 @@ export function WorkflowSummaryCard({
   removedNodes: any[];
   isUpdate: boolean;
 }) {
+  useLanguage();
   const colors = useColors();
   const { openPreview } = useChatScreen();
   const [open, setOpen] = useState(false);
   return (
     <AgentCard
       icon={<CardIcon name='git-network-outline' tone='success' />}
-      title={isUpdate ? 'Workflow updated' : 'Workflow created'}
+      title={isUpdate ? t('Workflow updated') : t('Workflow created')}
       meta={[
         `${nodes.length} ${nodes.length === 1 ? 'node' : 'nodes'}`,
         `${connectionCount} ${connectionCount === 1 ? 'connection' : 'connections'}`,
@@ -144,7 +148,7 @@ export function WorkflowSummaryCard({
     >
       {nodes.length ? (
         <Pressable accessibilityRole='button' accessibilityState={{ expanded: open }} onPress={() => setOpen((value) => !value)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>View nodes</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{t('View nodes')}</Text>
           <Icon name={open ? 'chevron-up' : 'chevron-down'} size={15} color={colors.textMuted} />
         </Pressable>
       ) : null}
@@ -157,7 +161,7 @@ export function WorkflowSummaryCard({
                 {plugin ? <PluginLogo label={plugin.name} slug={plugin.slug} size={15} /> : <CardIcon name='ellipse' />}
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>
-                    {node.title || 'Untitled node'}
+                    {node.title || t('Untitled node')}
                   </Text>
                   <Text style={{ fontSize: 11.5, color: colors.textMuted }}>
                     {[NODE_LABELS[node.type] ?? titleCase(node.type || 'action'), subtype ? titleCase(String(subtype)) : ''].filter(Boolean).join(' · ')}
@@ -169,10 +173,10 @@ export function WorkflowSummaryCard({
         : null}
       {removedNodes.map((node) => (
         <Text key={node.nodeId} style={{ fontSize: 13, color: colors.textMuted }}>
-          <Text style={{ textDecorationLine: 'line-through' }}>{node.title || 'Untitled node'}</Text> · Removed
+          <Text style={{ textDecorationLine: 'line-through' }}>{node.title || t('Untitled node')}</Text>{' '}{t('· Removed')}
         </Text>
       ))}
-      <CardButton label='View workflow' icon='git-network-outline' onPress={() => openPreview({ kind: 'automation' })} />
+      <CardButton label={t('View workflow')} icon='git-network-outline' onPress={() => openPreview({ kind: 'automation' })} />
     </AgentCard>
   );
 }
@@ -225,6 +229,7 @@ export function ElicitationCard({
   elicitation: AgentElicitation;
   onSubmit: (value: string, metadata?: { isOther: boolean; attachedFiles?: AgentAttachedFile[] }) => Promise<unknown>;
 }) {
+  useLanguage();
   const colors = useColors();
   const [value, setValue] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
@@ -275,7 +280,7 @@ export function ElicitationCard({
   });
 
   return (
-    <AgentCard icon={<CardIcon name='help-circle-outline' />} title='Needs your input'>
+    <AgentCard icon={<CardIcon name='help-circle-outline' />} title={t('Needs your input')}>
       <Markdown>{formatQuestion(elicitation.question)}</Markdown>
 
       {options.length ? (
@@ -311,12 +316,12 @@ export function ElicitationCard({
                     <PluginLogo icon={option.icon} label={option.label} size={28} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>
-                        {option.label}
-                        {option.connected ? <Text style={{ fontSize: 11, color: colors.success }}>  Connected</Text> : null}
+                        {tx(option.label)}
+                        {option.connected ? <Text style={{ fontSize: 11, color: colors.success }}>{' '}{t('Connected')}</Text> : null}
                       </Text>
                       {option.description ? (
                         <Text numberOfLines={1} style={{ fontSize: 12, color: colors.textMuted }}>
-                          {option.description}
+                          {tx(option.description)}
                         </Text>
                       ) : null}
                     </View>
@@ -325,7 +330,7 @@ export function ElicitationCard({
                 ) : isDuration ? (
                   <>
                     <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{option.value}s</Text>
-                    <Text style={{ fontSize: 12, color: colors.text }}>{option.label}</Text>
+                    <Text style={{ fontSize: 12, color: colors.text }}>{tx(option.label)}</Text>
                   </>
                 ) : isSize && size ? (
                   <>
@@ -336,7 +341,7 @@ export function ElicitationCard({
                     </Text>
                   </>
                 ) : (
-                  <Text style={{ fontSize: 13.5, fontWeight: '500', color: active ? colors.selectedText : colors.text }}>{option.label}</Text>
+                  <Text style={{ fontSize: 13.5, fontWeight: '500', color: active ? colors.selectedText : colors.text }}>{tx(option.label)}</Text>
                 )}
               </Pressable>
             );
@@ -348,15 +353,15 @@ export function ElicitationCard({
               onPress={() => setShowOther(true)}
               style={[optionStyle(showOther), isPlugin ? { padding: space.md } : { paddingHorizontal: space.md, paddingVertical: 8 }]}
             >
-              <Text style={{ fontSize: 13.5, fontWeight: '600', color: colors.text }}>Other</Text>
-              {isPlugin ? <Text style={{ fontSize: 12, color: colors.textMuted }}>Enter another plugin or describe what you need</Text> : null}
+              <Text style={{ fontSize: 13.5, fontWeight: '600', color: colors.text }}>{t('Other')}</Text>
+              {isPlugin ? <Text style={{ fontSize: 12, color: colors.textMuted }}>{t('Enter another plugin or describe what you need')}</Text> : null}
             </Pressable>
           ) : null}
         </View>
       ) : null}
 
       {options.length && multiple ? (
-        <CardButton primary label={`Continue (${selected.length})`} busy={submitting} disabled={!selected.length} onPress={() => submit(JSON.stringify(selected))} />
+        <CardButton primary label={t('Continue ({0})', selected.length)} busy={submitting} disabled={!selected.length} onPress={() => submit(JSON.stringify(selected))} />
       ) : null}
 
       {!options.length || showOther ? (
@@ -366,7 +371,7 @@ export function ElicitationCard({
               {files.map((file, index) => (
                 <Pressable
                   key={`${file.uri}-${index}`}
-                  accessibilityLabel={`Remove ${file.name}`}
+                  accessibilityLabel={t('Remove {0}', file.name)}
                   onPress={() => setFiles((current) => current.filter((_, i) => i !== index))}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border }}
                 >
@@ -384,7 +389,7 @@ export function ElicitationCard({
               value={value}
               onChangeText={setValue}
               editable={!submitting}
-              placeholder={showOther ? 'Name another plugin or describe what you need…' : 'Type your answer…'}
+              placeholder={showOther ? t('Name another plugin or describe what you need…') : t('Type your answer…')}
               placeholderTextColor={colors.textFaint}
               onSubmitEditing={() => submit(value, showOther)}
               returnKeyType='send'
@@ -392,7 +397,7 @@ export function ElicitationCard({
             />
             <Pressable
               accessibilityRole='button'
-              accessibilityLabel='Attach images or videos'
+              accessibilityLabel={t('Attach images or videos')}
               disabled={submitting || files.length >= MAX_ATTACHMENTS}
               onPress={attach}
               style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border }}
@@ -401,7 +406,7 @@ export function ElicitationCard({
             </Pressable>
             <Pressable
               accessibilityRole='button'
-              accessibilityLabel='Send'
+              accessibilityLabel={t('Send')}
               disabled={submitting || (!value.trim() && !files.length)}
               onPress={() => submit(value, showOther)}
               style={{
@@ -425,6 +430,7 @@ export function ElicitationCard({
 }
 
 function AspectBox({ ratio }: { ratio: string }) {
+  useLanguage();
   const colors = useColors();
   const [w, h] = ratio.split(':').map(Number);
   const scale = 40 / Math.max(w, h);
@@ -482,6 +488,7 @@ export function useConnect(item: CatalogItem, onConnected?: () => Promise<unknow
 }
 
 export function ConnectRequiredCard({ required, onConnected }: { required: AgentIntegrationRequired; onConnected: () => Promise<unknown> }) {
+  useLanguage();
   const colors = useColors();
   const toolkits = useComposioToolkits();
   const toolkit = (toolkits.data ?? []).find((item) => item.slug === required.toolkitSlug) || resolveToolkit(required.platformName, toolkits.data ?? []);
@@ -491,7 +498,7 @@ export function ConnectRequiredCard({ required, onConnected }: { required: Agent
   return (
     <AgentCard
       icon={<CardIcon name='extension-puzzle-outline' />}
-      title='Connection required'
+      title={t('Connection required')}
       meta={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <PluginLogo icon={toolkit?.logo} label={name} slug={required.toolkitSlug ?? required.platform} size={14} />
@@ -499,19 +506,19 @@ export function ConnectRequiredCard({ required, onConnected }: { required: Agent
         </View>
       }
     >
-      <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>Connect {name} to continue</Text>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{t('Connect')}{' '}{name}{' '}{t('to continue')}</Text>
       {required.reason ? <Text style={{ fontSize: 13, lineHeight: 19, color: colors.textMuted }}>{required.reason}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name='shield-checkmark-outline' size={13} color={colors.textMuted} />
-        <Text style={{ fontSize: 12, color: colors.textMuted }}>Connect securely{required.toolkitSlug ? ' through Composio' : ` to ${name}`}.</Text>
+        <Text style={{ fontSize: 12, color: colors.textMuted }}>{t('Connect securely')}{required.toolkitSlug ? t(' through Composio') : t(' to {0}', name)}.</Text>
       </View>
       {state === 'connected' || state === 'resuming' ? (
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <CardButton label='Connected' icon='checkmark-circle' disabled onPress={() => undefined} />
-          <CardButton primary label={state === 'resuming' ? 'Continuing…' : 'Continue chat'} busy={state === 'resuming'} onPress={resume} />
+          <CardButton label={t('Connected')} icon='checkmark-circle' disabled onPress={() => undefined} />
+          <CardButton primary label={state === 'resuming' ? t('Continuing…') : t('Continue chat')} busy={state === 'resuming'} onPress={resume} />
         </View>
       ) : (
-        <CardButton primary label={`Connect ${name}`} icon='link-outline' busy={state === 'connecting'} onPress={connect} />
+        <CardButton primary label={t('Connect {0}', name)} icon='link-outline' busy={state === 'connecting'} onPress={connect} />
       )}
       {error ? <Text style={{ fontSize: 13, color: colors.danger }}>{error}</Text> : null}
     </AgentCard>
@@ -520,6 +527,7 @@ export function ConnectRequiredCard({ required, onConnected }: { required: Agent
 
 /** A "Connect X" link in a reply, shown as a connect button. */
 export function ConnectLinkButton({ label, href }: { label: string; href: string }) {
+  useLanguage();
   const toolkits = useComposioToolkits();
   const toolkit = resolveToolkit(label, toolkits.data ?? []);
   const name = toolkit?.name || label.replace(/^(?:re)?connect\s+|^authorize\s+/i, '');
@@ -535,7 +543,7 @@ export function ConnectLinkButton({ label, href }: { label: string; href: string
     <View style={{ gap: 4 }}>
       <CardButton
         primary={state !== 'connected'}
-        label={state === 'connected' ? 'Connected' : `Connect ${toolkit.name}`}
+        label={state === 'connected' ? t('Connected') : t('Connect {0}', toolkit.name)}
         icon={state === 'connected' ? 'checkmark-circle' : 'link-outline'}
         busy={state === 'connecting'}
         disabled={state === 'connected'}
@@ -565,6 +573,7 @@ export function InspirationPicker({
   initialSelection?: string;
   onSelect?: (image: string) => Promise<unknown>;
 }) {
+  useLanguage();
   const colors = useColors();
   const { projectId, openPreview } = useChatScreen();
   const [selection, setSelection] = useState<string | null>(initialSelection ?? null);
@@ -609,13 +618,13 @@ export function InspirationPicker({
 
   if (!results.length) return null;
   return (
-    <AgentCard icon={<CardIcon name='sparkles-outline' />} title={`Internet search results (${results.length})`} meta={`"${query}"`}>
+    <AgentCard icon={<CardIcon name='sparkles-outline' />} title={t('Internet search results ({0})', results.length)} meta={`"${query}"`}>
       {onSelect && !selection ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <Text style={{ flex: 1, fontSize: 13, color: colors.textMuted }}>
-            {paused ? `Paused at ${countdown}s. Take your time choosing.` : `Choose within ${countdown}s, or Genit picks the top match.`}
+            {paused ? t('Paused at {0}s. Take your time choosing.', countdown) : t('Choose within {0}s, or Genit picks the top match.', countdown)}
           </Text>
-          <CardButton label={paused ? 'Resume' : 'Pause'} icon={paused ? 'play' : 'pause'} onPress={() => setPaused((value) => !value)} />
+          <CardButton label={paused ? t('Resume') : t('Pause')} icon={paused ? 'play' : 'pause'} onPress={() => setPaused((value) => !value)} />
         </View>
       ) : null}
       <InspirationStrip
@@ -627,7 +636,7 @@ export function InspirationPicker({
       {selection ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name='checkmark-circle' size={15} color={colors.success} />
-          <Text style={{ fontSize: 13, color: colors.text }}>Inspiration selected</Text>
+          <Text style={{ fontSize: 13, color: colors.text }}>{t('Inspiration selected')}</Text>
           {busy ? <ActivityIndicator size='small' /> : null}
         </View>
       ) : null}

@@ -32,10 +32,12 @@ import { compactNumber, money, shortDate } from '@/lib/format';
 import { platformMeta } from '@/lib/platforms';
 import { openChatById, openNewChat } from '@/features/chat/navigate';
 import { space, useColors } from '@/lib/theme';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 type Tab = 'overview' | 'content' | 'performance' | 'outreach';
 
 export default function CampaignScreen() {
+  useLanguage();
   const colors = useColors();
   const queryClient = useQueryClient();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -58,10 +60,10 @@ export default function CampaignScreen() {
     else openNewChat(`Help me improve the "${c?.name}" campaign.`);
   };
 
-  if (campaign.isLoading) return <Page title='Campaign' back={() => router.back()}><Loading /></Page>;
+  if (campaign.isLoading) return <Page title={t('Campaign')} back={() => router.back()}><Loading /></Page>;
   if (campaign.isError || !campaign.data) {
     return (
-      <Page title='Campaign' back={() => router.back()}>
+      <Page title={t('Campaign')} back={() => router.back()}>
         <LoadError error={campaign.error} onRetry={campaign.refetch} />
       </Page>
     );
@@ -83,8 +85,8 @@ export default function CampaignScreen() {
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Button title='Ask Genit' variant='secondary' small flex onPress={ask} icon={<Icon name='sparkles' size={14} color={colors.text} />} />
-          <Button title='Export PDF' variant='secondary' small flex loading={report.isPending} onPress={() => report.mutate()} />
+          <Button title={t('Ask Genit')} variant='secondary' small flex onPress={ask} icon={<Icon name='sparkles' size={14} color={colors.text} />} />
+          <Button title={t('Export PDF')} variant='secondary' small flex loading={report.isPending} onPress={() => report.mutate()} />
         </View>
         <Banner message={error} />
 
@@ -103,17 +105,17 @@ export default function CampaignScreen() {
           <Overview campaign={c} linkedPosts={linked.length} onNavigate={setTab} />
         ) : tab === 'content' ? (
           <Card>
-            <SectionTitle title={`Linked posts (${linked.length})`} />
+            <SectionTitle title={t('Linked posts ({0})', linked.length)} />
             {posts.isLoading ? (
               <Loading />
             ) : linked.length === 0 ? (
-              <Empty icon='images-outline' title='No posts linked yet' />
+              <Empty icon='images-outline' title={t('No posts linked yet')} />
             ) : (
               <View style={{ marginHorizontal: -space.lg }}>
                 {linked.map((post) => (
                   <Row
                     key={post._id}
-                    title={post.title || post.content || 'Untitled post'}
+                    title={post.title || post.content || t('Untitled post')}
                     subtitle={`${platformMeta(post.platform).label} · ${post.status}`}
                     leading={<BrandLogo platform={post.platform} size={22} />}
                     onPress={post.permalink ? () => WebBrowser.openBrowserAsync(post.permalink!) : undefined}
@@ -121,7 +123,7 @@ export default function CampaignScreen() {
                 ))}
               </View>
             )}
-            <Button title='Create post' small onPress={() => router.push({ pathname: '/posts', params: { compose: '1', campaignId: c._id } })} />
+            <Button title={t('Create post')} small onPress={() => router.push({ pathname: '/posts', params: { compose: '1', campaignId: c._id } })} />
           </Card>
         ) : tab === 'performance' ? (
           <Performance campaign={c} onChanged={refresh} />
@@ -140,6 +142,7 @@ const NEXT_STEP = {
 } as const;
 
 function Overview({ campaign, linkedPosts, onNavigate }: { campaign: GtmCampaign; linkedPosts: number; onNavigate: (tab: Tab) => void }) {
+  useLanguage();
   const colors = useColors();
   const ready = readiness(campaign, linkedPosts);
   const next = ready.next && ready.next.id !== 'plan' ? NEXT_STEP[ready.next.id] : undefined;
@@ -154,11 +157,11 @@ function Overview({ campaign, linkedPosts, onNavigate }: { campaign: GtmCampaign
   return (
     <View style={{ gap: space.lg }}>
       <Card>
-        <SectionTitle title={`Ready ${ready.completed}/${ready.steps.length}`} />
+        <SectionTitle title={t('Ready {0}/{1}', ready.completed, ready.steps.length)} />
         {ready.steps.map((step) => (
           <View key={step.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <Icon name={step.done ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={step.done ? colors.success : colors.textFaint} />
-            <Text style={{ fontSize: 15, color: colors.text }}>{step.label}</Text>
+            <Text style={{ fontSize: 15, color: colors.text }}>{tx(step.label)}</Text>
           </View>
         ))}
         {next ? <Button title={next.copy} small onPress={() => onNavigate(next.tab)} /> : null}
@@ -166,7 +169,7 @@ function Overview({ campaign, linkedPosts, onNavigate }: { campaign: GtmCampaign
 
       {brief.length ? (
         <Card>
-          <SectionTitle title='Brief' />
+          <SectionTitle title={t('Brief')} />
           {brief.map(([label, value]) => (
             <View key={label} style={{ gap: 2 }}>
               <Text style={{ fontSize: 12, color: colors.textMuted }}>{label}</Text>
@@ -178,14 +181,14 @@ function Overview({ campaign, linkedPosts, onNavigate }: { campaign: GtmCampaign
 
       {campaign.plan.summary ? (
         <Card>
-          <SectionTitle title='Plan' />
+          <SectionTitle title={t('Plan')} />
           <Text style={{ fontSize: 15, lineHeight: 22, color: colors.text }}>{campaign.plan.summary}</Text>
         </Card>
       ) : null}
 
       {campaign.plan.funnel.length ? (
         <Card>
-          <SectionTitle title='Funnel' />
+          <SectionTitle title={t('Funnel')} />
           {campaign.plan.funnel.map((stage, index) => (
             <View key={index} style={{ gap: 2 }}>
               <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>
@@ -204,12 +207,12 @@ function Overview({ campaign, linkedPosts, onNavigate }: { campaign: GtmCampaign
 
       {campaign.plan.calendar.length ? (
         <Card>
-          <SectionTitle title='Day by day' />
+          <SectionTitle title={t('Day by day')} />
           {[...campaign.plan.calendar]
             .sort((a, b) => a.day - b.day)
             .map((item, index) => (
               <Text key={index} style={{ fontSize: 14, lineHeight: 20, color: colors.text }}>
-                <Text style={{ fontWeight: '600' }}>Day {item.day}</Text> · {item.channel} · {item.action}
+                <Text style={{ fontWeight: '600' }}>{t('Day')}{' '}{item.day}</Text> · {item.channel} · {item.action}
               </Text>
             ))}
         </Card>
@@ -217,7 +220,7 @@ function Overview({ campaign, linkedPosts, onNavigate }: { campaign: GtmCampaign
 
       {campaign.research?.sources.length ? (
         <Card>
-          <SectionTitle title='Research' />
+          <SectionTitle title={t('Research')} />
           {campaign.research.summary ? <Text style={{ fontSize: 14, lineHeight: 20, color: colors.text }}>{campaign.research.summary}</Text> : null}
           {campaign.research.sources.map((source) => (
             <Button key={source.url} title={source.title} variant='ghost' small onPress={() => WebBrowser.openBrowserAsync(source.url)} />
@@ -229,6 +232,7 @@ function Overview({ campaign, linkedPosts, onNavigate }: { campaign: GtmCampaign
 }
 
 function Performance({ campaign, onChanged }: { campaign: GtmCampaign; onChanged: () => void }) {
+  useLanguage();
   const colors = useColors();
   const attribution = useQuery({ queryKey: campaignKeys.attribution(campaign._id), queryFn: () => getAttribution(campaign._id) });
   const [conversion, setConversion] = useState({ value: '', source: '' });
@@ -271,38 +275,38 @@ function Performance({ campaign, onChanged }: { campaign: GtmCampaign; onChanged
         <LoadError error={attribution.error} onRetry={attribution.refetch} />
       ) : a ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <Stat label='Reach' value={compactNumber(a.metrics.impressions || a.metrics.views)} />
-          <Stat label='Clicks' value={compactNumber(a.metrics.clicks)} />
-          <Stat label='Engagement' value={compactNumber(a.metrics.likes + a.metrics.comments + a.metrics.shares)} />
-          <Stat label='Conversions' value={a.conversions} />
-          <Stat label='Revenue' value={money(a.conversionValue)} />
-          <Stat label='ROI' value={a.roi === null ? '—' : `${Math.round(a.roi * 100)}%`} />
+          <Stat label={t('Reach')} value={compactNumber(a.metrics.impressions || a.metrics.views)} />
+          <Stat label={t('Clicks')} value={compactNumber(a.metrics.clicks)} />
+          <Stat label={t('Engagement')} value={compactNumber(a.metrics.likes + a.metrics.comments + a.metrics.shares)} />
+          <Stat label={t('Conversions')} value={a.conversions} />
+          <Stat label={t('Revenue')} value={money(a.conversionValue)} />
+          <Stat label={t('ROI')} value={a.roi === null ? '—' : `${Math.round(a.roi * 100)}%`} />
         </View>
       ) : null}
 
       <Card>
-        <SectionTitle title='Recommendations' />
-        {campaign.lastOptimizedAt ? <Text style={{ fontSize: 13, color: colors.textMuted }}>Last reviewed {shortDate(campaign.lastOptimizedAt)}</Text> : null}
-        {open.length === 0 ? <Text style={{ fontSize: 14, color: colors.textFaint }}>No open recommendations.</Text> : null}
+        <SectionTitle title={t('Recommendations')} />
+        {campaign.lastOptimizedAt ? <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Last reviewed')}{' '}{shortDate(campaign.lastOptimizedAt)}</Text> : null}
+        {open.length === 0 ? <Text style={{ fontSize: 14, color: colors.textFaint }}>{t('No open recommendations.')}</Text> : null}
         {campaign.recommendations.map((item, index) =>
           item.status === 'open' ? (
             <View key={index} style={{ gap: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                 <Pill label={item.priority} tone={item.priority === 'high' ? 'danger' : 'neutral'} />
-                <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: colors.text }}>{item.title}</Text>
+                <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: colors.text }}>{tx(item.title)}</Text>
               </View>
               <Text style={{ fontSize: 14, color: colors.textMuted }}>{item.action}</Text>
               <View style={{ flexDirection: 'row', gap: space.sm }}>
-                <Button title='Done' variant='secondary' small onPress={() => setRecommendation(index, 'done')} />
-                <Button title='Dismiss' variant='ghost' small onPress={() => setRecommendation(index, 'dismissed')} />
+                <Button title={t('Done')} variant='secondary' small onPress={() => setRecommendation(index, 'done')} />
+                <Button title={t('Dismiss')} variant='ghost' small onPress={() => setRecommendation(index, 'dismissed')} />
               </View>
             </View>
           ) : null
         )}
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Button title='Run review' small flex loading={run.isPending} onPress={() => run.mutate(() => runOptimizer(campaign._id))} />
+          <Button title={t('Run review')} small flex loading={run.isPending} onPress={() => run.mutate(() => runOptimizer(campaign._id))} />
           <Button
-            title='Review weekly'
+            title={t('Review weekly')}
             variant='secondary'
             small
             flex
@@ -317,11 +321,11 @@ function Performance({ campaign, onChanged }: { campaign: GtmCampaign; onChanged
       </Card>
 
       <Card>
-        <SectionTitle title='Record a conversion' />
-        <Field label='Value' value={conversion.value} onChangeText={(value) => setConversion({ ...conversion, value })} keyboardType='decimal-pad' />
-        <Field label='Source (optional)' value={conversion.source} onChangeText={(source) => setConversion({ ...conversion, source })} />
+        <SectionTitle title={t('Record a conversion')} />
+        <Field label={t('Value')} value={conversion.value} onChangeText={(value) => setConversion({ ...conversion, value })} keyboardType='decimal-pad' />
+        <Field label={t('Source (optional)')} value={conversion.source} onChangeText={(source) => setConversion({ ...conversion, source })} />
         <Button
-          title='Record conversion'
+          title={t('Record conversion')}
           variant='secondary'
           small
           disabled={!Number.isFinite(Number(conversion.value)) || !conversion.value}
@@ -333,26 +337,26 @@ function Performance({ campaign, onChanged }: { campaign: GtmCampaign; onChanged
             })
           }
         />
-        <Text style={{ fontSize: 13, color: colors.textMuted }}>Or send conversions from your site or CRM to this webhook:</Text>
+        <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Or send conversions from your site or CRM to this webhook:')}</Text>
         <Text selectable style={{ fontFamily: 'Menlo', fontSize: 11, color: colors.text }}>
           {webhook}
         </Text>
-        <Button title={copied === 'webhook' ? 'Copied' : 'Copy webhook URL'} variant='ghost' small onPress={() => copy(webhook, 'webhook')} />
+        <Button title={copied === 'webhook' ? t('Copied') : t('Copy webhook URL')} variant='ghost' small onPress={() => copy(webhook, 'webhook')} />
       </Card>
 
       <Card>
-        <SectionTitle title='Tracking link' />
-        <Field label='Page URL' value={utm.url} onChangeText={(url) => setUtm({ ...utm, url })} keyboardType='url' autoCapitalize='none' placeholder='https://' />
+        <SectionTitle title={t('Tracking link')} />
+        <Field label={t('Page URL')} value={utm.url} onChangeText={(url) => setUtm({ ...utm, url })} keyboardType='url' autoCapitalize='none' placeholder='https://' />
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <View style={{ flex: 1 }}>
-            <Field label='Source' value={utm.source} onChangeText={(source) => setUtm({ ...utm, source })} autoCapitalize='none' placeholder='instagram' />
+            <Field label={t('Source')} value={utm.source} onChangeText={(source) => setUtm({ ...utm, source })} autoCapitalize='none' placeholder='instagram' />
           </View>
           <View style={{ flex: 1 }}>
-            <Field label='Medium' value={utm.medium} onChangeText={(medium) => setUtm({ ...utm, medium })} autoCapitalize='none' placeholder='social' />
+            <Field label={t('Medium')} value={utm.medium} onChangeText={(medium) => setUtm({ ...utm, medium })} autoCapitalize='none' placeholder='social' />
           </View>
         </View>
         <Button
-          title='Build link'
+          title={t('Build link')}
           variant='secondary'
           small
           disabled={!/^https?:\/\//.test(utm.url.trim())}
@@ -367,7 +371,7 @@ function Performance({ campaign, onChanged }: { campaign: GtmCampaign; onChanged
             <Text selectable style={{ fontFamily: 'Menlo', fontSize: 11, color: colors.text }}>
               {link}
             </Text>
-            <Button title={copied === 'utm' ? 'Copied' : 'Copy link'} variant='ghost' small onPress={() => copy(link, 'utm')} />
+            <Button title={copied === 'utm' ? t('Copied') : t('Copy link')} variant='ghost' small onPress={() => copy(link, 'utm')} />
           </>
         ) : null}
       </Card>

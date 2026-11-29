@@ -32,11 +32,13 @@ import { fetchStats, postKeys } from '@/features/posts/posts-api';
 import { addDays, localTimeZone, shortDate, startOfDay } from '@/lib/format';
 import { platformMeta, POST_PLATFORMS } from '@/lib/platforms';
 import { space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 /** Mirrors the web Home: first seven catalog entries plus Slack. */
 const PLUGIN_CARDS = [...CATALOG.filter((item) => !item.appSlug).slice(0, 7), ...CATALOG.filter((item) => item.appSlug === 'slack')];
 
 export default function HomeScreen() {
+  useLanguage();
   const colors = useColors();
   const tabBarSpace = useTabBarSpace();
   // Loads more as you swipe along the row, like the Community page does as you scroll.
@@ -79,7 +81,7 @@ export default function HomeScreen() {
   const refresh = () => Promise.all([stats.refetch(), integrations.refetch(), communityFeed.refetch()]);
 
   return (
-    <Page title={`Hello ${org?.businessName || user?.username || 'there'} 👋`} subtitle='Your marketing at a glance'>
+    <Page title={t('Hello {0} 👋', org?.businessName || user?.username || 'there')} subtitle={t('Your marketing at a glance')}>
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         refreshControl={<PullRefresh onRefresh={refresh} />}
         contentContainerStyle={{ gap: space.xl, paddingTop: space.md, paddingBottom: tabBarSpace }}
@@ -96,7 +98,7 @@ export default function HomeScreen() {
           </View>
           <Pressable
             accessibilityRole='button'
-            accessibilityLabel='Connect an account'
+            accessibilityLabel={t('Connect an account')}
             onPress={() => router.push('/plugins')}
             style={({ pressed }) => ({
               width: TILE,
@@ -127,7 +129,7 @@ export default function HomeScreen() {
         {community.items.length ? (
           <View style={{ paddingHorizontal: space.page, gap: space.md }}>
             <SectionTitle
-              title='Community'
+              title={t('Community')}
               action={<Button title='See more' variant='ghost' small onPress={() => router.push('/community')} />}
             />
             <CommunityStrip items={community.items} onEndReached={loadMoreCommunity} loadingMore={communityFeed.isFetchingNextPage} />
@@ -136,7 +138,7 @@ export default function HomeScreen() {
 
         <View style={{ paddingHorizontal: space.page, gap: space.md }}>
           <SectionTitle
-            title='Plugins'
+            title={t('Plugins')}
             action={<Button title='View all' variant='ghost' small onPress={() => router.push('/plugins')} />}
           />
           {PLUGIN_CARDS.map((item) => (
@@ -153,7 +155,7 @@ export default function HomeScreen() {
       <Drawer
         visible={customOpen}
         onClose={() => setCustomOpen(false)}
-        title='Custom range'
+        title={t('Custom range')}
         footer={
           <Button
             title='Apply'
@@ -165,9 +167,9 @@ export default function HomeScreen() {
           />
         }
       >
-        <DateField label='From' mode='date' value={custom.from} onChange={(from) => setCustom((c) => ({ ...c, from }))} />
+        <DateField label={t('From')} mode='date' value={custom.from} onChange={(from) => setCustom((c) => ({ ...c, from }))} />
         <DateField
-          label='To'
+          label={t('To')}
           mode='date'
           value={custom.to}
           onChange={(to) => setCustom((c) => ({ ...c, to }))}
@@ -187,6 +189,7 @@ const TILE_SHADOW = { borderRadius: 10, backgroundColor: '#FFFFFF', shadowColor:
 
 /** A connected account shown by its platform's logo, filling a rounded tile. */
 function ConnectionLogo({ connection }: { connection: IntegrationConnection }) {
+  useLanguage();
   const colors = useColors();
   const toolkits = useComposioToolkits();
   const meta = platformMeta(effectivePlatform(connection));

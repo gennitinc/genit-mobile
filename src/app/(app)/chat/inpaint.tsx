@@ -11,6 +11,7 @@ import { inpaint } from '@/features/chat/chat-api';
 import { errorMessage } from '@/lib/api';
 import { radius, space, useColors } from '@/lib/theme';
 import { useQueryClient } from '@tanstack/react-query';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Stroke = { width: number; points: { x: number; y: number }[] };
 
@@ -30,6 +31,7 @@ function pathOf(stroke: Stroke) {
  * the size of the image, which is what the server expects.
  */
 export default function InpaintScreen() {
+  useLanguage();
   const { projectId, imageUrl, groupId } = useLocalSearchParams<{ projectId: string; imageUrl: string; groupId: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -103,7 +105,7 @@ export default function InpaintScreen() {
 
   return (
     <Page
-      title='Edit an area'
+      title={t('Edit an area')}
       back={() => router.back()}
       actions={
         <>
@@ -114,7 +116,7 @@ export default function InpaintScreen() {
     >
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} scrollEnabled={false} contentContainerStyle={{ paddingHorizontal: space.page, gap: space.lg }} keyboardShouldPersistTaps='handled'>
-          <Text style={{ fontSize: 14, color: colors.textMuted }}>Paint over what you want to change, then describe the change.</Text>
+          <Text style={{ fontSize: 14, color: colors.textMuted }}>{t('Paint over what you want to change, then describe the change.')}</Text>
           <Banner message={error} />
           {canvas ? (
             <View style={{ alignSelf: 'center', width: canvas.width, height: canvas.height }}>
@@ -143,8 +145,8 @@ export default function InpaintScreen() {
           </View>
         </ScrollView>
         <View style={{ paddingHorizontal: space.page, paddingTop: space.md, paddingBottom: Math.max(insets.bottom, space.md), gap: space.md }}>
-          <Field label='What should change?' placeholder='e.g. Make the sky a sunset' value={prompt} onChangeText={setPrompt} />
-          <Button title='Apply edit' loading={saving} disabled={!strokes.length || prompt.trim().length < 2 || !natural} onPress={apply} />
+          <Field label={t('What should change?')} placeholder={t('e.g. Make the sky a sunset')} value={prompt} onChangeText={setPrompt} />
+          <Button title={t('Apply edit')} loading={saving} disabled={!strokes.length || prompt.trim().length < 2 || !natural} onPress={apply} />
         </View>
       </KeyboardAvoidingView>
     </Page>

@@ -30,6 +30,7 @@ import Svg, { Circle } from "react-native-svg";
 
 import { Button } from "@/components/ui";
 import { radius, space, useColors } from "@/lib/theme";
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -97,6 +98,7 @@ function OnboardingSlide({
   cardSize: number;
   scrollX: SharedValue<number>;
 }) {
+  useLanguage();
   const colors = useColors();
 
   const imageStyle = useAnimatedStyle(() => {
@@ -178,10 +180,10 @@ function OnboardingSlide({
           {slide.eyebrow}
         </Text>
         <Text style={[styles.title, { color: colors.text }]}>
-          {slide.title}
+          {tx(slide.title)}
         </Text>
         <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-          {slide.subtitle}
+          {tx(slide.subtitle)}
         </Text>
       </Animated.View>
     </View>
@@ -199,6 +201,7 @@ function PaginationDot({
   scrollX: SharedValue<number>;
   onPress: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
 
   const dotStyle = useAnimatedStyle(() => {
@@ -219,7 +222,7 @@ function PaginationDot({
       onPress={onPress}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={`Slide ${index + 1}`}
+      accessibilityLabel={t('Slide {0}', index + 1)}
     >
       <Animated.View
         style={[styles.dot, { backgroundColor: colors.primary }, dotStyle]}
@@ -247,6 +250,7 @@ function PlaybackButton({
   userPaused: boolean;
   onToggle: () => void;
 }) {
+  useLanguage();
   const colors = useColors();
   const progress = useSharedValue(0);
   const prevIndexRef = useRef(activeIndex);
@@ -281,7 +285,7 @@ function PlaybackButton({
       onPress={onToggle}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={userPaused ? "Play slideshow" : "Pause slideshow"}
+      accessibilityLabel={userPaused ? t('Play slideshow') : t('Pause slideshow')}
       style={styles.playbackWrapper}
     >
       {/* SVG ring */}
@@ -333,6 +337,7 @@ function PlaybackButton({
 }
 
 export default function WelcomeScreen() {
+  useLanguage();
   const colors = useColors();
   const { width, height } = useWindowDimensions();
   const scrollRef = useRef<Animated.ScrollView>(null);
@@ -405,9 +410,9 @@ export default function WelcomeScreen() {
             onPress={() => router.push("/sign-in")}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Skip to sign in"
+            accessibilityLabel={t('Skip to sign in')}
           >
-            <Text style={[styles.skip, { color: colors.textMuted }]}>Skip</Text>
+            <Text style={[styles.skip, { color: colors.textMuted }]}>{t('Skip')}</Text>
           </Pressable>
         ) : (
           <View />
@@ -467,7 +472,7 @@ export default function WelcomeScreen() {
               ]}
             >
               <Text style={[styles.nextText, { color: colors.text }]}>
-                Next
+                {t('Next')}
               </Text>
             </Pressable>
           ) : null}
@@ -475,11 +480,11 @@ export default function WelcomeScreen() {
 
         <View style={styles.actions}>
           <Button
-            title="Create account"
+            title={t('Create account')}
             onPress={() => router.push("/sign-up")}
           />
           <Button
-            title="Sign in"
+            title={t('Sign in')}
             variant="secondary"
             onPress={() => router.push("/sign-in")}
           />

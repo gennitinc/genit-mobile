@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { api, ApiError, setAuthToken, setSessionExpiredHandler } from '@/lib/api';
+import { adoptAccountLanguage } from '@/lib/i18n';
 import type { OnboardingRecord, User } from '@/lib/types';
 
 const TOKEN_KEY = 'genituToken';
@@ -80,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     const { user: activeUser } = await api<{ user: User }>('user/active-user');
+    adoptAccountLanguage(activeUser.preferences?.language);
     setUser(activeUser);
     setStatus('signed-in');
   }, []);

@@ -10,15 +10,18 @@ import { radius, space, useColors } from '@/lib/theme';
 
 import { publishToInspiration, setActiveGeneration, unpublishFromInspiration } from './chat-api';
 import { AgentCard, CardButton, CardIcon, fullUrl, humanizeKey, LinkText, PluginLogo, PluginName, useChatScreen } from './chat-ui';
+import { locale, t, useLanguage } from '@/lib/i18n';
 
 // ─── Small building blocks ────────────────────────────────────────────────────
 
 function Muted({ children }: { children: ReactNode }) {
+  useLanguage();
   const colors = useColors();
   return <Text style={{ fontSize: 13, color: colors.textMuted }}>{children}</Text>;
 }
 
 function Body({ children, lines }: { children: ReactNode; lines?: number }) {
+  useLanguage();
   const colors = useColors();
   return (
     <Text numberOfLines={lines} selectable style={{ fontSize: 14, lineHeight: 20, color: colors.text }}>
@@ -28,6 +31,7 @@ function Body({ children, lines }: { children: ReactNode; lines?: number }) {
 }
 
 function ItemList<T>({ items, limit, render, empty }: { items: T[]; limit: number; render: (item: T) => ReactNode; empty: string }) {
+  useLanguage();
   const colors = useColors();
   if (!items.length) return <Muted>{empty}</Muted>;
   return (
@@ -42,6 +46,7 @@ function ItemList<T>({ items, limit, render, empty }: { items: T[]; limit: numbe
 }
 
 function Metrics({ entries }: { entries: [string, ReactNode][] }) {
+  useLanguage();
   const colors = useColors();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md }}>
@@ -60,6 +65,7 @@ function Metrics({ entries }: { entries: [string, ReactNode][] }) {
 }
 
 function ProviderMeta({ data, detail }: { data: any; detail?: string }) {
+  useLanguage();
   const colors = useColors();
   const extra = detail || data?.account;
   if (!data?.provider) return extra ? <Text numberOfLines={1} style={{ maxWidth: '45%', fontSize: 12, color: colors.textMuted }}>{extra}</Text> : null;
@@ -91,6 +97,7 @@ const plural = (count: number, word: string) => `${count} ${count === 1 ? word :
 // ─── Cards ────────────────────────────────────────────────────────────────────
 
 function VideoTranscriptCard({ data }: { data: any }) {
+  useLanguage();
   const [copied, setCopied] = useState(false);
   const transcript = String(data?.transcript || '');
   const platform = String(data?.platform || 'video');
@@ -98,7 +105,7 @@ function VideoTranscriptCard({ data }: { data: any }) {
   return (
     <AgentCard
       icon={<PluginLogo label={name} slug={platform} size={15} />}
-      title={`${name} transcript`}
+      title={t('{0} transcript', name)}
       meta={data?.language ? String(data.language).toUpperCase() : undefined}
       tone='success'
       footer={
@@ -118,8 +125,8 @@ function VideoTranscriptCard({ data }: { data: any }) {
     >
       <Muted>
         {data?.title ? `${data.title} · ` : ''}
-        {Number(data?.characterCount || transcript.length).toLocaleString()} characters
-        {data?.truncated ? ' · shortened for analysis' : ''}
+        {Number(data?.characterCount || transcript.length).toLocaleString()}{' '}{t('characters')}
+        {data?.truncated ? t(' · shortened for analysis') : ''}
       </Muted>
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} style={{ maxHeight: 280 }} nestedScrollEnabled>
         <Body>{transcript}</Body>
@@ -129,20 +136,22 @@ function VideoTranscriptCard({ data }: { data: any }) {
 }
 
 function SocialPostPublishedCard({ data }: { data: any }) {
+  useLanguage();
   const item = data?.actionItem;
   const url = item?.filePath || item?.data?.permalink || item?.data?.tweetUrl || item?.data?.url || data?.permalink;
   return (
-    <AgentCard icon={<CardIcon name='checkmark-circle' tone='success' />} title={item?.name || 'Post published'} meta={<ProviderMeta data={data} />} tone='success'>
+    <AgentCard icon={<CardIcon name='checkmark-circle' tone='success' />} title={item?.name || t('Post published')} meta={<ProviderMeta data={data} />} tone='success'>
       {item?.text ? <Body lines={3}>{item.text}</Body> : null}
       {item?.data?.mediaUrl ? (
         <Image source={{ uri: item.data.mediaUrl }} style={{ height: 180, borderRadius: radius.sm }} contentFit='cover' />
       ) : null}
-      <LinkText label='Open post' url={url} />
+      <LinkText label={t('Open post')} url={url} />
     </AgentCard>
   );
 }
 
 function PostListCard({ data }: { data: any }) {
+  useLanguage();
   const items: any[] = data?.posts || data?.media || data?.tweets || data?.videos || data?.playlists || data?.items || data?.pins || [];
   const label = data?.playlists ? 'playlist' : data?.items ? 'item' : 'post';
   return (
@@ -150,7 +159,7 @@ function PostListCard({ data }: { data: any }) {
       <ItemList
         items={items}
         limit={5}
-        empty={`No ${label}s found.`}
+        empty={t('No {0}s found.', label)}
         render={(post) => (
           <>
             <Body lines={2}>{post.message || post.caption || post.text || post.title || post.snippet?.title || '(no title)'}</Body>
@@ -163,6 +172,7 @@ function PostListCard({ data }: { data: any }) {
 }
 
 function CommentsListCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const items: any[] = data?.comments || data?.replies || [];
   return (
@@ -170,7 +180,7 @@ function CommentsListCard({ data }: { data: any }) {
       <ItemList
         items={items}
         limit={5}
-        empty='No comments.'
+        empty={t('No comments.')}
         render={(comment) => (
           <>
             <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{comment.from?.name || comment.username || comment.author || 'User'}</Text>
@@ -183,6 +193,7 @@ function CommentsListCard({ data }: { data: any }) {
 }
 
 function InsightsCard({ data }: { data: any }) {
+  useLanguage();
   const metrics = data?.metrics || data?.insights || data?.stats || data?.report || data;
   const entries =
     metrics && typeof metrics === 'object'
@@ -191,17 +202,18 @@ function InsightsCard({ data }: { data: any }) {
           .slice(0, 8)
       : [];
   return (
-    <AgentCard icon={<CardIcon name='trending-up' />} title='Insights' meta={<ProviderMeta data={data} />}>
-      {entries.length ? <Metrics entries={entries.map(([key, value]) => [humanizeKey(key), formatMetric(value)])} /> : <Muted>No metrics returned.</Muted>}
+    <AgentCard icon={<CardIcon name='trending-up' />} title={t('Insights')} meta={<ProviderMeta data={data} />}>
+      {entries.length ? <Metrics entries={entries.map(([key, value]) => [humanizeKey(key), formatMetric(value)])} /> : <Muted>{t('No metrics returned.')}</Muted>}
     </AgentCard>
   );
 }
 
 function EmailSentCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const detail = data?.actionItem?.data || {};
   return (
-    <AgentCard icon={<CardIcon name='send' tone='success' />} title='Email sent' meta={<ProviderMeta data={data} detail={detail.to || data?.to} />} tone='success'>
+    <AgentCard icon={<CardIcon name='send' tone='success' />} title={t('Email sent')} meta={<ProviderMeta data={data} detail={detail.to || data?.to} />} tone='success'>
       {detail.subject || data?.subject ? <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{detail.subject || data?.subject}</Text> : null}
       {detail.snippet || detail.body ? <Muted>{detail.snippet || detail.body}</Muted> : null}
     </AgentCard>
@@ -209,6 +221,7 @@ function EmailSentCard({ data }: { data: any }) {
 }
 
 function EmailListCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const items: any[] = data?.messages || data?.emails || [];
   return (
@@ -216,7 +229,7 @@ function EmailListCard({ data }: { data: any }) {
       <ItemList
         items={items}
         limit={5}
-        empty='Inbox is clear.'
+        empty={t('Inbox is clear.')}
         render={(mail) => (
           <>
             <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>
@@ -233,22 +246,24 @@ function EmailListCard({ data }: { data: any }) {
 }
 
 function MessageSentCard({ data }: { data: any }) {
+  useLanguage();
   const detail = data?.actionItem?.data || {};
   return (
-    <AgentCard icon={<CardIcon name='send' tone='success' />} title='Message sent' meta={<ProviderMeta data={data} detail={detail.recipient || detail.chat || detail.to} />} tone='success'>
+    <AgentCard icon={<CardIcon name='send' tone='success' />} title={t('Message sent')} meta={<ProviderMeta data={data} detail={detail.recipient || detail.chat || detail.to} />} tone='success'>
       {detail.message || detail.text ? <Body lines={3}>{detail.message || detail.text}</Body> : null}
     </AgentCard>
   );
 }
 
 function DriveFilesCard({ data }: { data: any }) {
+  useLanguage();
   const items: any[] = data?.files || [];
   return (
     <AgentCard icon={<CardIcon name='folder-outline' />} title={plural(items.length, 'file')} meta={<ProviderMeta data={data} />}>
       <ItemList
         items={items}
         limit={6}
-        empty='No files.'
+        empty={t('No files.')}
         render={(file) => (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <CardIcon name='document-outline' />
@@ -264,17 +279,18 @@ function DriveFilesCard({ data }: { data: any }) {
 }
 
 function GoogleFormCard({ data }: { data: any }) {
+  useLanguage();
   const form = data?.result || data || {};
   const url = form.formUrl || form.responderUri || form.url;
   const fields = form.verifiedFieldCount ?? form.items?.length;
   return (
     <AgentCard
       icon={<PluginLogo label='Google Forms' slug='google_forms' size={15} />}
-      title={form.info?.title || 'Google Form ready'}
-      meta={typeof fields === 'number' ? `${fields} fields` : data?.account}
+      title={form.info?.title || t('Google Form ready')}
+      meta={typeof fields === 'number' ? t('{0} fields', fields) : data?.account}
       tone='success'
     >
-      {url ? <LinkText label='Open the form' url={url} /> : <Muted>Google did not return a form link.</Muted>}
+      {url ? <LinkText label={t('Open the form')} url={url} /> : <Muted>{t('Google did not return a form link.')}</Muted>}
     </AgentCard>
   );
 }
@@ -287,6 +303,7 @@ function statusColor(status: string | undefined, colors: ReturnType<typeof useCo
 }
 
 function CampaignListCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const items: any[] = data?.campaigns || [];
   return (
@@ -294,7 +311,7 @@ function CampaignListCard({ data }: { data: any }) {
       <ItemList
         items={items}
         limit={6}
-        empty='No campaigns.'
+        empty={t('No campaigns.')}
         render={(campaign) => (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: statusColor(campaign.status, colors) }} />
@@ -310,21 +327,24 @@ function CampaignListCard({ data }: { data: any }) {
 }
 
 function ContactListCard({ data }: { data: any }) {
+  useLanguage();
   const items: any[] = data?.contacts || [];
   return (
     <AgentCard icon={<CardIcon name='people-outline' />} title={plural(items.length, 'contact')} meta={<ProviderMeta data={data} />}>
-      <ItemList items={items} limit={6} empty='No contacts.' render={(contact) => <Body lines={1}>{contact.email || contact.name}</Body>} />
+      <ItemList items={items} limit={6} empty={t('No contacts.')} render={(contact) => <Body lines={1}>{contact.email || contact.name}</Body>} />
     </AgentCard>
   );
 }
 
 function InlineVideo({ url }: { url: string }) {
+  useLanguage();
   const player = useVideoPlayer(url);
   return <VideoView player={player} style={{ height: 220, borderRadius: radius.sm }} nativeControls contentFit='contain' />;
 }
 
 /** A design, image or video the agent generated, with View, Publish, Save and Open. */
 export function GeneratedDesignCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const { projectId, category, openPreview } = useChatScreen();
   const url = fullUrl(data?.url);
@@ -375,7 +395,7 @@ export function GeneratedDesignCard({ data }: { data: any }) {
   return (
     <AgentCard
       icon={<CardIcon name={isVideo ? 'film-outline' : 'image-outline'} tone='success' />}
-      title={isVideo ? 'Generated Video' : isImage ? 'Generated Image' : 'Generated Design'}
+      title={isVideo ? t('Generated Video') : isImage ? t('Generated Image') : t('Generated Design')}
       tone='success'
     >
       <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{title}</Text>
@@ -383,22 +403,22 @@ export function GeneratedDesignCard({ data }: { data: any }) {
         isVideo ? (
           <InlineVideo url={url} />
         ) : (
-          <Pressable accessibilityRole='imagebutton' accessibilityLabel={`View ${title}`} onPress={view}>
+          <Pressable accessibilityRole='imagebutton' accessibilityLabel={t('View {0}', title)} onPress={view}>
             <Image source={{ uri: url }} style={{ height: 220, borderRadius: radius.sm, backgroundColor: colors.surface }} contentFit='contain' />
           </Pressable>
         )
       ) : null}
       {url ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {!isVideo ? <CardButton label='View' icon='expand-outline' onPress={view} /> : null}
+          {!isVideo ? <CardButton label={t('View')} icon='expand-outline' onPress={view} /> : null}
           <CardButton
-            label={busy === 'publish' ? (published ? 'Unpublishing…' : 'Publishing…') : published ? 'Published' : 'Publish'}
+            label={busy === 'publish' ? (published ? t('Unpublishing…') : t('Publishing…')) : published ? t('Published') : t('Publish')}
             icon={published ? 'checkmark-circle' : 'share-outline'}
             busy={busy === 'publish'}
             onPress={togglePublish}
           />
           <CardButton
-            label='Save'
+            label={t('Save')}
             icon='download-outline'
             busy={busy === 'save'}
             onPress={async () => {
@@ -421,11 +441,12 @@ export function GeneratedDesignCard({ data }: { data: any }) {
 
 /** Image results from a web search, shown as a swipeable row. */
 export function InspirationStrip({ items, onPress }: { items: { image: string; alt?: string }[]; onPress: (index: number) => void }) {
+  useLanguage();
   const colors = useColors();
   return (
     <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
       {items.map((item, index) => (
-        <Pressable key={`${item.image}-${index}`} accessibilityRole='imagebutton' accessibilityLabel={item.alt || 'Design inspiration'} onPress={() => onPress(index)}>
+        <Pressable key={`${item.image}-${index}`} accessibilityRole='imagebutton' accessibilityLabel={item.alt || t('Design inspiration')} onPress={() => onPress(index)}>
           <Image source={{ uri: item.image }} style={{ width: 130, height: 130, borderRadius: radius.sm, backgroundColor: colors.surface }} contentFit='cover' />
         </Pressable>
       ))}
@@ -434,31 +455,33 @@ export function InspirationStrip({ items, onPress }: { items: { image: string; a
 }
 
 function DesignInspirationCard({ data }: { data: any }) {
+  useLanguage();
   const { openPreview } = useChatScreen();
   const items: any[] = Array.isArray(data) ? data : data?.pins || data?.inspirations || [];
   return (
-    <AgentCard icon={<CardIcon name='sparkles-outline' />} title={`${items.length} internet search ${items.length === 1 ? 'inspiration' : 'inspirations'}`}>
+    <AgentCard icon={<CardIcon name='sparkles-outline' />} title={t('{0} internet search {1}', items.length, items.length === 1 ? 'inspiration' : 'inspirations')}>
       {items.length ? (
         <InspirationStrip
           items={items}
           onPress={(index) => openPreview({ kind: 'media', title: items[index]?.alt || 'Design inspiration', url: items[index]?.image, isVideo: false })}
         />
       ) : (
-        <Muted>No inspirations found.</Muted>
+        <Muted>{t('No inspirations found.')}</Muted>
       )}
     </AgentCard>
   );
 }
 
 function GtmCampaignCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const campaign = data?.campaign || data?.campaigns?.[0] || data;
   const campaigns: any[] = data?.campaigns || (campaign?._id ? [campaign] : []);
   return (
     <AgentCard
       icon={<CardIcon name='locate-outline' tone='success' />}
-      title={campaigns.length > 1 ? 'GTM campaigns' : 'GTM campaign'}
-      meta={campaigns.length > 1 ? `${campaigns.length} total` : campaign?.status}
+      title={campaigns.length > 1 ? t('GTM campaigns') : t('GTM campaign')}
+      meta={campaigns.length > 1 ? t('{0} total', campaigns.length) : campaign?.status}
       tone='success'
     >
       {campaigns.slice(0, 4).map((item, index) => (
@@ -483,16 +506,16 @@ function GtmCampaignCard({ data }: { data: any }) {
               />
               {item.research?.summary ? (
                 <View style={{ gap: 4 }}>
-                  <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>Research</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{t('Research')}</Text>
                   <Muted>{item.research.summary}</Muted>
                   {(item.research.sources ?? []).slice(0, 4).map((source: any, sourceIndex: number) => (
-                    <LinkText key={`${source.url}-${sourceIndex}`} label={source.title || 'Source'} url={source.url} />
+                    <LinkText key={`${source.url}-${sourceIndex}`} label={source.title || t('Source')} url={source.url} />
                   ))}
                 </View>
               ) : null}
               {item.plan?.funnel?.length ? (
                 <View style={{ gap: 4 }}>
-                  <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>Campaign plan</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{t('Campaign plan')}</Text>
                   {item.plan.funnel.map((stage: any) => (
                     <Muted key={stage.stage}>
                       <Text style={{ color: colors.text }}>{stage.stage}:</Text> {stage.goal}
@@ -509,6 +532,7 @@ function GtmCampaignCard({ data }: { data: any }) {
 }
 
 function GtmLeadsCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const leads: any[] = data?.leads || [];
   return (
@@ -516,7 +540,7 @@ function GtmLeadsCard({ data }: { data: any }) {
       <ItemList
         items={leads}
         limit={6}
-        empty='No leads found.'
+        empty={t('No leads found.')}
         render={(lead) => (
           <>
             <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{lead.fullName || lead.email}</Text>
@@ -529,28 +553,30 @@ function GtmLeadsCard({ data }: { data: any }) {
 }
 
 function GtmOutboundCard({ data }: { data: any }) {
+  useLanguage();
   const stats = data?.stats || {};
   const scheduled = data?.scheduled ?? stats.scheduled ?? (data?.jobs || []).length;
   const imported = stats.imported ?? (data?.recipients || []).length;
   return (
     <AgentCard
       icon={<CardIcon name='mail-outline' tone='success' />}
-      title={scheduled > 0 ? 'Campaign outreach' : 'Campaign recipients'}
+      title={scheduled > 0 ? t('Campaign outreach') : t('Campaign recipients')}
       meta={`${scheduled || imported} ${scheduled > 0 ? 'scheduled' : 'ready'}`}
       tone='success'
     >
       <Metrics entries={Object.entries(stats).map(([label, value]) => [humanizeKey(label), String(value)])} />
-      {data?.rejected?.length ? <Muted>{data.rejected.length} recipient(s) were skipped; their reasons are in this campaign’s chat history.</Muted> : null}
+      {data?.rejected?.length ? <Muted>{data.rejected.length}{' '}{t('recipient(s) were skipped; their reasons are in this campaign’s chat history.')}</Muted> : null}
     </AgentCard>
   );
 }
 
 function GtmAttributionCard({ data }: { data: any }) {
+  useLanguage();
   const metrics = data?.metrics || data?.attribution?.metrics || {};
   const value = data?.conversionValue ?? data?.attribution?.conversionValue ?? 0;
   const roi = data?.roi ?? data?.attribution?.roi;
   return (
-    <AgentCard icon={<CardIcon name='bar-chart-outline' tone='success' />} title='GTM attribution' meta={data?.campaign?.name} tone='success'>
+    <AgentCard icon={<CardIcon name='bar-chart-outline' tone='success' />} title={t('GTM attribution')} meta={data?.campaign?.name} tone='success'>
       <Metrics
         entries={[
           ['Clicks', String(metrics.clicks || 0)],
@@ -564,10 +590,11 @@ function GtmAttributionCard({ data }: { data: any }) {
 }
 
 function GtmOptimizerCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const recommendations: any[] = data?.recommendations || data?.campaign?.recommendations || [];
   return (
-    <AgentCard icon={<CardIcon name='sparkles-outline' tone='success' />} title='Optimizer recommendations' meta={`${recommendations.length} new`} tone='success'>
+    <AgentCard icon={<CardIcon name='sparkles-outline' tone='success' />} title={t('Optimizer recommendations')} meta={t('{0} new', recommendations.length)} tone='success'>
       {recommendations.length ? (
         recommendations.slice(0, 4).map((rec, index) => (
           <Muted key={`${rec.title}-${index}`}>
@@ -575,20 +602,21 @@ function GtmOptimizerCard({ data }: { data: any }) {
           </Muted>
         ))
       ) : (
-        <Muted>No new recommendations.</Muted>
+        <Muted>{t('No new recommendations.')}</Muted>
       )}
     </AgentCard>
   );
 }
 
 function DocumentActions({ preview, downloadUrl, fileName, viewLabel = 'View' }: { preview?: () => void; downloadUrl?: string; fileName?: string; viewLabel?: string }) {
+  useLanguage();
   const [saving, setSaving] = useState(false);
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
       {preview ? <CardButton label={viewLabel} icon='eye-outline' onPress={preview} /> : null}
       {downloadUrl ? (
         <CardButton
-          label='Save'
+          label={t('Save')}
           icon='download-outline'
           busy={saving}
           onPress={async () => {
@@ -606,11 +634,12 @@ function DocumentActions({ preview, downloadUrl, fileName, viewLabel = 'View' }:
 }
 
 function GtmPdfReportCard({ data }: { data: any }) {
+  useLanguage();
   const { openPreview } = useChatScreen();
   const report = data?.report || data;
   const url = fullUrl(report?.url);
   return (
-    <AgentCard icon={<CardIcon name='document-text-outline' tone='success' />} title='PDF report ready' meta={report?.campaignName} tone='success'>
+    <AgentCard icon={<CardIcon name='document-text-outline' tone='success' />} title={t('PDF report ready')} meta={report?.campaignName} tone='success'>
       <DocumentActions
         preview={url ? () => openPreview({ kind: 'document', title: report?.campaignName || 'GTM campaign report', url, downloadUrl: url, fileName: report?.fileName }) : undefined}
         downloadUrl={url}
@@ -621,14 +650,15 @@ function GtmPdfReportCard({ data }: { data: any }) {
 }
 
 function ResearchReportCard({ data }: { data: any }) {
+  useLanguage();
   const { openPreview } = useChatScreen();
   const report = data?.report || data;
   const previewUrl = fullUrl(report?.previewUrl);
   const pdfUrl = fullUrl(report?.pdfUrl);
   return (
-    <AgentCard icon={<CardIcon name='document-text-outline' tone='success' />} title={report?.title || 'Research report'} meta='Document and PDF' tone='success'>
+    <AgentCard icon={<CardIcon name='document-text-outline' tone='success' />} title={report?.title || t('Research report')} meta={t('Document and PDF')} tone='success'>
       <DocumentActions
-        viewLabel='View report'
+        viewLabel={t('View report')}
         preview={previewUrl ? () => openPreview({ kind: 'document', title: report?.title || 'Research report', url: previewUrl, downloadUrl: pdfUrl, fileName: report?.fileName }) : undefined}
         downloadUrl={pdfUrl}
         fileName={report?.fileName}
@@ -646,20 +676,21 @@ function hostname(url?: string) {
 }
 
 function BrowserSessionCard({ data }: { data: any }) {
+  useLanguage();
   const { openPreview } = useChatScreen();
   const live = fullUrl(data?.liveViewUrl);
   return (
-    <AgentCard icon={<CardIcon name='globe-outline' tone='success' />} title={data?.title || 'Live browser'} meta={hostname(data?.url) || 'Interactive session'} tone='success'>
-      <Muted>Watch or take over the browser Genit is using.</Muted>
+    <AgentCard icon={<CardIcon name='globe-outline' tone='success' />} title={data?.title || t('Live browser')} meta={hostname(data?.url) || t('Interactive session')} tone='success'>
+      <Muted>{t('Watch or take over the browser Genit is using.')}</Muted>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignItems: 'center' }}>
         {live ? (
           <CardButton
-            label='Open browser'
+            label={t('Open browser')}
             icon='open-outline'
             onPress={() => openPreview({ kind: 'website', title: data?.title || 'Live browser', url: live, displayUrl: data?.url, openUrl: data?.url })}
           />
         ) : null}
-        <LinkText label={hostname(data?.url) || 'Open page'} url={data?.url} />
+        <LinkText label={hostname(data?.url) || t('Open page')} url={data?.url} />
       </View>
     </AgentCard>
   );
@@ -676,6 +707,7 @@ export function documentPreviewUrl(format: string | undefined, fileUrl: string, 
 }
 
 function DocumentArtifactCard({ data }: { data: any }) {
+  useLanguage();
   const { openPreview } = useChatScreen();
   const artifact = data?.artifact || data;
   const fileUrl = fullUrl(artifact?.fileUrl);
@@ -683,7 +715,7 @@ function DocumentArtifactCard({ data }: { data: any }) {
   return (
     <AgentCard
       icon={<CardIcon name='document-text-outline' tone='success' />}
-      title={artifact?.title || 'Document'}
+      title={artifact?.title || t('Document')}
       meta={`${String(artifact?.format || 'file').toUpperCase()} · v${artifact?.version || 1}`}
       tone='success'
     >
@@ -697,14 +729,15 @@ function DocumentArtifactCard({ data }: { data: any }) {
 }
 
 function DocumentListCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   const artifacts: any[] = data?.artifacts || [];
   return (
-    <AgentCard icon={<CardIcon name='documents-outline' />} title='Documents' meta={`${artifacts.length} recent`}>
+    <AgentCard icon={<CardIcon name='documents-outline' />} title={t('Documents')} meta={t('{0} recent', artifacts.length)}>
       <ItemList
         items={artifacts}
         limit={10}
-        empty='No documents yet.'
+        empty={t('No documents yet.')}
         render={(artifact) => (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
             <Text numberOfLines={1} style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.text }}>
@@ -737,18 +770,19 @@ function eventTime(event: CalendarEvent) {
   const end = event.end?.dateTime || event.end?.date;
   if (!start) return { date: '', time: '' };
   const s = new Date(start);
-  const date = s.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const date = s.toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' });
   if (event.start?.date) return { date, time: 'All day' };
-  const clock = (value: Date) => value.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const clock = (value: Date) => value.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
   if (!end) return { date, time: clock(s) };
   const e = new Date(end);
   return {
     date,
-    time: s.toDateString() === e.toDateString() ? `${clock(s)} – ${clock(e)}` : `${clock(s)} – ${e.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ${clock(e)}`,
+    time: s.toDateString() === e.toDateString() ? `${clock(s)} – ${clock(e)}` : `${clock(s)} – ${e.toLocaleDateString(locale(), { month: 'short', day: 'numeric' })} ${clock(e)}`,
   };
 }
 
 export function CalendarEventsCard({ events, account }: { events: CalendarEvent[]; account?: string }) {
+  useLanguage();
   const colors = useColors();
   return (
     <AgentCard
@@ -759,7 +793,7 @@ export function CalendarEventsCard({ events, account }: { events: CalendarEvent[
       <ItemList
         items={events}
         limit={20}
-        empty='Nothing on the calendar.'
+        empty={t('Nothing on the calendar.')}
         render={(event) => {
           const when = eventTime(event);
           return (
@@ -783,24 +817,26 @@ export function CalendarEventsCard({ events, account }: { events: CalendarEvent[
 }
 
 export function CalendarEventCreatedCard({ data }: { data: any }) {
+  useLanguage();
   const colors = useColors();
   return (
     <AgentCard
       icon={<PluginLogo label='Google Calendar' slug='google_calendar' size={15} />}
-      title='Event created'
+      title={t('Event created')}
       meta={<PluginName name='Google Calendar' slug='google_calendar' />}
       tone='success'
     >
-      <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{data?.summary || '(no title)'}</Text>
-      <LinkText label='Open in Google Calendar' url={data?.htmlLink} />
+      <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{data?.summary || t('(no title)')}</Text>
+      <LinkText label={t('Open in Google Calendar')} url={data?.htmlLink} />
     </AgentCard>
   );
 }
 
 export function WebSourcesCard({ data }: { data: any }) {
+  useLanguage();
   const results: any[] = Array.isArray(data?.results) ? data.results : [];
   return (
-    <AgentCard icon={<CardIcon name='checkmark-circle' tone='success' />} title='Web sources' tone='success'>
+    <AgentCard icon={<CardIcon name='checkmark-circle' tone='success' />} title={t('Web sources')} tone='success'>
       {results.slice(0, 5).map((result, index) => (
         <LinkText key={`${result.url || index}`} label={result.title || result.url} url={result.url} />
       ))}

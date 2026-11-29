@@ -18,6 +18,7 @@ import { radius, space, useColors } from '@/lib/theme';
 
 import { InDrawerContext } from './drawer-context';
 import { Banner, Button } from './ui';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 
 type DrawerProps = {
@@ -41,6 +42,7 @@ type DrawerProps = {
  * button that opened the drawer) answers straight away instead of ~300ms later.
  */
 function DrawerBackdrop({ animatedIndex, style }: BottomSheetBackdropProps) {
+  useLanguage();
   const { close } = useBottomSheet();
   const [touchable, setTouchable] = useState(false);
   useAnimatedReaction(
@@ -52,7 +54,7 @@ function DrawerBackdrop({ animatedIndex, style }: BottomSheetBackdropProps) {
   const fade = useAnimatedStyle(() => ({ opacity: interpolate(animatedIndex.value, [-1, 0], [0, 0.5], Extrapolation.CLAMP) }));
   return (
     <Animated.View pointerEvents={touchable ? 'auto' : 'none'} style={[style, { backgroundColor: '#000000' }, fade]}>
-      <Pressable accessibilityLabel='Close' style={StyleSheet.absoluteFill} onPress={() => close()} />
+      <Pressable accessibilityLabel={t('Close')} style={StyleSheet.absoluteFill} onPress={() => close()} />
     </Animated.View>
   );
 }
@@ -62,6 +64,7 @@ function DrawerBackdrop({ animatedIndex, style }: BottomSheetBackdropProps) {
  * confirmation is a drawer that slides up from the bottom; nothing uses a modal.
  */
 export function Drawer({ visible, onClose, title, children, footer, tall, noScroll, lockContent }: DrawerProps) {
+  useLanguage();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const ref = useRef<BottomSheetModal>(null);
@@ -111,9 +114,9 @@ export function Drawer({ visible, onClose, title, children, footer, tall, noScro
       }}
     >
       <Text accessibilityRole='header' style={{ flex: 1, fontSize: 18, fontWeight: '700', color: colors.text }}>
-        {title}
+        {tx(title)}
       </Text>
-      <Pressable accessibilityRole='button' accessibilityLabel='Close' onPress={onClose} hitSlop={12}>
+      <Pressable accessibilityRole='button' accessibilityLabel={t('Close')} onPress={onClose} hitSlop={12}>
         <Icon name='close' size={24} color={colors.textMuted} />
       </Pressable>
     </View>
@@ -236,6 +239,7 @@ export function ConfirmDrawer({
   destructive,
   onConfirm,
 }: ConfirmDrawerProps) {
+  useLanguage();
   const colors = useColors();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -262,7 +266,7 @@ export function ConfirmDrawer({
       }}
       title={title}
     >
-      <Text style={{ fontSize: 15, lineHeight: 22, color: colors.textMuted }}>{message}</Text>
+      <Text style={{ fontSize: 15, lineHeight: 22, color: colors.textMuted }}>{tx(message)}</Text>
       <Banner message={error} />
       <View style={{ gap: space.sm }}>
         <Button
@@ -271,7 +275,7 @@ export function ConfirmDrawer({
           loading={busy}
           onPress={confirm}
         />
-        <Button title='Cancel' variant='ghost' disabled={busy} onPress={onClose} />
+        <Button title={t('Cancel')} variant='ghost' disabled={busy} onPress={onClose} />
       </View>
     </Drawer>
   );
@@ -305,6 +309,7 @@ export function OptionsDrawer<T extends string>({
   onSelect,
   stayOpen,
 }: OptionsDrawerProps<T>) {
+  useLanguage();
   const colors = useColors();
   const selected = Array.isArray(value) ? value : value ? [value] : [];
   return (
@@ -334,12 +339,12 @@ export function OptionsDrawer<T extends string>({
             >
               {option.icon}
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 16, color: colors.text }}>{option.label}</Text>
+                <Text style={{ fontSize: 16, color: colors.text }}>{tx(option.label)}</Text>
                 {option.description ? (
-                  <Text style={{ fontSize: 13, color: colors.textMuted }}>{option.description}</Text>
+                  <Text style={{ fontSize: 13, color: colors.textMuted }}>{tx(option.description)}</Text>
                 ) : null}
               </View>
-              {active ? <Icon name='checkmark-circle' size={24} color={colors.success} accessibilityLabel='Selected' /> : null}
+              {active ? <Icon name='checkmark-circle' size={24} color={colors.success} accessibilityLabel={t('Selected')} /> : null}
             </Pressable>
             </View>
           );

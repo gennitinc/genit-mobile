@@ -44,6 +44,8 @@ export type User = {
   onboarding?: OnboardingRecord | string | null;
   currentOrganization?: Organization | string | null;
   allOrganizations?: (Organization | string)[];
+  /** Saved per account and shared with the web app. */
+  preferences?: { language?: string };
 };
 
 export type Organization = {

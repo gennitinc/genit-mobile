@@ -61,6 +61,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "mock-api": "node scripts/mock-api.mjs",
+    "i18n": "node scripts/i18n.mjs",
     "postinstall": "patch-package"
   },
   "private": true

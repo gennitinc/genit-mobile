@@ -3,6 +3,7 @@ import { View, type DimensionValue } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { radius, space, useColors } from '@/lib/theme';
+import { t, useLanguage } from '@/lib/i18n';
 
 // Two kinds of row, alternating like a real conversation: the customer on the
 // left with an avatar, your replies on the right in the accent colour.
@@ -31,6 +32,7 @@ function usePulse() {
 
 /** Placeholder thread shown while a conversation's messages load, filled from the top. */
 export function ChatSkeleton() {
+  useLanguage();
   const colors = useColors();
   const pulse = usePulse();
 
@@ -38,7 +40,7 @@ export function ChatSkeleton() {
     <View
       accessible
       accessibilityRole='progressbar'
-      accessibilityLabel='Loading messages'
+      accessibilityLabel={t('Loading messages')}
       style={{ flex: 1, justifyContent: 'flex-start', padding: space.lg, overflow: 'hidden' }}
     >
       <Animated.View style={[{ gap: space.lg }, pulse]}>
@@ -80,6 +82,7 @@ export function ChatSkeleton() {
 
 /** Placeholder header (avatar, name, channel) for a conversation that hasn't loaded yet. */
 export function ChatHeaderSkeleton() {
+  useLanguage();
   const colors = useColors();
   const pulse = usePulse();
   return (
@@ -110,11 +113,12 @@ const LIST_ROWS: { name: DimensionValue; subject: boolean; preview: DimensionVal
  * two-line preview), pulsing together.
  */
 export function ConversationListSkeleton({ rows = LIST_ROWS.length }: { rows?: number }) {
+  useLanguage();
   const colors = useColors();
   const pulse = usePulse();
   const block = colors.surfacePressed;
   return (
-    <Animated.View accessible accessibilityRole='progressbar' accessibilityLabel='Loading conversations' style={pulse}>
+    <Animated.View accessible accessibilityRole='progressbar' accessibilityLabel={t('Loading conversations')} style={pulse}>
       {LIST_ROWS.slice(0, rows).map((row, index) => (
         <View key={index} style={{ flexDirection: 'row', gap: space.md, paddingHorizontal: space.page, paddingVertical: space.md }}>
           <View style={{ width: 48, height: 48 }}>

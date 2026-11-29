@@ -7,8 +7,10 @@ import Svg, { Path } from 'react-native-svg';
 import { api, errorMessage } from '@/lib/api';
 import { radius, space } from '@/lib/theme';
 import { useAuth } from './auth-context';
+import { t, useLanguage } from '@/lib/i18n';
 
 function AppleLogo({ color, size = 18 }: { color: string; size?: number }) {
+  useLanguage();
   return (
     <Svg width={size} height={size} viewBox='0 0 24 24'>
       <Path
@@ -20,6 +22,7 @@ function AppleLogo({ color, size = 18 }: { color: string; size?: number }) {
 }
 
 export function AppleButton({ onError }: { onError: (message: string) => void }) {
+  useLanguage();
   const dark = useColorScheme() === 'dark';
   const { signInWithApple, signInWithAppleCode } = useAuth();
   const [available, setAvailable] = useState(Platform.OS === 'android');
@@ -91,7 +94,7 @@ export function AppleButton({ onError }: { onError: (message: string) => void })
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel='Continue with Apple'
+      accessibilityLabel={t('Continue with Apple')}
       disabled={busy}
       onPress={signIn}
       style={({ pressed }) => [
@@ -104,7 +107,7 @@ export function AppleButton({ onError }: { onError: (message: string) => void })
       ) : (
         <>
           <AppleLogo color={textColor} size={18} />
-          <Text style={[styles.text, { color: textColor }]}>Continue with Apple</Text>
+          <Text style={[styles.text, { color: textColor }]}>{t('Continue with Apple')}</Text>
         </>
       )}
     </Pressable>
