@@ -130,7 +130,7 @@ export default function HomeScreen() {
           <View style={{ paddingHorizontal: space.page, gap: space.md }}>
             <SectionTitle
               title={t('Community')}
-              action={<Button title='See more' variant='ghost' small onPress={() => router.push('/community')} />}
+              action={<Button title={t('See more')} variant='ghost' small onPress={() => router.push('/community')} />}
             />
             <CommunityStrip items={community.items} onEndReached={loadMoreCommunity} loadingMore={communityFeed.isFetchingNextPage} />
           </View>
@@ -139,7 +139,7 @@ export default function HomeScreen() {
         <View style={{ paddingHorizontal: space.page, gap: space.md }}>
           <SectionTitle
             title={t('Plugins')}
-            action={<Button title='View all' variant='ghost' small onPress={() => router.push('/plugins')} />}
+            action={<Button title={t('View all')} variant='ghost' small onPress={() => router.push('/plugins')} />}
           />
           {PLUGIN_CARDS.map((item) => (
             <PluginRow
@@ -158,7 +158,7 @@ export default function HomeScreen() {
         title={t('Custom range')}
         footer={
           <Button
-            title='Apply'
+            title={t('Apply')}
             disabled={custom.from > custom.to}
             onPress={() => {
               setPreset('custom');
@@ -173,7 +173,7 @@ export default function HomeScreen() {
           mode='date'
           value={custom.to}
           onChange={(to) => setCustom((c) => ({ ...c, to }))}
-          error={custom.from > custom.to ? 'The end date is before the start date' : undefined}
+          error={custom.from > custom.to ? t('The end date is before the start date') : undefined}
         />
       </Drawer>
 

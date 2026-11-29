@@ -263,7 +263,7 @@ function CommunityPreview({ item, ratio, onClose }: { item: CommunityItem | null
       visible={!!item}
       onClose={onClose}
       title={t('Community design')}
-      footer={<Button title='Make my version' onPress={remix} />}
+      footer={<Button title={t('Make my version')} onPress={remix} />}
     >
       {item ? (
         <View style={{ gap: space.md }}>

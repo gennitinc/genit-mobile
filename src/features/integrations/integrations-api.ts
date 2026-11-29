@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
+import { t } from '@/lib/i18n';
 
 export type IntegrationStatus = 'active' | 'expired' | 'revoked' | 'error';
 
@@ -211,7 +212,7 @@ export function usePluginCatalog() {
     if (connection.metadata?.nativePlatform && items.some((item) => item.platform === connection.metadata?.nativePlatform)) continue;
     known.add(slug);
     const name = String(connection.metadata?.toolkitName ?? slug);
-    items.push({ platform: 'composio', appSlug: slug, name, category: 'More Plugins', status: 'available', description: `Use ${name} tools from your Genit agent.`, logo: connection.accountAvatar });
+    items.push({ platform: 'composio', appSlug: slug, name, category: 'More Plugins', status: 'available', description: t('Use {0} tools from your Genit agent.', name), logo: connection.accountAvatar });
   }
   for (const toolkit of toolkits.data ?? []) {
     if (known.has(toolkit.slug) || FIRST_CLASS_TOOLKITS.has(toolkit.slug)) continue;

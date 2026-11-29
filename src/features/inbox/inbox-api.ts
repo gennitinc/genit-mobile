@@ -1,5 +1,6 @@
 import { api } from '@/lib/api';
 import { type LocalFile, uploadForm } from '@/lib/files';
+import { t } from '@/lib/i18n';
 
 export type ConversationStatus = 'open' | 'resolved' | 'snoozed';
 
@@ -252,19 +253,20 @@ export const canEditMessage = (message: InboxMessage) =>
 
 export const NEEDS_HUMAN_LABEL = 'Needs human';
 
-const HANDOFF_REASONS: Record<string, string> = {
-  customer_asked_for_human: 'The customer asked for a person.',
-  model_handoff: 'The AI decided a person should answer.',
-  low_confidence: "The AI wasn't confident enough to reply.",
-  reply_limit: 'The AI reached its hourly reply limit.',
-  ai_error: 'The AI ran into an error.',
-};
+// Read at render time so they come out in the interface language.
+const handoffReasons = (): Record<string, string> => ({
+  customer_asked_for_human: t('The customer asked for a person.'),
+  model_handoff: t('The AI decided a person should answer.'),
+  low_confidence: t("The AI wasn't confident enough to reply."),
+  reply_limit: t('The AI reached its hourly reply limit.'),
+  ai_error: t('The AI ran into an error.'),
+});
 
 /** Why auto-reply stopped answering this conversation, or null if it hasn't. */
 export function aiHandoff(conversation: InboxConversation) {
   const handedOff = !!conversation.ai?.handoffAt || Boolean(conversation.labels?.includes(NEEDS_HUMAN_LABEL));
   if (!handedOff) return null;
-  return HANDOFF_REASONS[conversation.ai?.handoffReason ?? ''] ?? 'This conversation needs a person.';
+  return handoffReasons()[conversation.ai?.handoffReason ?? ''] ?? t('This conversation needs a person.');
 }
 
 export function templateVariableSections(template?: WhatsAppTemplate) {

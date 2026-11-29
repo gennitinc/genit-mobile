@@ -7,7 +7,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { space, useColors } from '@/lib/theme';
-import { t, tx, useLanguage } from '@/lib/i18n';
+import { t, tc, tx, useLanguage } from '@/lib/i18n';
 
 const BAR_HEIGHT = 66;
 const INSET = 5;
@@ -115,8 +115,9 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                 style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }}
               >
                 {(options.tabBarIcon?.({ focused, color: tint, size: 24 }) as ReactNode) ?? null}
-                <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: focused ? '700' : '600', color: tint }}>
-                  {tx(label)}
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: 11, fontWeight: focused ? '700' : '600', color: tint }}>
+                  {/* Tabs have room for a word or two, so some languages use a shorter name here. */}
+                  {tc(label, 'tab')}
                 </Text>
               </Pressable>
             );

@@ -7,7 +7,7 @@ import { LoadError } from '@/components/kit';
 import type { PostStats } from '@/features/posts/posts-api';
 import { compactNumber, shortDate } from '@/lib/format';
 import { radius, space, useColors } from '@/lib/theme';
-import { t, tx, useLanguage } from '@/lib/i18n';
+import { locale, t, tx, useLanguage } from '@/lib/i18n';
 
 export type RangePreset = 7 | 30 | 90 | 'custom';
 
@@ -102,13 +102,13 @@ function Delta({ values }: { values: number[] }) {
   return (
     <View
       accessible
-      accessibilityLabel={t('{0} versus the previous {1} days', percent === 0 ? 'No change' : `${percent > 0 ? 'Up' : 'Down'} ${Math.abs(percent)} percent`, result.days)}
+      accessibilityLabel={t('{0} versus the previous {1} days', percent === 0 ? t('No change') : t('{0} {1} percent', percent > 0 ? t('Up') : t('Down'), Math.abs(percent)), result.days)}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}
     >
       {percent !== 0 ? <Icon name='arrow-up' size={11} color={colors.text} style={percent < 0 ? { transform: [{ rotate: '180deg' }] } : undefined} /> : null}
       <Text style={[{ fontSize: 12, fontWeight: '600', color: colors.text }, TABULAR]}>{Math.abs(percent)}%</Text>
       <Text numberOfLines={1} style={{ fontSize: 12, color: colors.textFaint }}>
-        {t('vs prior')}{' '}{result.days}d
+        {t('vs prior {0}d', result.days)}
       </Text>
     </View>
   );
@@ -176,7 +176,7 @@ export function MetricsBoard({ stats, error, onRetry, channels }: { stats?: Post
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
               <Text style={[{ fontSize: 28, fontWeight: '600', letterSpacing: -0.8, color: colors.text }, TABULAR]}>{compactNumber(total)}</Text>
               <Text style={{ fontSize: 13, color: colors.textMuted }}>
-                {selected.label.toLowerCase()} · {shortDate(activity[0].date)} – {shortDate(activity[activity.length - 1].date)}
+                {t(selected.label).toLocaleLowerCase(locale())} · {shortDate(activity[0].date)} – {shortDate(activity[activity.length - 1].date)}
               </Text>
             </View>
           </View>

@@ -4,6 +4,7 @@ import type { IntegrationConnection } from '@/features/integrations/integrations
 import { platformMeta } from '@/lib/platforms';
 
 import type { InboxConversation } from './inbox-api';
+import { t } from '@/lib/i18n';
 
 export const INBOX_PLATFORMS = new Set(['instagram', 'linkedin', 'x', 'gmail', 'outlook', 'whatsapp', 'messenger', 'telegram']);
 
@@ -88,18 +89,18 @@ export type SyncIssue = { integrationId: string; kind: SyncIssueKind; message: s
 export function syncIssue(raw: string, channel: string): Omit<SyncIssue, 'integrationId'> {
   const text = raw.toLowerCase();
   if (/\b401\b|oauthexception|"code":\s*190|access token|session key|token (has )?expired|invalid_auth|token_revoked|unauthori[sz]ed|reconnect/.test(text)) {
-    return { kind: 'reconnect', message: `${channel} needs to be reconnected.` };
+    return { kind: 'reconnect', message: t('{0} needs to be reconnected.', channel) };
   }
   if (/ratelimit|rate limit|rate_limited|\b429\b|too many requests|limiting requests/.test(text)) {
-    return { kind: 'rate_limited', message: `${channel} is limiting requests. It will catch up on the next sync.` };
+    return { kind: 'rate_limited', message: t('{0} is limiting requests. It will catch up on the next sync.', channel) };
   }
   if (/\b413\b|payloadtoolarge|too large|too much at once/.test(text)) {
-    return { kind: 'too_large', message: `${channel} sent too much at once. Try syncing again.` };
+    return { kind: 'too_large', message: t('{0} sent too much at once. Try syncing again.', channel) };
   }
   if (/unknown error|temporar|timeout|timed out|\b5\d\d\b|unavailable/.test(text)) {
-    return { kind: 'temporary', message: `${channel} had a temporary problem. Try again shortly.` };
+    return { kind: 'temporary', message: t('{0} had a temporary problem. Try again shortly.', channel) };
   }
-  return { kind: 'unknown', message: `${channel} couldn't sync right now.` };
+  return { kind: 'unknown', message: t('{0} couldn\'t sync right now.', channel) };
 }
 
 /** Whether any of these accounts synced within the last `withinMs`. */

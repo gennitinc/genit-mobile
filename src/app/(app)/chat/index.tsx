@@ -55,13 +55,13 @@ export default function NewChatScreen() {
     router.replace({ pathname: '/chat/[id]', params: { id: project._id } });
   };
 
-  const greeting = user?.username ? `Hi ${user.username.split(/\s+/)[0]}` : 'Hi there';
+  const greeting = user?.username ? t('Hi {0}', user.username.split(/\s+/)[0]) : t('Hi there');
 
   return (
     <Page
       title={t('New chat')}
       back={() => (router.canGoBack() ? router.back() : router.replace('/home'))}
-      actions={<IconButton icon='time-outline' label='All chats' onPress={() => router.push('/history')} />}
+      actions={<IconButton icon='time-outline' label={t('All chats')} onPress={() => router.push('/history')} />}
     >
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps='handled' contentContainerStyle={{ padding: space.page, gap: space.xl }}>

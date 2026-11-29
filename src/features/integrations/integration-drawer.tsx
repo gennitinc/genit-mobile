@@ -26,7 +26,7 @@ import {
   updateTelegramSettings,
   useIntegrations,
 } from './integrations-api';
-import { t, useLanguage } from '@/lib/i18n';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 const INBOX_PLATFORMS = new Set(['instagram', 'linkedin', 'x', 'gmail', 'outlook', 'whatsapp', 'messenger', 'telegram', 'facebook']);
 
@@ -69,7 +69,7 @@ export function IntegrationDrawer({ item, onClose }: Props) {
     try {
       const result = await connectIntegration(item);
       if (result.status === 'connected') {
-        setNotice(result.accountName ? `Connected ${result.accountName}.` : `${item.name} is connected.`);
+        setNotice(result.accountName ? t('Connected {0}.', result.accountName) : t('{0} is connected.', item.name));
         await refresh();
         // Webhook-saved connections can show up a moment later.
         setTimeout(refresh, 4000);
@@ -102,7 +102,7 @@ export function IntegrationDrawer({ item, onClose }: Props) {
               <BrandLogo platform={item?.appSlug ?? item?.platform} size={30} />
             )}
           </View>
-          <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: colors.textMuted }}>{item?.description}</Text>
+          <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: colors.textMuted }}>{tx(item?.description)}</Text>
         </View>
 
         <Banner message={error} />
@@ -125,7 +125,7 @@ export function IntegrationDrawer({ item, onClose }: Props) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(229,164,0,0.12)' }}>
               <ProCrown size={20} />
               <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: colors.text }}>
-                {item?.name}{' '}{t('is a Pro plugin. Gmail and Outlook are free on every plan.')}
+                {t('{0} is a Pro plugin. Gmail and Outlook are free on every plan.', item?.name)}
               </Text>
             </View>
             <Button

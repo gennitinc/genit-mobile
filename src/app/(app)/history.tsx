@@ -40,7 +40,7 @@ export default function HistoryScreen() {
   const archive = useMutation({
     mutationFn: archiveChat,
     onSuccess: () => {
-      setNotice('Archived.');
+      setNotice(t('Archived.'));
       refresh();
     },
     onError: (caught) => setError(errorMessage(caught)),
@@ -53,8 +53,8 @@ export default function HistoryScreen() {
     setSelected(new Set());
     setSelecting(false);
     await refresh();
-    if (failed) throw new Error(`${failed} of ${ids.length} couldn't be deleted. Please try again.`);
-    setNotice(`Deleted ${ids.length} conversation${ids.length === 1 ? '' : 's'}.`);
+    if (failed) throw new Error(t('{0} of {1} couldn’t be deleted. Please try again.', failed, ids.length));
+    setNotice(t('Deleted {0} conversation{1}.', ids.length, ids.length === 1 ? '' : 's'));
   };
 
   const open = (project: ChatProject) => openChatById(project._id);
@@ -75,7 +75,7 @@ export default function HistoryScreen() {
       actions={
         <IconButton
           icon='create-outline'
-          label='New chat'
+          label={t('New chat')}
           onPress={() => openNewChat()}
         />
       }
@@ -92,12 +92,12 @@ export default function HistoryScreen() {
           <View style={{ paddingHorizontal: space.page, paddingBottom: space.sm, gap: space.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <View style={{ flex: 1 }}>
-                <SearchField value={search} onChange={setSearch} placeholder='Search by title or prompt' />
+                <SearchField value={search} onChange={setSearch} placeholder={t('Search by title or prompt')} />
               </View>
               {projects.length ? (
                 <Pressable
                   accessibilityRole='button'
-                  accessibilityLabel={selecting ? 'Done selecting' : 'Select chats'}
+                  accessibilityLabel={selecting ? t('Done selecting') : t('Select chats')}
                   onPress={() => (selecting ? (setSelecting(false), setSelected(new Set())) : setSelecting(true))}
                   style={({ pressed }) => ({
                     width: 52,
@@ -119,14 +119,14 @@ export default function HistoryScreen() {
             {projects.length && selecting ? (
                 <View style={{ flexDirection: 'row', gap: space.sm }}>
                   <Button
-                    title={selected.size === projects.length ? 'Clear' : 'Select all'}
+                    title={selected.size === projects.length ? t('Clear') : t('Select all')}
                     variant='secondary'
                     small
                     flex
                     onPress={() => setSelected(selected.size === projects.length ? new Set() : new Set(projects.map((p) => p._id)))}
                   />
                   <Button
-                    title={selected.size ? `Delete ${selected.size}` : 'Delete'}
+                    title={selected.size ? t('Delete {0}', selected.size) : t('Delete')}
                     variant='danger'
                     small
                     flex
@@ -145,7 +145,7 @@ export default function HistoryScreen() {
           ) : list.isError ? (
             <LoadError error={list.error} onRetry={list.refetch} />
           ) : (
-            <Empty icon='chatbubbles-outline' title={term ? 'No results found' : 'No conversations yet'} message={term ? undefined : 'Start a chat with Genit to see it here.'} />
+            <Empty icon='chatbubbles-outline' title={term ? t('No results found') : t('No conversations yet')} message={term ? undefined : t('Start a chat with Genit to see it here.')} />
           )
         }
         ListFooterComponent={list.isFetchingNextPage ? <Loading /> : undefined}
@@ -155,7 +155,7 @@ export default function HistoryScreen() {
             <Pressable
               accessibilityRole='button'
               accessibilityState={{ selected: isSelected }}
-              accessibilityHint={selecting ? undefined : 'Opens the chat. Long press for more.'}
+              accessibilityHint={selecting ? undefined : t('Opens the chat. Long press for more.')}
               onPress={() => (selecting ? toggle(item._id) : open(item))}
               onLongPress={() => (selecting ? toggle(item._id) : setMenu(item))}
               style={({ pressed }) => ({
@@ -173,7 +173,7 @@ export default function HistoryScreen() {
               <View style={{ flex: 1, gap: 3 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                   <Text numberOfLines={1} style={{ flex: 1, fontSize: 16, fontWeight: '600', color: colors.text }}>
-                    {item.title || 'Untitled chat'}
+                    {item.title || t('Untitled chat')}
                   </Text>
                   <Text style={{ fontSize: 12, color: colors.textFaint }}>{relativeTime(item.updatedAt)}</Text>
                 </View>
@@ -184,7 +184,7 @@ export default function HistoryScreen() {
                 ) : null}
                 {kindLabel(item) !== 'Chat' ? <Pill label={kindLabel(item)} /> : null}
               </View>
-              {!selecting ? <IconButton icon='ellipsis-horizontal' color={colors.textMuted} label={`Actions for ${item.title}`} onPress={() => setMenu(item)} /> : null}
+              {!selecting ? <IconButton icon='ellipsis-horizontal' color={colors.textMuted} label={t('Actions for {0}', item.title)} onPress={() => setMenu(item)} /> : null}
             </Pressable>
           );
         }}
@@ -195,9 +195,9 @@ export default function HistoryScreen() {
         onClose={() => setMenu(null)}
         title={menu?.title || t('Chat')}
         options={[
-          { value: 'open', label: 'Open' },
-          { value: 'archive', label: 'Archive' },
-          { value: 'delete', label: 'Delete' },
+          { value: 'open', label: t('Open') },
+          { value: 'archive', label: t('Archive') },
+          { value: 'delete', label: t('Delete') },
         ]}
         onSelect={(action) => {
           const project = menu;

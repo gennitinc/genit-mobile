@@ -115,7 +115,7 @@ export function DateField({
           title={fieldLabel ?? t('Choose a date')}
           footer={
             <Button
-              title='Done'
+              title={t('Done')}
               onPress={() => {
                 onChange(draft);
                 setOpen(false);

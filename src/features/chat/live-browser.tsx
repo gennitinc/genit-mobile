@@ -140,7 +140,7 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
   );
 
   const statusLabel =
-    status === 'live' ? (userInControl ? 'You’re in control' : 'Agent browsing') : status === 'reconnecting' ? 'Reconnecting…' : status === 'starting' ? 'Starting…' : status === 'closed' ? 'Closed' : 'Connecting…';
+    status === 'live' ? (userInControl ? t('You’re in control') : t('Agent browsing')) : status === 'reconnecting' ? t('Reconnecting…') : status === 'starting' ? t('Starting…') : status === 'closed' ? t('Closed') : t('Connecting…');
 
   return (
     <View style={{ flex: 1, marginHorizontal: space.sm, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background }}>
@@ -236,11 +236,11 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
                 `${state.pageStatus.reason}. ${
                   userInControl
                     ? state.verificationRejected
-                      ? 'This site keeps rejecting Genit’s cloud browser. It isn’t something you did. Open the site in your own browser and paste what you need into chat.'
+                      ? t('This site keeps rejecting Genit’s cloud browser. It isn’t something you did. Open the site in your own browser and paste what you need into chat.')
                       : renderStuck
-                        ? 'This page isn’t displaying here. Reload it, or open the site in your browser.'
-                        : 'Complete the check below, then tap I’m done.'
-                    : 'If the site clears the check, Genit continues on its own. You can also take control.'
+                        ? t('This page isn’t displaying here. Reload it, or open the site in your browser.')
+                        : t('Complete the check below, then tap I’m done.')
+                    : t('If the site clears the check, Genit continues on its own. You can also take control.')
                 }`,
                 <View style={{ gap: 6 }}>
                   {renderStuck ? <Button small variant='secondary' title={t('Reload')} onPress={() => command({ type: 'reload' })} /> : null}
@@ -253,9 +253,9 @@ export function LiveBrowser({ url, displayUrl }: { url: string; displayUrl?: str
                 </View>
               )
             : userInControl && state?.verificationCleared
-              ? banner('checkmark-circle', 'Verification passed. Tap I’m done so Genit can continue.', <Button small title={t('I’m done')} loading={handingBack} onPress={imDone} />)
+              ? banner('checkmark-circle', t('Verification passed. Tap I’m done so Genit can continue.'), <Button small title={t('I’m done')} loading={handingBack} onPress={imDone} />)
               : userInControl && state?.handoffReason
-                ? banner('hand-outline', `Genit needs your help: ${state.handoffReason}. Tap I’m done when finished.`, <Button small title={t('I’m done')} loading={handingBack} onPress={imDone} />)
+                ? banner('hand-outline', t('Genit needs your help: {0}. Tap I’m done when finished.', state.handoffReason), <Button small title={t('I’m done')} loading={handingBack} onPress={imDone} />)
                 : null}
         </>
       ) : null}

@@ -11,9 +11,9 @@ export function relativeTime(value?: string | number | Date | null) {
   const diff = Date.now() - date.getTime();
   if (Number.isNaN(diff)) return '';
   if (diff < MINUTE) return t('now');
-  if (diff < HOUR) return `${Math.floor(diff / MINUTE)}m`;
-  if (diff < DAY) return `${Math.floor(diff / HOUR)}h`;
-  if (diff < 7 * DAY) return `${Math.floor(diff / DAY)}d`;
+  if (diff < HOUR) return t('{0}m', Math.floor(diff / MINUTE));
+  if (diff < DAY) return t('{0}h', Math.floor(diff / HOUR));
+  if (diff < 7 * DAY) return t('{0}d', Math.floor(diff / DAY));
   return shortDate(date);
 }
 
@@ -44,12 +44,12 @@ export function timeOnly(value?: string | number | Date | null) {
 }
 
 export function compactNumber(value = 0) {
-  return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
 export function money(value = 0, currency = 'USD') {
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
+    return new Intl.NumberFormat(locale(), { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
   } catch {
     return `${currency} ${Math.round(value)}`;
   }

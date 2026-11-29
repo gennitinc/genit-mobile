@@ -327,7 +327,7 @@ export function PasswordField(props: FieldProps) {
       trailing={
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+          accessibilityLabel={visible ? t('Hide password') : t('Show password')}
           onPress={() => setVisible((value) => !value)}
           hitSlop={10}
         >

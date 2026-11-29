@@ -425,7 +425,7 @@ function SharedFrom({ share, tint }: { share: NonNullable<InboxAttachment['share
     <View style={{ gap: 4 }}>
       {share.caption ? (
         <Text numberOfLines={3} style={{ fontSize: 13, lineHeight: 18, color: tint }}>
-          {share.caption}
+          {tx(share.caption)}
         </Text>
       ) : null}
       {target ? (
@@ -472,12 +472,12 @@ function LinkPreviewCard({ url, tint }: { url: string; tint: string }) {
         ) : null}
         {data.title ? (
           <Text numberOfLines={2} style={{ fontSize: 14, fontWeight: '600', color: tint }}>
-            {data.title}
+            {tx(data.title)}
           </Text>
         ) : null}
         {data.description ? (
           <Text numberOfLines={2} style={{ fontSize: 12, lineHeight: 16, color: tint, opacity: 0.8 }}>
-            {data.description}
+            {tx(data.description)}
           </Text>
         ) : null}
       </View>

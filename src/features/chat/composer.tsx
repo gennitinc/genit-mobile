@@ -33,7 +33,7 @@ import {
   withTimeContext,
 } from './chat-api';
 import { setChatPrefs, useChatPrefs } from './chat-prefs';
-import { t, useLanguage } from '@/lib/i18n';
+import { locale, t, useLanguage } from '@/lib/i18n';
 
 export type SendInput = {
   /** What the person typed, with the device's time appended for the agent. */
@@ -92,7 +92,7 @@ export function useAgentModels() {
   return { models: list, selected, loading: models.isLoading };
 }
 
-export function Composer({ value, onChangeText, placeholder = 'Ask Genit anything…', onSend, running, onStop, blocked, autoFocus, inspiration, onRemoveInspiration }: Props) {
+export function Composer({ value, onChangeText, placeholder = t('Ask Genit anything…'), onSend, running, onStop, blocked, autoFocus, inspiration, onRemoveInspiration }: Props) {
   useLanguage();
   const colors = useColors();
   const { user } = useAuth();
@@ -113,10 +113,10 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
 
   const addFiles = (picked: LocalFile[]) => {
     const accepted = picked.filter((file) => isSupportedAttachment(file) && (file.size ?? 0) <= MAX_ATTACHMENT_BYTES);
-    if (accepted.length !== picked.length) setError('Attach images, videos, PDFs or Office files up to 10 MB each.');
+    if (accepted.length !== picked.length) setError(t('Attach images, videos, PDFs or Office files up to 10 MB each.'));
     else setError('');
     setFiles((current) => {
-      if (current.length + accepted.length > MAX_ATTACHMENTS) setError(`You can attach up to ${MAX_ATTACHMENTS} files.`);
+      if (current.length + accepted.length > MAX_ATTACHMENTS) setError(t('You can attach up to {0} files.', MAX_ATTACHMENTS));
       return [...current, ...accepted].slice(0, MAX_ATTACHMENTS);
     });
   };
@@ -126,7 +126,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
       if (source === 'paste') {
         const image = await pastedImage();
         if (image) addFiles([image]);
-        else setError('There’s no image on the clipboard. Copy one, then try again.');
+        else setError(t('There’s no image on the clipboard. Copy one, then try again.'));
         return;
       }
       if (source === 'files') {
@@ -137,7 +137,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
       if (source === 'camera') {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!permission.granted) {
-          setError('Allow camera access in Settings to take a photo.');
+          setError(t('Allow camera access in Settings to take a photo.'));
           return;
         }
       }
@@ -167,7 +167,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
     setError('');
     if (!wantsToResume) {
       if (credits === 0) {
-        setError("You're out of credits. Add credits or upgrade your plan at trygenit.com to keep going.");
+        setError(t('You\'re out of credits. Add credits or upgrade your plan at trygenit.com to keep going.'));
         return;
       }
       const invalid = validatePrompt(value, files.length);
@@ -193,7 +193,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
       setFiles([]);
       onChangeText('');
     } catch (caught) {
-      setError(errorMessage(caught) || "Couldn't start Genit. Your message is still here so you can retry.");
+      setError(errorMessage(caught) || t('Couldn\'t start Genit. Your message is still here so you can retry.'));
     } finally {
       setSending(false);
     }
@@ -205,7 +205,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
     try {
       await onStop();
     } catch {
-      setError("Couldn't stop Genit. Please try again.");
+      setError(t('Couldn\'t stop Genit. Please try again.'));
     } finally {
       setStopping(false);
     }
@@ -218,7 +218,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
     try {
       const improved = (await enhancePrompt(value.trim())).trim();
       // The server returns the prompt unchanged when its AI call fails.
-      if (!improved || improved === value.trim()) setError("Couldn't improve this prompt right now. Try again in a moment.");
+      if (!improved || improved === value.trim()) setError(t('Couldn\'t improve this prompt right now. Try again in a moment.'));
       else onChangeText(improved);
     } catch (caught) {
       setError(errorMessage(caught));
@@ -234,7 +234,7 @@ export function Composer({ value, onChangeText, placeholder = 'Ask Genit anythin
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
         <Icon name='flash' size={12} color={colors.success} />
         <Text style={{ flex: 1, fontSize: 12, color: colors.textMuted }}>
-          {typeof credits === 'number' ? t('{0} credits left', credits.toLocaleString()) : ' '}
+          {typeof credits === 'number' ? t('{0} credits left', credits.toLocaleString(locale())) : ' '}
         </Text>
         {blocked ? <Text style={{ fontSize: 12, color: '#B45309' }}>{t('Answer above to continue')}</Text> : null}
         <Pressable
@@ -433,7 +433,7 @@ export function BrandDrawer({ visible, onClose }: { visible: boolean; onClose: (
       title={t('Brand identity')}
       footer={
         <Button
-          title={hasBrand ? 'Edit brand' : 'Add your brand'}
+          title={hasBrand ? t('Edit brand') : t('Add your brand')}
           variant='secondary'
           disabled={hasBrand && !prefs.useBrand}
           onPress={() => {
@@ -478,8 +478,8 @@ export function BrandDrawer({ visible, onClose }: { visible: boolean; onClose: (
               </View>
             ) : null}
             {section('Slogan', org?.slogan)}
-            {section('Voice & tone', org?.voiceTone)}
-            {section('About', org?.businessBio || org?.aboutUs)}
+            {section(t('Voice & tone'), org?.voiceTone)}
+            {section(t('About'), org?.businessBio || org?.aboutUs)}
             {section('Mission', org?.mission)}
             {section('Vision', org?.vision)}
             {section('Values', org?.values)}

@@ -42,7 +42,7 @@ function ChoiceField({ label, value, options, onChange, placeholder }: { label: 
   const [open, setOpen] = useState(false);
   return (
     <>
-      <SelectField label={label} value={options.find((option) => option.value === value)?.label ?? value} placeholder={placeholder} onPress={() => setOpen(true)} />
+      <SelectField label={label} value={tx(options.find((option) => option.value === value)?.label ?? value)} placeholder={placeholder} onPress={() => setOpen(true)} />
       <OptionsDrawer visible={open} onClose={() => setOpen(false)} title={label} options={options} value={value} onSelect={onChange} />
     </>
   );
@@ -105,11 +105,11 @@ function TriggerFields({ draft, set }: { draft: Draft; set: SetDraft }) {
       <ChoiceField
         label={t('Trigger')}
         value={type}
-        options={[...TRIGGERS.map((item) => ({ value: item.id, label: item.label })), { value: 'composio_event', label: 'Connected app event' }]}
+        options={[...TRIGGERS.map((item) => ({ value: item.id, label: item.label })), { value: 'composio_event', label: t('Connected app event') }]}
         onChange={(value) => set({ triggerType: value })}
       />
       {type === 'schedule' ? <ScheduleFields draft={draft} set={set} /> : null}
-      {type === 'webhook' ? <ReadOnly label={t('Webhook URL')} value={draft.webhookUrl || 'Created when you save the automation.'} /> : null}
+      {type === 'webhook' ? <ReadOnly label={t('Webhook URL')} value={draft.webhookUrl || t('Created when you save the automation.')} /> : null}
       {['facebook_comment', 'instagram_comment', 'x_mention'].includes(type) ? <TextField label={t('Keyword filter')} name='filterValue' draft={draft} set={set} placeholder={t('Only when it mentions…')} /> : null}
       {['gmail_received', 'outlook_email_received'].includes(type) ? (
         <>
@@ -123,10 +123,10 @@ function TriggerFields({ draft, set }: { draft: Draft; set: SetDraft }) {
           label={t('Event type')}
           value={draft.filterValue || 'created'}
           options={idChoices([
-            { id: 'created', label: 'Created' },
-            { id: 'starting', label: 'Starting' },
-            { id: 'updated', label: 'Updated' },
-            { id: 'cancelled', label: 'Cancelled' },
+            { id: 'created', label: t('Created') },
+            { id: 'starting', label: t('Starting') },
+            { id: 'updated', label: t('Updated') },
+            { id: 'cancelled', label: t('Cancelled') },
           ])}
           onChange={(value) => set({ filterValue: value })}
         />
@@ -163,7 +163,7 @@ function ActionFields({ draft, set }: { draft: Draft; set: SetDraft }) {
       <ChoiceField
         label={t('Action')}
         value={type}
-        options={[...ACTIONS.map((item) => ({ value: item.id, label: item.label, description: item.category })), { value: 'composio_action', label: 'Connected app action' }]}
+        options={[...ACTIONS.map((item) => ({ value: item.id, label: item.label, description: item.category })), { value: 'composio_action', label: t('Connected app action') }]}
         onChange={(value) => set({ actionType: value })}
       />
       {['send_gmail', 'send_outlook_email', 'send_brevo_email'].includes(type) ? (
@@ -195,9 +195,9 @@ function ActionFields({ draft, set }: { draft: Draft; set: SetDraft }) {
               label={t('Who can see it')}
               value={draft.privacy || 'PUBLIC_TO_EVERYONE'}
               options={idChoices([
-                { id: 'PUBLIC_TO_EVERYONE', label: 'Everyone' },
-                { id: 'MUTUAL_FOLLOW_FRIENDS', label: 'Friends' },
-                { id: 'SELF_ONLY', label: 'Only me' },
+                { id: 'PUBLIC_TO_EVERYONE', label: t('Everyone') },
+                { id: 'MUTUAL_FOLLOW_FRIENDS', label: t('Friends') },
+                { id: 'SELF_ONLY', label: t('Only me') },
               ])}
               onChange={(value) => set({ privacy: value })}
             />
@@ -208,9 +208,9 @@ function ActionFields({ draft, set }: { draft: Draft; set: SetDraft }) {
                 label={t('Visibility')}
                 value={draft.privacyStatus || 'public'}
                 options={idChoices([
-                  { id: 'public', label: 'Public' },
-                  { id: 'unlisted', label: 'Unlisted' },
-                  { id: 'private', label: 'Private' },
+                  { id: 'public', label: t('Public') },
+                  { id: 'unlisted', label: t('Unlisted') },
+                  { id: 'private', label: t('Private') },
                 ])}
                 onChange={(value) => set({ privacyStatus: value })}
               />
@@ -264,7 +264,7 @@ function AiGenerateFields({ draft, set }: { draft: Draft; set: SetDraft }) {
         label={t('Model')}
         value={draft.model || ''}
         placeholder={models.isLoading ? t('Loading models…') : t('Genit picks the best model')}
-        options={[{ value: '', label: 'Genit picks the best model' }, ...(models.data ?? []).map((model) => ({ value: String(model._id || model.modelId), label: model.name, description: model.description }))]}
+        options={[{ value: '', label: t('Genit picks the best model') }, ...(models.data ?? []).map((model) => ({ value: String(model._id || model.modelId), label: model.name, description: model.description }))]}
         onChange={(value) => set({ model: value })}
       />
       {contentType === 'image' || contentType === 'video' ? (
@@ -450,7 +450,7 @@ function ComposioFields({ kind, draft, set }: { kind: 'tool' | 'trigger'; draft:
         <View style={{ gap: space.sm }}>
           <SearchField value={search} onChange={setSearch} placeholder={t('Search')} />
           {catalog.isLoading || catalog.isFetching ? <ActivityIndicator style={{ marginVertical: space.md }} /> : null}
-          {catalog.isError ? <Text style={{ fontSize: 13, color: colors.danger }}>{t('We couldn’t load this app’s')}{' '}{kind === 'tool' ? 'actions' : 'events'}{t('. Try again.')}</Text> : null}
+          {catalog.isError ? <Text style={{ fontSize: 13, color: colors.danger }}>{kind === 'tool' ? t('We couldn’t load this app’s actions. Try again.') : t('We couldn’t load this app’s events. Try again.')}</Text> : null}
           {!catalog.isLoading && !items.length && !catalog.isError ? <Text style={{ fontSize: 14, color: colors.textMuted }}>{t('Nothing found.')}</Text> : null}
           {items.map((item) => {
             const active = item.slug === slug;

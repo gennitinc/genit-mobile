@@ -51,7 +51,7 @@ export default function LibraryScreen() {
     } catch (caught) {
       setUploadError(
         caught instanceof ApiError && caught.status === 413
-          ? 'Your storage is full. Delete some files or upgrade your plan to upload more.'
+          ? t('Your storage is full. Delete some files or upgrade your plan to upload more.')
           : errorMessage(caught)
       );
     } finally {
@@ -94,7 +94,7 @@ export default function LibraryScreen() {
     });
 
   const subtitle =
-    library.data?.scope === 'organization' ? 'Shared uploads and generated media for your organization' : 'Your uploads and generated media';
+    library.data?.scope === 'organization' ? t('Shared uploads and generated media for your organization') : t('Your uploads and generated media');
 
   return (
     <Page
@@ -105,10 +105,10 @@ export default function LibraryScreen() {
         <>
           <IconButton
             icon={layout === 'grid' ? 'list' : 'grid'}
-            label={layout === 'grid' ? 'Show as list' : 'Show as grid'}
+            label={layout === 'grid' ? t('Show as list') : t('Show as grid')}
             onPress={() => setLayout(layout === 'grid' ? 'list' : 'grid')}
           />
-          <IconButton icon='cloud-upload-outline' label='Upload' busy={!!progress} onPress={() => setUploadMenu(true)} />
+          <IconButton icon='cloud-upload-outline' label={t('Upload')} busy={!!progress} onPress={() => setUploadMenu(true)} />
         </>
       }
     >
@@ -123,14 +123,14 @@ export default function LibraryScreen() {
         ListHeaderComponent={
           <View style={{ gap: space.md, paddingBottom: space.sm }}>
             {storage ? <StorageMeter used={storage.usedBytes} limit={storage.limitBytes} plan={storage.plan} /> : null}
-            {progress ? <Banner tone='success' message={`Uploading ${progress.done + 1} of ${progress.total}…`} /> : null}
+            {progress ? <Banner tone='success' message={t('Uploading {0} of {1}…', progress.done + 1, progress.total)} /> : null}
             <Banner message={uploadError} />
             {assets.length ? (
               <View style={{ flexDirection: 'row', gap: space.sm }}>
                 {selecting ? (
                   <>
                     <Button
-                      title={selected.size === assets.length ? 'Clear' : 'Select all'}
+                      title={selected.size === assets.length ? t('Clear') : t('Select all')}
                       variant='secondary'
                       small
                       flex
@@ -144,10 +144,10 @@ export default function LibraryScreen() {
                       disabled={!selected.size}
                       onPress={() => setConfirmDelete([...selected])}
                     />
-                    <Button title='Done' variant='ghost' small onPress={() => (setSelecting(false), setSelected(new Set()))} />
+                    <Button title={t('Done')} variant='ghost' small onPress={() => (setSelecting(false), setSelected(new Set()))} />
                   </>
                 ) : (
-                  <Button title='Select' variant='secondary' small onPress={() => setSelecting(true)} />
+                  <Button title={t('Select')} variant='secondary' small onPress={() => setSelecting(true)} />
                 )}
               </View>
             ) : null}
@@ -159,7 +159,7 @@ export default function LibraryScreen() {
           ) : library.isError ? (
             <LoadError error={library.error} onRetry={library.refetch} />
           ) : (
-            <Empty icon='images-outline' title='Your library is empty' message='Upload images, videos and documents to reuse them in posts.' action={{ label: 'Upload', onPress: () => setUploadMenu(true) }} />
+            <Empty icon='images-outline' title={t('Your library is empty')} message={t('Upload images, videos and documents to reuse them in posts.')} action={{ label: t('Upload'), onPress: () => setUploadMenu(true) }} />
           )
         }
         renderItem={({ item }) =>
@@ -186,8 +186,8 @@ export default function LibraryScreen() {
         onClose={() => setUploadMenu(false)}
         title={t('Upload')}
         options={[
-          { value: 'media', label: 'Photos and videos', icon: <Icon name='images-outline' size={20} color={colors.text} /> },
-          { value: 'files', label: 'Documents and other files', icon: <Icon name='document-outline' size={20} color={colors.text} /> },
+          { value: 'media', label: t('Photos and videos'), icon: <Icon name='images-outline' size={20} color={colors.text} /> },
+          { value: 'files', label: t('Documents and other files'), icon: <Icon name='document-outline' size={20} color={colors.text} /> },
         ]}
         onSelect={(value) => (value === 'media' ? pickMedia() : pickDocuments())}
       />
@@ -219,9 +219,9 @@ function StorageMeter({ used, limit, plan }: { used: number; limit: number; plan
     <View style={{ gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={{ fontSize: 13, color: colors.text }}>
-          {formatBytes(used)}{' '}{t('of')}{' '}{formatBytes(limit)}{' '}{t('used')}
+          {t('{0} of {1} used', formatBytes(used), formatBytes(limit))}
         </Text>
-        <Text style={{ fontSize: 13, color: colors.textMuted }}>{plan}{' '}{t('plan')}</Text>
+        <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('{0} plan', plan)}</Text>
       </View>
       <View style={{ height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: colors.surfacePressed }}>
         <View style={{ width: `${percent}%`, height: '100%', backgroundColor: percent > 90 ? colors.danger : colors.primary }} />
@@ -338,8 +338,8 @@ function PreviewDrawer({ asset, onClose, onDelete }: { asset: MediaAsset | null;
       tall
       footer={
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Button title='Download' variant='secondary' flex loading={busy} onPress={download} />
-          <Button title='Delete' variant='danger' flex onPress={() => asset && onDelete(asset)} />
+          <Button title={t('Download')} variant='secondary' flex loading={busy} onPress={download} />
+          <Button title={t('Delete')} variant='danger' flex onPress={() => asset && onDelete(asset)} />
         </View>
       }
     >
@@ -359,7 +359,7 @@ function PreviewDrawer({ asset, onClose, onDelete }: { asset: MediaAsset | null;
           {asset.width && asset.height ? <Detail label={t('Dimensions')} value={`${asset.width} × ${asset.height}`} /> : null}
           {asset.duration ? <Detail label={t('Duration')} value={`${Math.round(asset.duration)}s`} /> : null}
           <Detail label={t('Added')} value={shortDate(asset.createdAt)} />
-          <Detail label={t('Source')} value={asset.source === 'generated' ? 'Generated with AI' : 'Uploaded'} />
+          <Detail label={t('Source')} value={asset.source === 'generated' ? t('Generated with AI') : t('Uploaded')} />
         </View>
       ) : null}
     </Drawer>

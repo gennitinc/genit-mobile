@@ -50,9 +50,9 @@ function nodeSubtitle(type: string, data: Record<string, any>) {
   if (type === 'action') return String(data.actionType || 'action').replace(/_/g, ' ');
   if (type === 'condition') return [data.field, data.operator, data.value].filter(Boolean).join(' ') || 'branch';
   if (type === 'delay') return `${data.duration || 0} ${data.unit || 'minutes'}`;
-  if (type === 'ai_generate') return `${data.contentType || 'content'} generation`;
+  if (type === 'ai_generate') return t('{0} generation', data.contentType || 'content');
   if (type === 'http_request') return `${data.method || 'GET'} ${data.url || 'request'}`;
-  if (type === 'upload') return data.fileName || 'asset input';
+  if (type === 'upload') return data.fileName || t('asset input');
   return String(data.instruction || data.expression || NODE_META[type]?.label || 'step');
 }
 
@@ -215,7 +215,7 @@ export function AutomationCanvas({
     from.current = from.current.slice(0, -1);
     let current: Snapshot | null = null;
     await change(
-      'Couldn’t restore',
+      t('Couldn’t restore'),
       (document) => {
         current = { nodes: document.nodes, edges: document.edges };
         return snapshot;
@@ -227,7 +227,7 @@ export function AutomationCanvas({
   };
 
   const moveNode = (id: string, x: number, y: number) =>
-    change('Couldn’t move the step', (document) => ({
+    change(t('Couldn’t move the step'), (document) => ({
       nodes: document.nodes.map((node) => (node.id === id ? { ...node, position: { x: Math.round(x), y: Math.round(y) } } : node)),
       edges: document.edges,
     }));
@@ -236,10 +236,10 @@ export function AutomationCanvas({
     const from = connecting;
     setConnecting(null);
     if (!from || from.source === target.id) return;
-    if (target.type === 'trigger') return setNotice('A trigger starts the workflow, so nothing can lead into it.');
-    if (edges.some((edge) => edge.source === from.source && edge.target === target.id && (edge.sourceHandle ?? null) === (from.handle ?? null))) return setNotice('Those steps are already connected.');
-    if (createsCycle(edges, from.source, target.id)) return setNotice('That connection would make the workflow loop.');
-    change('Couldn’t connect', (document) => ({
+    if (target.type === 'trigger') return setNotice(t('A trigger starts the workflow, so nothing can lead into it.'));
+    if (edges.some((edge) => edge.source === from.source && edge.target === target.id && (edge.sourceHandle ?? null) === (from.handle ?? null))) return setNotice(t('Those steps are already connected.'));
+    if (createsCycle(edges, from.source, target.id)) return setNotice(t('That connection would make the workflow loop.'));
+    change(t('Couldn’t connect'), (document) => ({
       nodes: document.nodes,
       edges: [...document.edges, { id: `edge-${from.source}-${target.id}-${Date.now()}`, source: from.source, target: target.id, ...(from.handle ? { sourceHandle: from.handle } : {}), animated: true }],
     }));
@@ -387,14 +387,14 @@ export function AutomationCanvas({
           const source = removeEdge?.source ? byId.get(removeEdge.source) : undefined;
           const target = removeEdge?.target ? byId.get(removeEdge.target) : undefined;
           const name = (node?: AutomationNode) => String(node?.data?.title || NODE_META[node?.type ?? '']?.label || 'step');
-          return `${name(source)} will no longer lead to ${name(target)}.`;
+          return t('{0} will no longer lead to {1}.', name(source), name(target));
         })()}
         confirmLabel={t('Remove')}
         destructive
         onConfirm={async () => {
           const edge = removeEdge;
           if (!edge) return;
-          await change('Couldn’t remove the connection', (document) => ({
+          await change(t('Couldn’t remove the connection'), (document) => ({
             nodes: document.nodes,
             edges: (document.edges as CanvasEdge[]).filter((item) => !(item.source === edge.source && item.target === edge.target && (item.sourceHandle ?? null) === (edge.sourceHandle ?? null))) as Record<string, unknown>[],
           }));
@@ -474,7 +474,7 @@ function CanvasNode({
       <Animated.View
         accessible
         accessibilityRole='button'
-        accessibilityLabel={`${meta.label}: ${data.title || meta.label}. ${nodeSubtitle(type, data)}${issues ? '. Needs setup' : ''}`}
+        accessibilityLabel={`${meta.label}: ${data.title || meta.label}. ${nodeSubtitle(type, data)}${issues ? t('. Needs setup') : ''}`}
         style={[
           {
             position: 'absolute',

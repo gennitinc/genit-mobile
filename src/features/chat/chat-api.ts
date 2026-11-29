@@ -2,6 +2,7 @@ import { File } from 'expo-file-system';
 
 import { api } from '@/lib/api';
 import type { LocalFile } from '@/lib/files';
+import { t } from '@/lib/i18n';
 
 // ─── Agent runs ───────────────────────────────────────────────────────────────
 
@@ -338,8 +339,8 @@ export function stripTimeContext(text: string) {
 
 export function validatePrompt(value: string, attachmentCount: number) {
   const trimmed = value.trim();
-  if (!trimmed && attachmentCount === 0) return 'Type a message or attach a file.';
-  if (trimmed && trimmed.length < 2) return 'Add a little more detail (at least 2 characters).';
-  if (trimmed.length > 5000) return 'That message is too long (5,000 characters at most).';
+  if (!trimmed && attachmentCount === 0) return t('Type a message or attach a file.');
+  if (trimmed && trimmed.length < 2) return t('Add a little more detail (at least 2 characters).');
+  if (trimmed.length > 5000) return t('That message is too long (5,000 characters at most).');
   return null;
 }

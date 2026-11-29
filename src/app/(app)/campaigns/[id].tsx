@@ -17,6 +17,7 @@ import {
   exportReport,
   getAttribution,
   getCampaign,
+  campaignBadgeLabel,
   type GtmCampaign,
   readiness,
   recordConversion,
@@ -79,7 +80,7 @@ export default function CampaignScreen() {
         refreshControl={<PullRefresh onRefresh={refresh} />}
       >
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm }}>
-          <Pill label={c.status} tone={STATUS_TONE[c.status]} />
+          <Pill label={campaignBadgeLabel(c.status)} tone={STATUS_TONE[c.status]} />
           <Text style={{ fontSize: 13, color: colors.textMuted }}>
             {[c.timeline, `Created ${shortDate(c.createdAt)}`].filter(Boolean).join(' · ')}
           </Text>
@@ -94,10 +95,10 @@ export default function CampaignScreen() {
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'overview', label: 'Overview' },
-            { value: 'content', label: 'Content' },
-            { value: 'performance', label: 'Results' },
-            { value: 'outreach', label: 'Outreach' },
+            { value: 'overview', label: t('Overview') },
+            { value: 'content', label: t('Content') },
+            { value: 'performance', label: t('Results') },
+            { value: 'outreach', label: t('Outreach') },
           ]}
         />
 
@@ -292,7 +293,7 @@ function Performance({ campaign, onChanged }: { campaign: GtmCampaign; onChanged
           item.status === 'open' ? (
             <View key={index} style={{ gap: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Pill label={item.priority} tone={item.priority === 'high' ? 'danger' : 'neutral'} />
+                <Pill label={campaignBadgeLabel(item.priority)} tone={item.priority === 'high' ? 'danger' : 'neutral'} />
                 <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: colors.text }}>{tx(item.title)}</Text>
               </View>
               <Text style={{ fontSize: 14, color: colors.textMuted }}>{item.action}</Text>
@@ -313,7 +314,7 @@ function Performance({ campaign, onChanged }: { campaign: GtmCampaign; onChanged
             onPress={() =>
               run.mutate(async () => {
                 await scheduleOptimizer(campaign._id);
-                setNotice('Genit will review this campaign every week.');
+                setNotice(t('Genit will review this campaign every week.'));
               })
             }
           />
@@ -333,7 +334,7 @@ function Performance({ campaign, onChanged }: { campaign: GtmCampaign; onChanged
             run.mutate(async () => {
               await recordConversion(campaign._id, { value: Number(conversion.value), source: conversion.source.trim() || undefined });
               setConversion({ value: '', source: '' });
-              setNotice('Conversion recorded.');
+              setNotice(t('Conversion recorded.'));
             })
           }
         />

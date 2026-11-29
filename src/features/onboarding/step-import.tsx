@@ -144,7 +144,7 @@ function ManualSetup({
 
   const handleContinue = () => {
     if (!name.trim()) {
-      setError('Add a business name to continue.');
+      setError(t('Add a business name to continue.'));
       return;
     }
     const cleaned: SocialUrls = {};
@@ -153,7 +153,7 @@ function ManualSetup({
       if (value) cleaned[platform] = value;
     }
     if (!website.trim() && !Object.keys(cleaned).length) {
-      setError('Add a website or at least one social profile so we know where to find you.');
+      setError(t('Add a website or at least one social profile so we know where to find you.'));
       return;
     }
     onComplete({
@@ -170,8 +170,8 @@ function ManualSetup({
       header={header}
       footer={
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Button title='Back' variant='ghost' flex onPress={onBack} />
-          <Button title='Continue' flex onPress={handleContinue} />
+          <Button title={t('Back')} variant='ghost' flex onPress={onBack} />
+          <Button title={t('Continue')} flex onPress={handleContinue} />
         </View>
       }
     >

@@ -190,7 +190,7 @@ export default function ConversationScreen() {
   const meta = platformMeta(conversation.platform);
   const email = isEmail(conversation.platform);
   const canCall = CALL_PLATFORMS.has(conversation.platform);
-  const announceCalls = () => showToast('Voice and video calls are coming soon to Genit.', 'call-outline');
+  const announceCalls = () => showToast(t('Voice and video calls are coming soon to Genit.'), 'call-outline');
   const account = integrations.find((item) => item._id === conversation.integration);
   const telegramConnection = (account?.metadata?.businessConnections ?? []).find(
     (connection: { id: string }) => connection.id === conversation.metadata?.businessConnectionId
@@ -201,20 +201,20 @@ export default function ConversationScreen() {
   const handoff = aiHandoff(conversation);
 
   const blockedReason = conversation.isBlocked
-    ? 'This contact is blocked. Unblock to reply.'
+    ? t('This contact is blocked. Unblock to reply.')
     : conversation.status === 'resolved'
-      ? 'This conversation is resolved. Reopen to reply.'
+      ? t('This conversation is resolved. Reopen to reply.')
       : telegramWindowClosed(conversation)
-        ? 'Telegram Business only allows replies within 24 hours of the customer’s last message.'
+        ? t('Telegram Business only allows replies within 24 hours of the customer’s last message.')
         : providerReplyUnavailable
-          ? 'This Telegram Business connection isn’t allowed to reply. Check its permissions in Telegram.'
+          ? t('This Telegram Business connection isn’t allowed to reply. Check its permissions in Telegram.')
           : null;
 
   const canSend = !blockedReason && !waClosed && (reply.trim().length > 0 || attachments.length > 0) && !uploading && (!maxLength || reply.length <= maxLength);
 
   const addFiles = async (files: LocalFile[]) => {
     const room = MAX_ATTACHMENTS - attachments.length;
-    if (room <= 0) return setError(`You can attach up to ${MAX_ATTACHMENTS} files.`);
+    if (room <= 0) return setError(t('You can attach up to {0} files.', MAX_ATTACHMENTS));
     setUploading(true);
     setError('');
     try {
@@ -467,8 +467,8 @@ export default function ConversationScreen() {
         onClose={() => setDrawer(null)}
         title={t('Attach')}
         options={[
-          { value: 'media', label: 'Photos and videos' },
-          { value: 'files', label: 'Files' },
+          { value: 'media', label: t('Photos and videos') },
+          { value: 'files', label: t('Files') },
         ]}
         onSelect={async (value) => {
           if (value === 'media') {
@@ -486,8 +486,8 @@ export default function ConversationScreen() {
         onClose={() => setMessageMenu(null)}
         title={t('Message')}
         options={[
-          { value: 'edit', label: 'Edit' },
-          { value: 'delete', label: 'Delete' },
+          { value: 'edit', label: t('Edit') },
+          { value: 'delete', label: t('Delete') },
         ]}
         onSelect={(action) => {
           if (action === 'edit') setEditing(messageMenu);

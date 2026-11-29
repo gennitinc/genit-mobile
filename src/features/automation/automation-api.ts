@@ -1,4 +1,5 @@
 import { api, ApiError, apiUrl, authHeaders } from '@/lib/api';
+import { t, tx } from '@/lib/i18n';
 
 export type AutomationNode = { id: string; type?: string; position?: { x: number; y: number }; data?: Record<string, unknown> };
 
@@ -126,7 +127,7 @@ const NODE_LABEL: Record<string, string> = {
 
 /** The first few steps, in order, for the card's mini pipeline. */
 export function pipelineSteps(document?: AutomationDocument) {
-  return (document?.nodes ?? []).slice(0, 4).map((node) => NODE_LABEL[node.type ?? ''] ?? node.type ?? 'Step');
+  return (document?.nodes ?? []).slice(0, 4).map((node) => tx(NODE_LABEL[node.type ?? '']) ?? node.type ?? t('Step'));
 }
 
 export const TEMPLATES = [

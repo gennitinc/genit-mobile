@@ -65,7 +65,7 @@ export function DesignStudio({ designs, working }: { designs: StudioDesign[]; wo
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.page, paddingBottom: space.xxl, gap: space.md }}>
       <Text style={{ fontSize: 13, color: colors.textMuted }}>
-        {designs.length}{' '}{t('design')}{designs.length === 1 ? '' : 's'}{' '}{t('in this chat')}
+        {designs.length === 1 ? t('1 design in this chat') : t('{0} designs in this chat', designs.length)}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {designs.map((design) => (

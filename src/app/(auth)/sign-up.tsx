@@ -11,7 +11,7 @@ import { emailError, MIN_PASSWORD_LENGTH, passwordError } from '@/features/auth/
 import { errorMessage } from '@/lib/api';
 import { WEB_URL } from '@/lib/config';
 import { useColors } from '@/lib/theme';
-import { t, useLanguage } from '@/lib/i18n';
+import { t, tc, useLanguage } from '@/lib/i18n';
 
 export default function SignUpScreen() {
   useLanguage();
@@ -82,7 +82,7 @@ export default function SignUpScreen() {
         <Text style={{ color: colors.primary }} onPress={() => openLegal('terms-of-service')}>
           {t('Terms of Service')}
         </Text>{' '}
-        {t('and')}{' '}
+        {tc('and', 'between two links')}{' '}
         <Text style={{ color: colors.primary }} onPress={() => openLegal('privacy-policy')}>
           {t('Privacy Policy')}
         </Text>

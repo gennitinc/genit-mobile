@@ -67,19 +67,19 @@ export function ConversationRow({
       renderRightActions={() => (
         <View style={{ flexDirection: 'row' }}>
           <SwipeButton {...resolve} onPress={() => act(resolve.action)} />
-          <SwipeButton action='more' label='More' icon='ellipsis-horizontal' color={colors.textMuted} onPress={() => act('more')} />
+          <SwipeButton action='more' label={t('More')} icon='ellipsis-horizontal' color={colors.textMuted} onPress={() => act('more')} />
         </View>
       )}
     >
       <Pressable
         accessibilityRole='button'
         accessibilityState={{ selected }}
-        accessibilityLabel={`${conversation.customerName}, ${unread ? `${conversation.unreadCount} unread, ` : ''}${textPreview(conversation.lastMessage)}`}
+        accessibilityLabel={`${conversation.customerName}, ${unread ? t('{0} unread, ', conversation.unreadCount) : ''}${textPreview(conversation.lastMessage)}`}
         accessibilityHint={selecting ? t('Toggles selection') : t('Opens the conversation. Swipe for actions, long press to select.')}
         accessibilityActions={[
-          { name: 'read', label: 'Mark as read' },
+          { name: 'read', label: t('Mark as read') },
           { name: 'resolve', label: conversation.status === 'resolved' ? 'Reopen' : 'Resolve' },
-          { name: 'more', label: 'More actions' },
+          { name: 'more', label: t('More actions') },
         ]}
         onAccessibilityAction={(event) => {
           const name = event.nativeEvent.actionName;

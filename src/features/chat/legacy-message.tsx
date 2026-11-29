@@ -203,7 +203,7 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
           {group.title || current.name || t('Generated design')}
         </Text>
         <Text style={{ fontSize: 12, color: colors.textMuted }}>
-          {t('Version')}{' '}{index + 1}{' '}{t('of')}{' '}{items.length}
+          {t('Version {0} of {1}', index + 1, items.length)}
         </Text>
       </View>
 
@@ -267,7 +267,7 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
               run('active', async () => {
                 await setActiveGeneration(project._id, groupId, current.id);
                 setActiveId(current.id);
-              }, 'This version is now the one in use.')
+              }, t('This version is now the one in use.'))
             }
           />
           {!video ? <CardButton label={t('Edit area')} icon='brush-outline' onPress={() => router.push({ pathname: '/chat/inpaint', params: { projectId: project._id, imageUrl: url, groupId } })} /> : null}
@@ -285,7 +285,7 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
                     setUnpublished((ids) => new Set(ids).add(current.id));
                     await refresh();
                   },
-                  'Removed from the inspiration gallery.'
+                  t('Removed from the inspiration gallery.')
                 )
               }
             />
@@ -312,7 +312,7 @@ function VersionsCard({ project, group, prompt }: { project: ChatProject; group:
                     });
                     await refresh();
                   },
-                  'Published to the inspiration gallery.'
+                  t('Published to the inspiration gallery.')
                 )
               }
             />
@@ -489,7 +489,7 @@ function SnapshotCard({ item, kind }: { item: GenerationItem; kind: 'automation'
           {item.name || (kind === 'automation' ? t('Automation canvas') : t('Workflow canvas'))}
         </Text>
         <Text style={{ fontSize: 12.5, color: colors.textMuted }}>
-          {kind === 'automation' ? t('Automation') : t('Workflow')} · {nodes}{' '}{t('nodes ·')}{' '}{edges}{' '}{t('connections')}
+          {kind === 'automation' ? t('Automation') : t('Workflow')} · {t('{0} nodes · {1} connections', nodes, edges)}
         </Text>
       </View>
       {kind === 'automation' ? <CardButton label={t('View canvas')} icon='git-network-outline' onPress={() => openPreview({ kind: 'automation' })} /> : null}

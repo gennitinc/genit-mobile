@@ -58,12 +58,12 @@ export function ContactDrawer({
   });
 
   return (
-    <Drawer visible={visible} onClose={onClose} title={t('Contact details')} tall footer={<Button title='Save' loading={save.isPending} onPress={() => save.mutate()} />}>
+    <Drawer visible={visible} onClose={onClose} title={t('Contact details')} tall footer={<Button title={t('Save')} loading={save.isPending} onPress={() => save.mutate()} />}>
       {save.isError ? <Banner message={errorMessage(save.error)} /> : null}
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Pill label={conversation.status} tone={conversation.status === 'open' ? 'primary' : 'neutral'} />
         <Text style={{ fontSize: 13, color: colors.textMuted }}>
-          {t('Started')}{' '}{shortDate(conversation.createdAt)}{' '}{t('· Updated')}{' '}{shortDate(conversation.updatedAt)}
+          {t('Started {0} · Updated {1}', shortDate(conversation.createdAt), shortDate(conversation.updatedAt))}
         </Text>
       </View>
       <Field label={t('Name')} value={form.customerName} onChangeText={(customerName) => setForm({ ...form, customerName })} />
@@ -122,9 +122,9 @@ export function TemplateDrawer({ conversationId, visible, onClose }: { conversat
   });
 
   const submit = () => {
-    if (!template) return setError('Choose a template.');
+    if (!template) return setError(t('Choose a template.'));
     if (Array.from({ length: variableCount }, (_, i) => values[i]?.trim()).some((value) => !value)) {
-      return setError('Fill in every template variable.');
+      return setError(t('Fill in every template variable.'));
     }
     setError('');
     send.mutate();
@@ -132,7 +132,7 @@ export function TemplateDrawer({ conversationId, visible, onClose }: { conversat
 
   return (
     <>
-      <Drawer visible={visible} onClose={onClose} title={t('Send a template')} tall footer={<Button title='Send template' loading={send.isPending} disabled={!template} onPress={submit} />}>
+      <Drawer visible={visible} onClose={onClose} title={t('Send a template')} tall footer={<Button title={t('Send template')} loading={send.isPending} disabled={!template} onPress={submit} />}>
         <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>
           {t('WhatsApp only allows free-form replies within 24 hours of the customer’s last message. After that, start with an approved template.')}
         </Text>
@@ -213,7 +213,7 @@ export function EditMessageDrawer({
       title={t('Edit message')}
       footer={
         <Button
-          title='Save'
+          title={t('Save')}
           loading={busy}
           disabled={!text.trim()}
           onPress={async () => {

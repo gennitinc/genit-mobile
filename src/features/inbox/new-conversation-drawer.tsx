@@ -83,10 +83,10 @@ export function NewConversationDrawer({
   });
 
   const submit = () => {
-    if (!account) return setError('Connect a channel that can start conversations first.');
-    if (!name.trim()) return setError('Enter a name.');
-    if (!recipient.trim()) return setError(`Enter the ${hint.label.toLowerCase()}.`);
-    if (platform !== 'whatsapp' && !message.trim()) return setError('Write the first message.');
+    if (!account) return setError(t('Connect a channel that can start conversations first.'));
+    if (!name.trim()) return setError(t('Enter a name.'));
+    if (!recipient.trim()) return setError(t('Enter the {0}.', hint.label.toLowerCase()));
+    if (platform !== 'whatsapp' && !message.trim()) return setError(t('Write the first message.'));
     setError('');
     create.mutate();
   };
@@ -99,7 +99,7 @@ export function NewConversationDrawer({
         title={t('Start a conversation')}
         footer={
           <Button
-            title={platform === 'whatsapp' ? 'Continue' : 'Send'}
+            title={platform === 'whatsapp' ? t('Continue') : t('Send')}
             icon={<Icon name={platform === 'whatsapp' ? 'arrow-forward' : 'send'} size={18} color={colors.onPrimary} />}
             loading={create.isPending}
             disabled={!account}

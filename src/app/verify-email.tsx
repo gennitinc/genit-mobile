@@ -42,7 +42,7 @@ export default function VerifyEmailScreen() {
       try {
         await api('auth/verify-email', { body: { email: user?.email } });
         setCode('');
-        setNotice('A new code is on its way.');
+        setNotice(t('A new code is on its way.'));
       } catch (caught) {
         setError(errorMessage(caught));
         throw caught;

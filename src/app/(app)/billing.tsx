@@ -27,7 +27,7 @@ import { currentOrganization } from '@/features/orgs/orgs-api';
 import { errorMessage } from '@/lib/api';
 import { dateTime, shortDate } from '@/lib/format';
 import { space, useColors } from '@/lib/theme';
-import { t, useLanguage } from '@/lib/i18n';
+import { locale, t, tc, useLanguage } from '@/lib/i18n';
 
 const PRESETS = [10, 25, 50, 100];
 
@@ -64,14 +64,14 @@ export default function BillingScreen() {
     mutationFn: getCustomerPortalUrl,
     onMutate: () => setError(''),
     onSuccess: openThenRefresh,
-    onError: () => setError('Could not open invoices and receipts. Please try again in a moment.'),
+    onError: () => setError(t('Could not open invoices and receipts. Please try again in a moment.')),
   });
 
   const plan = user?.userPlan || 'Basic';
   const isFree = plan.toLowerCase() === 'basic';
 
   return (
-    <Page title={t('Billing')} back={() => router.back()} actions={<IconButton icon='refresh' label='Refresh' busy={history.isFetching} onPress={() => void refresh()} />}>
+    <Page title={t('Billing')} back={() => router.back()} actions={<IconButton icon='refresh' label={t('Refresh')} busy={history.isFetching} onPress={() => void refresh()} />}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
@@ -82,7 +82,7 @@ export default function BillingScreen() {
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           <Stat label={t('Current plan')} value={plan} hint={isFree ? t('Free plan') : org?.businessPlan || t('Active subscription')} />
-          <Stat label={t('Credit balance')} value={(user?.creditsRemaining ?? 0).toLocaleString()} hint={t('Pay what you want from ${0}', MIN_TOP_UP)} />
+          <Stat label={t('Credit balance')} value={(user?.creditsRemaining ?? 0).toLocaleString(locale())} hint={t('Pay what you want from ${0}', MIN_TOP_UP)} />
         </View>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Button title={t('Top up credits')} flex icon={<Icon name='add' size={18} color={colors.onPrimary} />} onPress={() => setTopUpOpen(true)} />
@@ -133,8 +133,8 @@ export default function BillingScreen() {
 function BillingRow({ record }: { record: BillingRecord }) {
   useLanguage();
   const title = record.invoiceNumber
-    ? `Invoice #${record.invoiceNumber}`
-    : record.description || (record.type === 'credit_topup' ? 'Credit top up' : 'Subscription');
+    ? t('Invoice #{0}', record.invoiceNumber)
+    : record.description || (record.type === 'credit_topup' ? t('Credit top up') : t('Subscription'));
   const amount = typeof record.amount === 'number' ? dollars(record.amount) : '—';
   const status = record.status ? record.status.charAt(0).toUpperCase() + record.status.slice(1) : '';
   return (
@@ -142,7 +142,7 @@ function BillingRow({ record }: { record: BillingRecord }) {
       title={title}
       subtitle={[amount, status, shortDate(record.billingPeriodStart || record.createdAt)].filter(Boolean).join(' · ')}
       onPress={record.invoicePdfUrl ? () => void WebBrowser.openBrowserAsync(record.invoicePdfUrl!) : undefined}
-      trailing={record.invoicePdfUrl ? <IconButton icon='download-outline' label='Download invoice' onPress={() => void WebBrowser.openBrowserAsync(record.invoicePdfUrl!)} /> : undefined}
+      trailing={record.invoicePdfUrl ? <IconButton icon='download-outline' label={t('Download invoice')} onPress={() => void WebBrowser.openBrowserAsync(record.invoicePdfUrl!)} /> : undefined}
     />
   );
 }
@@ -156,8 +156,8 @@ function CreditRow({ transaction }: { transaction: CreditTransaction }) {
   return (
     <Row
       title={reason.charAt(0).toUpperCase() + reason.slice(1)}
-      subtitle={`${dateTime(transaction.createdAt)}${transaction.balanceAfter !== undefined ? ` · ${transaction.balanceAfter.toLocaleString()} remaining` : ''}`}
-      trailing={<Pill label={refunded ? 'Refunded' : `${credited ? '+' : '−'}${charged.toLocaleString()}`} tone={refunded || credited ? 'success' : 'neutral'} />}
+      subtitle={`${dateTime(transaction.createdAt)}${transaction.balanceAfter !== undefined ? t(' · {0} remaining', transaction.balanceAfter.toLocaleString(locale())) : ''}`}
+      trailing={<Pill label={refunded ? t('Refunded') : `${credited ? '+' : '−'}${charged.toLocaleString(locale())}`} tone={refunded || credited ? 'success' : 'neutral'} />}
     />
   );
 }
@@ -177,7 +177,7 @@ function TopUpDrawer({ visible, onClose, onCheckout }: { visible: boolean; onClo
       onClose();
       await onCheckout(url);
     },
-    onError: (caught) => setError(errorMessage(caught) || 'Please check the amount and try again.'),
+    onError: (caught) => setError(errorMessage(caught) || t('Please check the amount and try again.')),
   });
 
   return (
@@ -187,7 +187,7 @@ function TopUpDrawer({ visible, onClose, onCheckout }: { visible: boolean; onClo
       title={t('Top up credits')}
       footer={
         <Button
-          title={valid ? `Continue with $${amount.toLocaleString()}` : `Minimum $${MIN_TOP_UP}`}
+          title={valid ? t('Continue with ${0}', amount.toLocaleString(locale())) : t('Minimum ${0}', MIN_TOP_UP)}
           disabled={!valid}
           loading={checkout.isPending}
           onPress={() => checkout.mutate()}
@@ -196,7 +196,7 @@ function TopUpDrawer({ visible, onClose, onCheckout }: { visible: boolean; onClo
     >
       <View style={{ paddingHorizontal: space.page, gap: space.lg }}>
         <Text style={{ fontSize: 15, lineHeight: 22, color: colors.textMuted }}>
-          {t('Choose how much to add. Every $1 gives you')}{' '}{CREDITS_PER_USD}{' '}{t('credits. You’ll pay securely on the checkout page.')}
+          {t('Choose how much to add. Every $1 gives you {0} credits. You’ll pay securely on the checkout page.', CREDITS_PER_USD)}
         </Text>
         <Banner message={error} />
         <ChipRow>
@@ -210,11 +210,11 @@ function TopUpDrawer({ visible, onClose, onCheckout }: { visible: boolean; onClo
           onChangeText={(value) => setText(value.replace(/[^0-9.]/g, ''))}
           keyboardType='decimal-pad'
           leading={<Text style={{ fontSize: 16, color: colors.textMuted }}>$</Text>}
-          error={text && !valid ? `Enter at least $${MIN_TOP_UP}, in whole cents` : undefined}
+          error={text && !valid ? t('Enter at least ${0}, in whole cents', MIN_TOP_UP) : undefined}
         />
         <View style={{ alignItems: 'center', gap: 2, paddingVertical: space.sm }}>
-          <Text style={{ fontSize: 32, fontWeight: '700', color: colors.text }}>{valid ? creditsFor(amount).toLocaleString() : '—'}</Text>
-          <Text style={{ fontSize: 14, color: colors.textMuted }}>{t('credits')}</Text>
+          <Text style={{ fontSize: 32, fontWeight: '700', color: colors.text }}>{valid ? creditsFor(amount).toLocaleString(locale()) : '—'}</Text>
+          <Text style={{ fontSize: 14, color: colors.textMuted }}>{tc('credits', 'unit')}</Text>
         </View>
       </View>
     </Drawer>

@@ -486,7 +486,7 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
       icon='cloud-offline-outline'
       title={t('Couldn\'t load this')}
       message={errorMessage(error)}
-      action={{ label: 'Try again', onPress: onRetry }}
+      action={{ label: t('Try again'), onPress: onRetry }}
     />
   );
 }
@@ -515,7 +515,7 @@ export function SelectField({
       {label ? <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>{tx(label)}</Text> : null}
       <Pressable
         accessibilityRole='button'
-        accessibilityLabel={`${label ?? placeholder}: ${value || 'not set'}`}
+        accessibilityLabel={`${label ?? placeholder}: ${value || t('not set')}`}
         onPress={onPress}
         style={{
           minHeight: 52,

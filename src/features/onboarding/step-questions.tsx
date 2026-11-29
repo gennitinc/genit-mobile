@@ -52,9 +52,9 @@ export function StepQuestions({ header, initialRole, initialHear, onSubmit, onBa
       header={header}
       footer={
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Button title='Back' variant='ghost' flex disabled={submitting} onPress={onBack} />
+          <Button title={t('Back')} variant='ghost' flex disabled={submitting} onPress={onBack} />
           <Button
-            title='Finish'
+            title={t('Finish')}
             flex
             loading={submitting}
             disabled={!role || !hear}

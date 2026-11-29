@@ -6,7 +6,7 @@ import { FlatList, Text, View } from 'react-native';
 
 import { ConfirmDrawer } from '@/components/drawer';
 import { Card, Chip, ChipRow, Empty, IconButton, LoadError, Loading, Page, Pill, SearchField, Stat } from '@/components/kit';
-import { campaignKeys, deleteCampaign, type GtmCampaign, listCampaigns, STATUS_TONE } from '@/features/campaigns/campaigns-api';
+import { campaignBadgeLabel, campaignKeys, deleteCampaign, type GtmCampaign, listCampaigns, STATUS_TONE } from '@/features/campaigns/campaigns-api';
 import { compactNumber, shortDate } from '@/lib/format';
 import { openNewChat } from '@/features/chat/navigate';
 import { space, useColors } from '@/lib/theme';
@@ -41,7 +41,7 @@ export default function CampaignsScreen() {
   const create = () => openNewChat('Help me create a new GTM campaign.');
 
   return (
-    <Page title={t('Campaigns')} back={() => router.back()} actions={<IconButton icon='add' label='New campaign' onPress={create} />}>
+    <Page title={t('Campaigns')} back={() => router.back()} actions={<IconButton icon='add' label={t('New campaign')} onPress={create} />}>
       <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         data={campaigns}
         keyExtractor={(item) => item._id}
@@ -54,14 +54,14 @@ export default function CampaignsScreen() {
             <View style={{ paddingHorizontal: space.page, gap: space.md }}>
               {summary ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                  <Stat label='Running' value={summary.activeCampaigns} />
-                  <Stat label='Drafts' value={summary.draftCampaigns} />
-                  <Stat label='Attributed revenue' value={compactNumber(summary.pipelineValue)} />
-                  <Stat label='Conversions' value={summary.conversions} />
-                  <Stat label='Without a follow-up sequence' value={Math.max(0, summary.totalCampaigns - summary.sequencesReady)} />
+                  <Stat label={t('Running')} value={summary.activeCampaigns} />
+                  <Stat label={t('Drafts')} value={summary.draftCampaigns} />
+                  <Stat label={t('Attributed revenue')} value={compactNumber(summary.pipelineValue)} />
+                  <Stat label={t('Conversions')} value={summary.conversions} />
+                  <Stat label={t('Without a follow-up sequence')} value={Math.max(0, summary.totalCampaigns - summary.sequencesReady)} />
                 </View>
               ) : null}
-              <SearchField value={search} onChange={setSearch} placeholder='Search campaigns' />
+              <SearchField value={search} onChange={setSearch} placeholder={t('Search campaigns')} />
             </View>
             <ChipRow>
               {FILTERS.map((filter) => (
@@ -78,9 +78,9 @@ export default function CampaignsScreen() {
           ) : (
             <Empty
               icon='megaphone-outline'
-              title={term ? 'No matches' : 'No campaigns yet'}
-              message='Campaigns are planned with Genit’s AI, which opens in the browser.'
-              action={{ label: 'New campaign', onPress: create }}
+              title={term ? t('No matches') : t('No campaigns yet')}
+              message={t('Campaigns are planned with Genit’s AI, which opens in the browser.')}
+              action={{ label: t('New campaign'), onPress: create }}
             />
           )
         }
@@ -97,10 +97,10 @@ export default function CampaignsScreen() {
                     {item.objective}
                   </Text>
                 </View>
-                <IconButton icon='trash-outline' label='Delete campaign' onPress={() => setDeleting(item)} />
+                <IconButton icon='trash-outline' label={t('Delete campaign')} onPress={() => setDeleting(item)} />
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm }}>
-                <Pill label={item.status} tone={STATUS_TONE[item.status]} />
+                <Pill label={campaignBadgeLabel(item.status)} tone={STATUS_TONE[item.status]} />
                 <Text style={{ fontSize: 12, color: colors.textMuted }}>
                   {[item.channels.join(', '), `${item.conversions.length} conversion${item.conversions.length === 1 ? '' : 's'}`, shortDate(item.createdAt)].filter(Boolean).join(' · ')}
                 </Text>

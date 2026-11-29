@@ -21,7 +21,7 @@ import {
 } from '@/features/integrations/integrations-api';
 import { WEB_URL } from '@/lib/config';
 import { radius, space, useColors } from '@/lib/theme';
-import { t, tx, useLanguage } from '@/lib/i18n';
+import { locale, t, tx, useLanguage } from '@/lib/i18n';
 
 type Filter = 'All' | CatalogCategory;
 
@@ -65,7 +65,7 @@ function PluginListRow({ item, connected, onPress }: { item: CatalogItem; connec
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel={`${item.name}, ${connected ? 'connected' : 'not connected'}`}
+      accessibilityLabel={`${item.name}, ${connected ? t('connected') : t('not connected')}`}
       onPress={onPress}
       style={({ pressed }) => ({
         flexDirection: 'row',
@@ -156,7 +156,7 @@ export default function PluginsScreen() {
             </Text>
             <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
               <Text style={{ fontSize: 12, fontWeight: '500', fontVariant: ['tabular-nums'], color: colors.textMuted }}>
-                {available.length.toLocaleString()}{' '}{t('plugins')}
+                {t('{0} plugins', available.length.toLocaleString(locale()))}
               </Text>
             </View>
           </View>
@@ -235,7 +235,7 @@ export default function PluginsScreen() {
                 style={{ paddingHorizontal: space.md, paddingVertical: 7, borderRadius: radius.sm, backgroundColor: active ? colors.text : 'transparent' }}
               >
                 <Text style={{ fontSize: 14, fontWeight: '500', color: active ? colors.background : colors.textMuted }}>
-                  {TAB_LABEL[category] ?? category}
+                  {tx(TAB_LABEL[category] ?? category)}
                 </Text>
               </Pressable>
             );
@@ -260,9 +260,9 @@ export default function PluginsScreen() {
             added.length && !filtered ? (
               <View style={{ paddingHorizontal: space.page, paddingTop: space.xl, gap: space.md }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-                  <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase', color: colors.textMuted }}>Added</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase', color: colors.textMuted }}>{t('Added')}</Text>
                   <Text accessibilityRole='button' onPress={() => setSelected(added[0])} style={{ fontSize: 13, color: colors.textFaint }}>
-                    Manage
+                    {t('Manage')}
                   </Text>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
@@ -270,7 +270,7 @@ export default function PluginsScreen() {
                     <Pressable
                       key={item.appSlug ?? item.platform}
                       accessibilityRole='button'
-                      accessibilityLabel={`Manage ${item.name}`}
+                      accessibilityLabel={t('Manage {0}', item.name)}
                       onPress={() => setSelected(item)}
                       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
                     >
@@ -283,7 +283,7 @@ export default function PluginsScreen() {
           }
           renderSectionHeader={({ section }) => (
             <View style={{ marginHorizontal: space.page, marginTop: space.xxl, paddingBottom: space.md, borderBottomWidth: 1, borderColor: colors.border }}>
-              <Text style={{ fontSize: 13, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: colors.text }}>{section.title}</Text>
+              <Text style={{ fontSize: 13, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: colors.text }}>{tx(section.title)}</Text>
             </View>
           )}
           renderItem={({ item, index, section }) => (
@@ -296,18 +296,18 @@ export default function PluginsScreen() {
           )}
           ListEmptyComponent={
             <Text style={{ paddingVertical: 64, textAlign: 'center', fontSize: 14, color: colors.textMuted }}>
-              {search ? `No plugins match “${search}”.` : 'No plugins in this category.'}
+              {search ? t('No plugins match “{0}”.', search) : t('No plugins in this category.')}
             </Text>
           }
           ListFooterComponent={
             <View style={{ paddingHorizontal: space.page, paddingTop: space.xxl, alignItems: 'center', gap: space.lg }}>
               {catalog.loadingMore ? (
-                <Text style={{ fontSize: 13, color: colors.textMuted }}>Loading more plugins…</Text>
+                <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Loading more plugins…')}</Text>
               ) : catalog.moreError ? (
-                <Text style={{ fontSize: 13, textAlign: 'center', color: colors.textMuted }}>Couldn’t load the full catalog. The plugins above still work.</Text>
+                <Text style={{ fontSize: 13, textAlign: 'center', color: colors.textMuted }}>{t('Couldn’t load the full catalog. The plugins above still work.')}</Text>
               ) : null}
               <View style={{ alignItems: 'center', gap: space.md }}>
-                <Text style={{ fontSize: 14, color: colors.textMuted }}>Need another plugin?</Text>
+                <Text style={{ fontSize: 14, color: colors.textMuted }}>{t('Need another plugin?')}</Text>
                 <Pressable
                   accessibilityRole='button'
                   onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/contact`)}
@@ -324,17 +324,17 @@ export default function PluginsScreen() {
                   })}
                 >
                   <Icon name='add' size={18} color={colors.text} />
-                  <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>Request plugin</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '500', color: colors.text }}>{t('Request plugin')}</Text>
                 </Pressable>
               </View>
               <Text style={{ fontSize: 12, textAlign: 'center', color: colors.textMuted }}>
-                Need to disconnect or delete your data?{' '}
+                {t('Need to disconnect or delete your data?')}{' '}
                 <Text
                   accessibilityRole='link'
                   onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/plugin/removal-instructions`)}
                   style={{ color: colors.text, textDecorationLine: 'underline' }}
                 >
-                  Removal instructions
+                  {t('Removal instructions')}
                 </Text>
                 .
               </Text>

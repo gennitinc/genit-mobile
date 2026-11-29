@@ -27,7 +27,7 @@ export default function SignInScreen() {
     setError('');
     if (invalid) return;
     if (!password) {
-      setError('Enter your password');
+      setError(t('Enter your password'));
       return;
     }
     setBusy(true);

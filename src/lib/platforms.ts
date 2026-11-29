@@ -1,4 +1,5 @@
 import { type IconName } from '@/components/icon';
+import { t } from '@/lib/i18n';
 
 
 type PlatformMeta = { label: string; icon: IconName; color?: string };
@@ -39,7 +40,7 @@ const PLATFORMS: Record<string, PlatformMeta> = {
 };
 
 export function platformMeta(platform?: string | null): PlatformMeta {
-  if (!platform) return { label: 'Unknown', icon: 'apps' };
+  if (!platform) return { label: t('Unknown'), icon: 'apps' };
   return (
     PLATFORMS[platform] ?? {
       label: platform.replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),

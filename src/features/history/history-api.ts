@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { t } from '@/lib/i18n';
 
 export type ChatProject = {
   _id: string;
@@ -34,7 +35,7 @@ export function preview(project: ChatProject) {
   if (kind(project) === 'ai-image-gen' && project.imageData?.prompt) return project.imageData.prompt;
   if (kind(project) === 'ai-video-gen' && project.videoData?.prompt) return project.videoData.prompt;
   if (kind(project) === 'presentations' || kind(project) === 'presentation') {
-    return `Presentation with ${project.presentationData?.outline?.length ?? 0} slides`;
+    return t('Presentation with {0} slides', project.presentationData?.outline?.length ?? 0);
   }
   const last = project.messages?.[project.messages.length - 1];
   // Chats run by the agent keep their messages elsewhere, so there may be nothing to show.

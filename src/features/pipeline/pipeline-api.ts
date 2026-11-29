@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { t } from '@/lib/i18n';
 
 export const LEAD_STAGES = ['new', 'engaged', 'qualified', 'booked', 'won', 'lost'] as const;
 export type LeadStage = (typeof LEAD_STAGES)[number];
@@ -11,6 +12,9 @@ export const STAGE_LABEL: Record<LeadStage, string> = {
   won: 'Won',
   lost: 'Lost',
 };
+
+/** A stage's name in the interface language. */
+export const stageLabel = (stage: LeadStage) => t(STAGE_LABEL[stage]);
 
 export const STAGE_COLOR: Record<LeadStage, string> = {
   new: '#A1A1AA',
@@ -183,8 +187,8 @@ export const leadStage = (lead: Pick<PipelineLead, 'stage'>): LeadStage => lead.
 
 export function formatMinutes(minutes: number | null | undefined) {
   if (minutes === null || minutes === undefined) return '—';
-  if (minutes < 1) return '<1 min';
-  if (minutes < 60) return `${Math.round(minutes)} min`;
+  if (minutes < 1) return t('<1 min');
+  if (minutes < 60) return t('{0} min', Math.round(minutes));
   if (minutes < 60 * 48) return `${Math.round(minutes / 6) / 10} h`;
   return `${Math.round(minutes / 1440)} d`;
 }

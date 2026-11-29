@@ -1,3 +1,4 @@
+import { reloadAppAsync } from 'expo';
 import * as SecureStore from 'expo-secure-store';
 import { useSyncExternalStore } from 'react';
 
@@ -29,9 +30,6 @@ const KEY = 'genit.language';
 export const isLanguage = (value: unknown): value is Language => LANGUAGES.some((item) => item.code === value);
 
 let language: Language = 'en';
-// Set once a choice is restored or made on this device; until then the
-// account's saved preference (shared with the web app) applies.
-let chosenHere = false;
 const listeners = new Set<() => void>();
 
 function apply(next: Language) {
@@ -40,26 +38,62 @@ function apply(next: Language) {
   listeners.forEach((listener) => listener());
 }
 
+// The last language used on this device, so the app starts in it before the
+// account has loaded.
 SecureStore.getItemAsync(KEY)
   .then((saved) => {
-    if (isLanguage(saved)) {
-      chosenHere = true;
-      apply(saved);
-    }
+    if (isLanguage(saved)) apply(saved);
   })
   .catch(() => undefined);
 
-/** Called with the signed-in account, so a language picked on the web carries over. */
+/**
+ * The account's language wins: it is shared with the web app, so a change made
+ * there shows here on the next launch, and the other way round.
+ */
 export function adoptAccountLanguage(value: unknown) {
-  if (!chosenHere && isLanguage(value)) apply(value);
+  if (!isLanguage(value)) return;
+  apply(value);
+  SecureStore.setItemAsync(KEY, value).catch(() => undefined);
 }
 
-export function setLanguage(next: Language) {
-  chosenHere = true;
+/**
+ * Saves the language to the account, then reloads the whole app so every
+ * screen, cached label and date starts over in it. Rejects, changing nothing,
+ * when the account can't be updated (offline), so the two apps never disagree.
+ */
+export async function setLanguage(next: Language) {
+  if (next === language || switchingTo) return;
+  setSwitching(next);
+  try {
+    await api('user/preferences', { method: 'PUT', body: { language: next }, timeoutMs: 15_000 });
+  } catch (error) {
+    setSwitching(null);
+    throw error;
+  }
+  await SecureStore.setItemAsync(KEY, next).catch(() => undefined);
   apply(next);
-  SecureStore.setItemAsync(KEY, next).catch(() => undefined);
-  // Best effort: the account keeps the choice for the web app and other devices.
-  api('user/preferences', { method: 'PUT', body: { language: next } }).catch(() => undefined);
+  // The overlay stays up until the reload replaces the whole app.
+  await reloadAppAsync('Language changed');
+}
+
+// The language being switched to, while it saves and the app reloads.
+let switchingTo: Language | null = null;
+const switchingListeners = new Set<() => void>();
+
+function setSwitching(next: Language | null) {
+  switchingTo = next;
+  switchingListeners.forEach((listener) => listener());
+}
+
+/** The language a switch is in progress to, or null; drives the full-screen overlay. */
+export function useLanguageSwitch() {
+  return useSyncExternalStore(
+    (listener) => {
+      switchingListeners.add(listener);
+      return () => switchingListeners.delete(listener);
+    },
+    () => switchingTo
+  );
 }
 
 export function getLanguage() {
@@ -79,6 +113,17 @@ export function t(text: string, ...values: (string | number | null | undefined)[
     const value = values[Number(index)];
     return value === undefined || value === null ? '' : String(value);
   });
+}
+
+/**
+ * For a word that translates differently by meaning: "Open" as a conversation
+ * status is "Abiertas", as a button "Abrir". The dictionary key is
+ * "Open (conversation status)"; without one, it falls back to t(text).
+ */
+export function tc(text: string, context: string, ...values: (string | number | null | undefined)[]): string {
+  const key = `${text} (${context})`;
+  const translated = t(key, ...values);
+  return translated === key || language === 'en' ? t(text, ...values) : translated;
 }
 
 /** Translates a value that may be copy (a label from a data list) and leaves anything else alone. */

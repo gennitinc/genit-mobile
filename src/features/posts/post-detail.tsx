@@ -58,7 +58,7 @@ export function PostDetailDrawer({
       tall
       footer={
         post?.permalink ? (
-          <Button title='View live post' variant='secondary' onPress={() => WebBrowser.openBrowserAsync(post.permalink!)} />
+          <Button title={t('View live post')} variant='secondary' onPress={() => WebBrowser.openBrowserAsync(post.permalink!)} />
         ) : undefined
       }
     >
@@ -68,8 +68,8 @@ export function PostDetailDrawer({
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'analytics', label: 'Analytics' },
-            { value: 'comments', label: 'Comments' },
+            { value: 'analytics', label: t('Analytics') },
+            { value: 'comments', label: t('Comments') },
           ]}
         />
       ) : null}
@@ -81,12 +81,12 @@ export function PostDetailDrawer({
             {analytics.isError ? <Banner message={errorMessage(analytics.error)} /> : null}
             <BarList
               items={[
-                { label: 'Impressions', value: metrics.impressions },
-                { label: 'Views', value: metrics.views },
-                { label: 'Likes', value: metrics.likes },
-                { label: 'Comments', value: metrics.comments },
-                { label: 'Shares', value: metrics.shares },
-                { label: 'Clicks', value: metrics.clicks },
+                { label: t('Impressions'), value: metrics.impressions },
+                { label: t('Views'), value: metrics.views },
+                { label: t('Likes'), value: metrics.likes },
+                { label: t('Comments'), value: metrics.comments },
+                { label: t('Shares'), value: metrics.shares },
+                { label: t('Clicks'), value: metrics.clicks },
               ]}
             />
             {hasAnalytics ? (
@@ -112,7 +112,7 @@ function PostSummary({ post }: { post: SocialPost }) {
         {post.accountName ? ` · @${post.accountName}` : ''}
         {post.publishedAt ? ` · ${relativeTime(post.publishedAt)}` : ''}
       </Text>
-      {post.title ? <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{post.title}</Text> : null}
+      {post.title ? <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{tx(post.title)}</Text> : null}
       <Text numberOfLines={4} style={{ fontSize: 14, lineHeight: 20, color: colors.text }}>
         {post.content}
       </Text>

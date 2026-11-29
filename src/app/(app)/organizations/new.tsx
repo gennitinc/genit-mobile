@@ -9,9 +9,11 @@ import { FlowHeader } from '@/features/orgs/flow-header';
 import { createOrganization } from '@/features/orgs/orgs-api';
 import { errorMessage } from '@/lib/api';
 import { type BrandData, emptyBrand } from '@/lib/types';
+import { t, useLanguage } from '@/lib/i18n';
 
 /** A new organization: import a website (or start blank), review the brand, create. It becomes the current one. */
 export default function NewOrganizationScreen() {
+  useLanguage();
   const queryClient = useQueryClient();
   const { refreshUser } = useAuth();
   const [step, setStep] = useState<'import' | 'dna'>('import');
@@ -21,7 +23,7 @@ export default function NewOrganizationScreen() {
 
   const create = async () => {
     if (!brand.businessName.trim()) {
-      setError('Give the organization a name.');
+      setError(t('Give the organization a name.'));
       return;
     }
     setSaving(true);
@@ -41,7 +43,7 @@ export default function NewOrganizationScreen() {
   if (step === 'import') {
     return (
       <StepImport
-        header={<FlowHeader title='New organization' onBack={() => router.back()} />}
+        header={<FlowHeader title={t('New organization')} onBack={() => router.back()} />}
         onComplete={(imported) => {
           setBrand(imported);
           setStep('dna');
@@ -55,7 +57,7 @@ export default function NewOrganizationScreen() {
 
   return (
     <StepBrandDna
-      header={<FlowHeader title='New organization' onBack={() => setStep('import')} />}
+      header={<FlowHeader title={t('New organization')} onBack={() => setStep('import')} />}
       brand={brand}
       onChange={(patch) => setBrand((previous) => ({ ...previous, ...patch }))}
       onContinue={create}

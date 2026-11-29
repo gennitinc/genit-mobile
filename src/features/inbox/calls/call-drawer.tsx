@@ -125,7 +125,7 @@ export function CallDrawer({
                             message: message.trim() || undefined,
                             template: windowClosed && template ? { name: template.name, language: template.language || 'en_US' } : undefined,
                           }),
-                        'Permission request sent.'
+                        t('Permission request sent.')
                       )
                     }
                   />
@@ -151,7 +151,7 @@ export function CallDrawer({
                           message: message.trim() || undefined,
                         });
                         if (call.joinUrl) await WebBrowser.openBrowserAsync(call.joinUrl);
-                      }, 'Call invitation sent.')
+                      }, t('Call invitation sent.'))
                     }
                   />
                 ))
@@ -177,7 +177,7 @@ export function CallDrawer({
                     <Button title={t('Join')} variant='ghost' small onPress={() => void WebBrowser.openBrowserAsync(call.joinUrl!)} />
                   ) : null}
                   {['invited', 'ringing', 'answered'].includes(call.status) ? (
-                    <Button title={t('End')} variant='ghost' small disabled={busy} onPress={() => run(() => endCall(call._id), 'Call ended.')} />
+                    <Button title={t('End')} variant='ghost' small disabled={busy} onPress={() => run(() => endCall(call._id), t('Call ended.'))} />
                   ) : null}
                 </View>
               ))

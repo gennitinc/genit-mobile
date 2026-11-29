@@ -38,7 +38,7 @@ import {
   updatePost,
   updateRemotePost,
 } from './posts-api';
-import { t as tr, tx, useLanguage } from '@/lib/i18n';
+import { locale, t, t as tr, tx, useLanguage } from '@/lib/i18n';
 
 export type ComposerTarget =
   | { mode: 'create'; campaignId?: string }
@@ -196,14 +196,14 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
   const saveLabel = remote
     ? 'Save changes'
     : form.when === 'published'
-      ? 'Publish now'
+      ? t('Publish now')
       : form.when === 'scheduled'
         ? editing?.status === 'scheduled'
-          ? 'Reschedule'
+          ? t('Reschedule')
           : 'Schedule'
         : form.platforms.length > 1
-          ? `Save ${form.platforms.length} drafts`
-          : 'Save draft';
+          ? t('Save {0} drafts', form.platforms.length)
+          : t('Save draft');
 
   const strictestCaption = Math.min(
     ...form.platforms.map((platform) => PLATFORM_RULES[platform]?.contentMax ?? Infinity),
@@ -293,10 +293,10 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                         label={tr('Playlist')}
                         value={
                           form.youtubeNewPlaylist
-                            ? 'New playlist…'
+                            ? tr('New playlist…')
                             : form.youtubePlaylistId
                               ? form.youtubePlaylistTitle || form.youtubePlaylistId
-                              : 'No playlist'
+                              : tr('No playlist')
                         }
                         onPress={() => setPicker({ kind: 'playlist' })}
                       />
@@ -381,7 +381,7 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                   color: form.content.length > strictestCaption ? colors.danger : colors.textFaint,
                 }}
               >
-                {form.content.length.toLocaleString()} / {strictestCaption.toLocaleString()}
+                {form.content.length.toLocaleString(locale())} / {strictestCaption.toLocaleString(locale())}
               </Text>
             ) : null}
           </View>
@@ -425,7 +425,7 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
 
             <SelectField
               label={tr('Campaign')}
-              value={campaigns.data?.find((c) => c._id === form.campaignId)?.name ?? (form.campaignId ? 'Linked campaign' : 'No campaign')}
+              value={campaigns.data?.find((c) => c._id === form.campaignId)?.name ?? (form.campaignId ? tr('Linked campaign') : tr('No campaign'))}
               onPress={() => setPicker({ kind: 'campaign' })}
             />
 
@@ -435,9 +435,9 @@ export function PostComposer({ target, onClose }: { target: ComposerTarget | nul
                 value={form.when}
                 onChange={(when) => set({ when })}
                 options={[
-                  { value: 'draft', label: 'Draft' },
-                  { value: 'scheduled', label: 'Schedule' },
-                  { value: 'published', label: 'Now' },
+                  { value: 'draft', label: tr('Draft') },
+                  { value: 'scheduled', label: tr('Schedule') },
+                  { value: 'published', label: tr('Now') },
                 ]}
               />
               {form.when === 'scheduled' ? (
@@ -545,9 +545,9 @@ function ComposerPickers({
         title={tr('Playlist')}
         value={form.youtubeNewPlaylist ? '__new__' : form.youtubePlaylistId || '__none__'}
         options={[
-          { value: '__none__', label: 'No playlist' },
+          { value: '__none__', label: tr('No playlist') },
           ...playlists.map((playlist) => ({ value: playlist.id, label: playlist.snippet?.title || playlist.id })),
-          { value: '__new__', label: 'New playlist…' },
+          { value: '__new__', label: tr('New playlist…') },
         ]}
         onSelect={(value) => {
           if (value === '__none__') {
@@ -589,7 +589,7 @@ function ComposerPickers({
         title={tr('Campaign')}
         value={form.campaignId || '__none__'}
         options={[
-          { value: '__none__', label: 'No campaign' },
+          { value: '__none__', label: tr('No campaign') },
           ...campaigns.map((campaign) => ({ value: campaign._id, label: campaign.name, description: campaign.status })),
         ]}
         onSelect={(value) => set({ campaignId: value === '__none__' ? '' : value })}

@@ -47,7 +47,7 @@ export default function ResetPasswordScreen() {
       try {
         await api('auth/forgot-password', { body: { email } });
         setCode('');
-        setNotice('A new reset code is on its way.');
+        setNotice(t('A new reset code is on its way.'));
       } catch (caught) {
         setError(errorMessage(caught));
         throw caught;

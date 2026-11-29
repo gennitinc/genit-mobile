@@ -15,7 +15,7 @@ import {
   pipelineKeys,
   SOURCE_LABEL,
   STAGE_COLOR,
-  STAGE_LABEL,
+  stageLabel,
   STOP_REASON,
   updateLead,
 } from '@/features/pipeline/pipeline-api';
@@ -49,7 +49,7 @@ export default function LeadScreen() {
   const update = useMutation({
     mutationFn: (patch: LeadPatch) => updateLead(id, patch),
     onSuccess: () => {
-      setNotice('Saved.');
+      setNotice(t('Saved.'));
       queryClient.invalidateQueries({ queryKey: pipelineKeys.all });
     },
   });
@@ -75,7 +75,7 @@ export default function LeadScreen() {
         {update.isError ? <Banner message={errorMessage(update.error)} /> : null}
 
         <Card>
-          <SelectField label={t('Stage')} value={STAGE_LABEL[stage]} onPress={() => setStagePicker(true)} />
+          <SelectField label={t('Stage')} value={stageLabel(stage)} onPress={() => setStagePicker(true)} />
           <Text style={{ fontSize: 13, color: colors.textMuted }}>
             {t('Score')}{' '}{lead.score} · {SOURCE_LABEL[lead.source] ?? lead.source}
             {lead.channel ? ` · ${lead.channel}` : ''}
@@ -156,7 +156,7 @@ export default function LeadScreen() {
             <SectionTitle title={t('History')} />
             {[...lead.stageHistory].reverse().map((entry, index) => (
               <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Pill label={STAGE_LABEL[entry.stage]} />
+                <Pill label={stageLabel(entry.stage)} />
                 <Text style={{ flex: 1, fontSize: 13, color: colors.textMuted }}>
                   {dateTime(entry.at)} · {entry.by === 'agent' ? t('AI assistant') : entry.by === 'user' ? t('Your team') : t('System')}
                   {entry.note ? ` · ${entry.note}` : ''}
@@ -172,7 +172,7 @@ export default function LeadScreen() {
         onClose={() => setStagePicker(false)}
         title={t('Stage')}
         value={stage}
-        options={LEAD_STAGES.map((s) => ({ value: s, label: STAGE_LABEL[s], icon: <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: STAGE_COLOR[s] }} /> }))}
+        options={LEAD_STAGES.map((s) => ({ value: s, label: stageLabel(s), icon: <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: STAGE_COLOR[s] }} /> }))}
         onSelect={(to) => to !== stage && update.mutate({ stage: to })}
       />
     </Page>

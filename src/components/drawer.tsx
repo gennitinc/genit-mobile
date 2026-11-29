@@ -152,6 +152,10 @@ export function Drawer({ visible, onClose, title, children, footer, tall, noScro
   return (
     <BottomSheetModal
       ref={ref}
+      // A drawer opened from another drawer stacks on top of it. The library's default ('switch')
+      // slides the one below down to -1, which onAnimate below reads as a close, so opening any
+      // picker from a drawer (Send from, video visibility, …) closed the drawer under it.
+      stackBehavior='push'
       enableContentPanningGesture={!lockContent}
       onAnimate={(_from, to) => {
         if (to !== -1) return;
@@ -286,6 +290,8 @@ export type DrawerOption<T extends string> = {
   label: string;
   description?: string;
   icon?: ReactNode;
+  /** Shown exactly as given: names that must not be translated, like a language's own name. */
+  verbatim?: boolean;
 };
 
 type OptionsDrawerProps<T extends string> = {
@@ -339,7 +345,7 @@ export function OptionsDrawer<T extends string>({
             >
               {option.icon}
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 16, color: colors.text }}>{tx(option.label)}</Text>
+                <Text style={{ fontSize: 16, color: colors.text }}>{option.verbatim ? option.label : tx(option.label)}</Text>
                 {option.description ? (
                   <Text style={{ fontSize: 13, color: colors.textMuted }}>{tx(option.description)}</Text>
                 ) : null}

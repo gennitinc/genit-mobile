@@ -29,16 +29,16 @@ type Props = {
 };
 
 function previewTitle(preview: ChatPreview | null) {
-  if (!preview) return 'Preview';
+  if (!preview) return t('Preview');
   switch (preview.kind) {
     case 'automation':
       return 'Workflow';
     case 'designs':
-      return 'Design studio';
+      return t('Design studio');
     case 'website':
       return 'Live browser';
     default:
-      return preview.title || 'Preview';
+      return preview.title || t('Preview');
   }
 }
 

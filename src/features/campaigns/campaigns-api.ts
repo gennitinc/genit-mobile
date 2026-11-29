@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { t } from '@/lib/i18n';
 
 export type OutreachChannel = 'gmail' | 'outlook' | 'brevo' | 'whatsapp' | 'messenger' | 'instagram' | 'telegram' | 'x' | 'slack';
 
@@ -142,14 +143,23 @@ export const suppressRecipient = (id: string, recipientId: string) =>
 
 export function readiness(campaign: GtmCampaign, linkedPosts: number) {
   const steps = [
-    { id: 'plan', label: 'Plan approved', done: campaign.plan.funnel.length > 0 },
-    { id: 'content', label: 'Content linked', done: linkedPosts > 0 },
-    { id: 'outreach', label: 'Outreach configured', done: campaign.email.steps.length > 0 || campaign.outreach.variants.length > 0 },
-    { id: 'tracking', label: 'Conversions tracked', done: campaign.conversions.length > 0 },
+    { id: 'plan', label: t('Plan approved'), done: campaign.plan.funnel.length > 0 },
+    { id: 'content', label: t('Content linked'), done: linkedPosts > 0 },
+    { id: 'outreach', label: t('Outreach configured'), done: campaign.email.steps.length > 0 || campaign.outreach.variants.length > 0 },
+    { id: 'tracking', label: t('Conversions tracked'), done: campaign.conversions.length > 0 },
   ] as const;
   return { steps, completed: steps.filter((step) => step.done).length, next: steps.find((step) => !step.done) };
 }
 
 export function randomId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/** A campaign's status or priority for its badge, in the interface language. */
+export function campaignBadgeLabel(value: string) {
+  const labels: Record<string, string> = {
+    active: t('Active'), draft: t('Draft'), paused: t('Paused'), completed: t('Completed'),
+    high: t('High'), medium: t('Medium'), low: t('Low'),
+  };
+  return labels[value] ?? value;
 }

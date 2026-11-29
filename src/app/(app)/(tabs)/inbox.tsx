@@ -54,7 +54,7 @@ import { currentOrganization } from '@/features/orgs/orgs-api';
 import { errorMessage } from '@/lib/api';
 import { platformMeta } from '@/lib/platforms';
 import { radius, space, useColors } from '@/lib/theme';
-import { t, useLanguage } from '@/lib/i18n';
+import { t, tc, useLanguage } from '@/lib/i18n';
 
 type Status = NonNullable<InboxFilters['status']>;
 type Sort = NonNullable<InboxFilters['sort']>;
@@ -99,8 +99,8 @@ function syncSummary(results: InboxSyncResult[], continueHistory: boolean, accou
     failed === results.length
       ? ''
       : continueHistory
-        ? `${threads} older conversation${threads === 1 ? '' : 's'} imported. ${more ? 'Scroll down to keep going.' : 'History is up to date.'}`
-        : `Synced: ${threads} conversation${threads === 1 ? '' : 's'} checked.`;
+        ? t('{0} older conversation{1} imported. {2}', threads, threads === 1 ? '' : 's', more ? t('Scroll down to keep going.') : t('History is up to date.'))
+        : t('Synced: {0} conversation{1} checked.', threads, threads === 1 ? '' : 's');
   return { notice, issues };
 }
 
@@ -275,8 +275,8 @@ export default function InboxScreen() {
       subtitle={unread ? t('{0} unread', unread) : t('All caught up')}
       actions={
         <>
-          <IconButton icon='create-outline' label='New conversation' onPress={() => setComposeOpen(true)} />
-          <IconButton icon='ellipsis-horizontal' label='Inbox actions' onPress={() => setPicker('menu')} />
+          <IconButton icon='create-outline' label={t('New conversation')} onPress={() => setComposeOpen(true)} />
+          <IconButton icon='ellipsis-horizontal' label={t('Inbox actions')} onPress={() => setPicker('menu')} />
         </>
       }
     >
@@ -300,11 +300,11 @@ export default function InboxScreen() {
             <View style={{ paddingHorizontal: space.page, gap: space.md }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                 <View style={{ flex: 1 }}>
-                  <SearchField value={search} onChange={setSearch} placeholder='Search people or messages' />
+                  <SearchField value={search} onChange={setSearch} placeholder={t('Search people or messages')} />
                 </View>
                 <Pressable
                   accessibilityRole='button'
-                  accessibilityLabel={`Account: ${account ? accountLabel(account) : 'All accounts'}`}
+                  accessibilityLabel={t('Account: {0}', account ? accountLabel(account) : 'All accounts')}
                   accessibilityState={{ selected: !!account }}
                   onPress={() => setPicker('account')}
                   style={({ pressed }) => ({
@@ -327,9 +327,9 @@ export default function InboxScreen() {
             </View>
             <ChipRow>
               {STATUS.map((option) => (
-                <Chip key={option.value} label={option.label} active={status === option.value} onPress={() => setStatus(option.value)} />
+                <Chip key={option.value} label={tc(option.label, 'conversation status')} active={status === option.value} onPress={() => setStatus(option.value)} />
               ))}
-              {account?.isPrimary ? <Chip label='Primary' active onPress={() => setPicker('account')} /> : null}
+              {account?.isPrimary ? <Chip label={t('Primary')} active onPress={() => setPicker('account')} /> : null}
               <Chip label={SORTS.find((s) => s.value === sort)!.label} onPress={() => setPicker('sort')} icon={<Icon name='swap-vertical' size={14} color={colors.textMuted} />} />
               {account && isEmail(inboxPlatform(account)) ? (
                 <Chip label={EMAIL_FOLDERS.find((f) => f.value === folder)!.label} onPress={() => setPicker('folder')} icon={<Icon name='folder-outline' size={14} color={colors.textMuted} />} />
@@ -339,26 +339,26 @@ export default function InboxScreen() {
               <View style={{ paddingHorizontal: space.page, gap: space.sm }}>
                 <View style={{ flexDirection: 'row', gap: space.sm }}>
                   <Button
-                    title={selected.size === list.length ? 'Clear' : 'Select all'}
+                    title={selected.size === list.length ? t('Clear') : t('Select all')}
                     variant='secondary'
                     small
                     flex
                     onPress={() => setSelected(selected.size === list.length ? new Set() : new Set(list.map((c) => c._id)))}
                   />
-                  <Button title='Done' variant='ghost' small onPress={() => (setSelecting(false), setSelected(new Set()))} />
+                  <Button title={t('Done')} variant='ghost' small onPress={() => (setSelecting(false), setSelected(new Set()))} />
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                   {(['read', 'open', 'resolved', 'snoozed'] as const).map((action) => (
                     <Button
                       key={action}
-                      title={{ read: 'Mark read', open: 'Open', resolved: 'Resolve', snoozed: 'Snooze' }[action]}
+                      title={{ read: t('Mark read'), open: tc('Open', 'mark as open'), resolved: t('Resolve'), snoozed: t('Snooze') }[action]}
                       variant='secondary'
                       small
                       disabled={!selected.size || bulk.isPending}
                       onPress={() => bulk.mutate(action)}
                     />
                   ))}
-                  <Button title='Delete' variant='danger' small disabled={!selected.size || bulk.isPending} onPress={() => setConfirmBulkDelete(true)} />
+                  <Button title={t('Delete')} variant='danger' small disabled={!selected.size || bulk.isPending} onPress={() => setConfirmBulkDelete(true)} />
                 </View>
               </View>
             ) : null}
@@ -372,12 +372,12 @@ export default function InboxScreen() {
           ) : accounts.length === 0 ? (
             <Empty
               icon='chatbubbles-outline'
-              title='Connect a channel'
-              message='Bring Instagram, WhatsApp, Gmail and more into one inbox.'
-              action={{ label: 'Connect channels', onPress: () => router.push('/plugins') }}
+              title={t('Connect a channel')}
+              message={t('Bring Instagram, WhatsApp, Gmail and more into one inbox.')}
+              action={{ label: t('Connect channels'), onPress: () => router.push('/plugins') }}
             />
           ) : (
-            <Empty icon='mail-open-outline' title='No conversations' message={search ? 'Nothing matches your search.' : 'New messages will show up here.'} />
+            <Empty icon='mail-open-outline' title={t('No conversations')} message={search ? t('Nothing matches your search.') : t('New messages will show up here.')} />
           )
         }
         ListFooterComponent={conversations.isFetchingNextPage || (sync.isPending && list.length > 0) ? <ConversationListSkeleton rows={2} /> : undefined}
@@ -403,7 +403,7 @@ export default function InboxScreen() {
         title={t('Account')}
         value={accountId}
         options={[
-          { value: 'all', label: 'All accounts' },
+          { value: 'all', label: t('All accounts') },
           ...accounts.map((item) => ({
             value: item._id,
             label: accountLabel(item),
@@ -434,16 +434,16 @@ export default function InboxScreen() {
             ? [
                 {
                   value: 'history',
-                  label: 'Import older history',
+                  label: t('Import older history'),
                   // A Pro feature: free plans keep syncing recent messages.
                   description: freePlan ? 'Pro · Pull earlier messages from your channels' : 'Pull earlier messages where the channel allows it',
                   icon: freePlan ? <ProCrown size={20} /> : undefined,
                 },
               ]
             : []),
-          ...(unread ? [{ value: 'readAll', label: 'Mark all as read' }] : []),
-          { value: 'select', label: 'Select conversations' },
-          { value: 'channels', label: 'Manage channels' },
+          ...(unread ? [{ value: 'readAll', label: t('Mark all as read') }] : []),
+          { value: 'select', label: t('Select conversations') },
+          { value: 'channels', label: t('Manage channels') },
         ]}
         onSelect={(action) => {
           setNotice('');

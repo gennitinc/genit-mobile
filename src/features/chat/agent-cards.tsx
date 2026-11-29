@@ -85,7 +85,7 @@ export function PlanCard({ tasks }: { tasks: AgentTask[] }) {
           </View>
           <Text style={{ flex: 1, fontSize: 13.5, lineHeight: 19, color: task.status === 'done' ? colors.textMuted : colors.text }}>
             <Text style={{ textDecorationLine: task.status === 'done' ? 'line-through' : 'none', fontWeight: task.status === 'running' || task.status === 'failed' ? '600' : '400' }}>
-              {task.title}
+              {tx(task.title)}
             </Text>
             {task.detail ? <Text style={{ fontSize: 12, color: colors.textMuted }}> · {task.detail}</Text> : null}
           </Text>
@@ -164,7 +164,7 @@ export function WorkflowSummaryCard({
                     {node.title || t('Untitled node')}
                   </Text>
                   <Text style={{ fontSize: 11.5, color: colors.textMuted }}>
-                    {[NODE_LABELS[node.type] ?? titleCase(node.type || 'action'), subtype ? titleCase(String(subtype)) : ''].filter(Boolean).join(' · ')}
+                    {[tx(NODE_LABELS[node.type]) ?? titleCase(node.type || 'action'), subtype ? titleCase(String(subtype)) : ''].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
               </View>
@@ -268,7 +268,7 @@ export function ElicitationCard({
     if (result.canceled) return;
     const picked = result.assets.map((asset) => ({ uri: asset.uri, name: asset.name, mimeType: asset.mimeType, size: asset.size }));
     const accepted = picked.filter((file) => (file.size ?? 0) <= MAX_ATTACHMENT_BYTES);
-    if (accepted.length !== picked.length) setError('Each attachment must be 10 MB or smaller.');
+    if (accepted.length !== picked.length) setError(t('Each attachment must be 10 MB or smaller.'));
     setFiles((current) => [...current, ...accepted].slice(0, MAX_ATTACHMENTS));
   };
 
@@ -462,7 +462,7 @@ export function useConnect(item: CatalogItem, onConnected?: () => Promise<unknow
       setState('connected');
     } catch {
       setState('connected');
-      setError(`${item.name} is connected, but the chat couldn't continue. Tap Continue chat to retry.`);
+      setError(t('{0} is connected, but the chat couldn\'t continue. Tap Continue chat to retry.', item.name));
     }
   };
 
@@ -506,7 +506,7 @@ export function ConnectRequiredCard({ required, onConnected }: { required: Agent
         </View>
       }
     >
-      <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{t('Connect')}{' '}{name}{' '}{t('to continue')}</Text>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{t('Connect {0} to continue', name)}</Text>
       {required.reason ? <Text style={{ fontSize: 13, lineHeight: 19, color: colors.textMuted }}>{required.reason}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name='shield-checkmark-outline' size={13} color={colors.textMuted} />

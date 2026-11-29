@@ -1,4 +1,5 @@
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { LanguageSwitchOverlay } from '@/components/language-switch-overlay';
 import { ToastHost } from '@/components/toast';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -36,6 +37,7 @@ export default function RootLayout() {
                 <StatusBar style='auto' />
                 <RootNavigator />
                 <ToastHost />
+                <LanguageSwitchOverlay />
               </BottomSheetModalProvider>
             </AuthProvider>
           </QueryProvider>

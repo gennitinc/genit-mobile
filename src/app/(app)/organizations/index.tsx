@@ -79,15 +79,15 @@ export default function OrganizationsScreen() {
                 <Row
                   key={org._id}
                   title={org.businessName}
-                  subtitle={[org.businessPlan, org.owner === user?._id ? 'Owner' : 'Member'].filter(Boolean).join(' · ')}
+                  subtitle={[org.businessPlan, org.owner === user?._id ? t('Owner') : t('Member')].filter(Boolean).join(' · ')}
                   leading={<OrgLogo uri={org.businessLogo} name={org.businessName} size={40} />}
                   trailing={
                     switching === org._id ? (
                       <ActivityIndicator />
                     ) : isCurrent ? (
-                      <Pill label='Current' tone='success' />
+                      <Pill label={t('Current')} tone='success' />
                     ) : (
-                      <IconButton icon='ellipsis-horizontal' label={`Options for ${org.businessName}`} onPress={() => setMenu(org)} />
+                      <IconButton icon='ellipsis-horizontal' label={t('Options for {0}', org.businessName)} onPress={() => setMenu(org)} />
                     )
                   }
                   onPress={() => switchTo(org)}
@@ -117,9 +117,9 @@ export default function OrganizationsScreen() {
         onClose={() => setMenu(null)}
         title={menu?.businessName ?? t('Organization')}
         options={[
-          { value: 'switch', label: 'Switch to this organization', icon: <Icon name='swap-horizontal' size={22} color={colors.text} /> },
+          { value: 'switch', label: t('Switch to this organization'), icon: <Icon name='swap-horizontal' size={22} color={colors.text} /> },
           ...(menu?.owner === user?._id
-            ? [{ value: 'delete' as const, label: 'Delete organization', icon: <Icon name='trash-outline' size={22} color={colors.danger} /> }]
+            ? [{ value: 'delete' as const, label: t('Delete organization'), icon: <Icon name='trash-outline' size={22} color={colors.danger} /> }]
             : []),
         ]}
         onSelect={(action) => {

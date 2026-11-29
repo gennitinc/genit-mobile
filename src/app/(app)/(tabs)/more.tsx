@@ -5,14 +5,16 @@ import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { ConfirmDrawer, OptionsDrawer } from '@/components/drawer';
+import { ConfirmDrawer, Drawer, OptionsDrawer } from '@/components/drawer';
+import { ThemeCards } from '@/components/theme-cards';
 import { SectionDivider } from '@/components/section-divider';
 import { type IconName, OrgLogo, Page, Row, SectionTitle } from '@/components/kit';
 import { useAuth } from '@/features/auth/auth-context';
 import { currentOrganization, useOrganizations } from '@/features/orgs/orgs-api';
 import { type AppearancePreference, setAppearance, useAppearancePreference } from '@/lib/appearance';
 import { radius, space, useColors } from '@/lib/theme';
-import { LANGUAGES, setLanguage, t, useLanguage } from '@/lib/i18n';
+import { LANGUAGES, locale, setLanguage, t, type Language, useLanguage } from '@/lib/i18n';
+import { showToast } from '@/components/toast';
 
 const SECTIONS: { title: string; subtitle: string; icon: IconName; href: Href; genit?: boolean }[] = [
   { title: 'Chat with Genit', subtitle: 'Ask, create and automate with AI agents', icon: 'sparkles-outline', href: '/chat', genit: true },
@@ -45,6 +47,13 @@ export default function MoreScreen() {
   const [confirm, setConfirm] = useState<'signOut' | 'delete' | null>(null);
   const [themeOpen, setThemeOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
+  // Saved to the account first, then the whole app reloads in the new language
+  // (a full-screen overlay shows meanwhile).
+  const chooseLanguage = (next: Language) => {
+    setLanguage(next).catch(() => {
+      showToast(t('Couldn’t change the language. Check your connection and try again.'), 'cloud-offline-outline');
+    });
+  };
   const currentLanguage = LANGUAGES.find((option) => option.code === language) ?? LANGUAGES[0];
   const appearance = useAppearancePreference();
   const currentAppearance = APPEARANCE.find((option) => option.value === appearance) ?? APPEARANCE[0];
@@ -112,7 +121,7 @@ export default function MoreScreen() {
           <Row
             spacious
             title={t('Billing')}
-            subtitle={t('{0} plan · {1} credits', user?.userPlan || 'Basic', (user?.creditsRemaining ?? 0).toLocaleString())}
+            subtitle={t('{0} plan · {1} credits', user?.userPlan || 'Basic', (user?.creditsRemaining ?? 0).toLocaleString(locale()))}
             leading={<Icon name='card-outline' size={22} color={iconColor} />}
             onPress={() => router.push('/billing')}
           />
@@ -145,19 +154,9 @@ export default function MoreScreen() {
         </View>
       </ScrollView>
 
-      <OptionsDrawer
-        visible={themeOpen}
-        onClose={() => setThemeOpen(false)}
-        title={t('Appearance')}
-        value={appearance}
-        options={APPEARANCE.map((option) => ({
-          value: option.value,
-          label: option.label,
-          description: option.description,
-          icon: <Icon name={option.icon} size={22} color={iconColor} />,
-        }))}
-        onSelect={setAppearance}
-      />
+      <Drawer visible={themeOpen} onClose={() => setThemeOpen(false)} title={t('Appearance')}>
+        <ThemeCards value={appearance} onChange={setAppearance} />
+      </Drawer>
       <OptionsDrawer
         visible={languageOpen}
         onClose={() => setLanguageOpen(false)}
@@ -167,9 +166,10 @@ export default function MoreScreen() {
           value: option.code,
           // Each language in its own name, so it can be found in any language.
           label: option.label,
+          verbatim: true,
           description: language === 'en' ? undefined : t(option.english),
         }))}
-        onSelect={setLanguage}
+        onSelect={chooseLanguage}
       />
       <ConfirmDrawer
         visible={confirm === 'signOut'}

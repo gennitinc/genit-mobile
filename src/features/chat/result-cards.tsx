@@ -10,7 +10,7 @@ import { radius, space, useColors } from '@/lib/theme';
 
 import { publishToInspiration, setActiveGeneration, unpublishFromInspiration } from './chat-api';
 import { AgentCard, CardButton, CardIcon, fullUrl, humanizeKey, LinkText, PluginLogo, PluginName, useChatScreen } from './chat-ui';
-import { locale, t, useLanguage } from '@/lib/i18n';
+import { locale, t, tx, useLanguage } from '@/lib/i18n';
 
 // ─── Small building blocks ────────────────────────────────────────────────────
 
@@ -82,7 +82,7 @@ function ProviderMeta({ data, detail }: { data: any; detail?: string }) {
 }
 
 function formatMetric(value: unknown) {
-  if (typeof value === 'number') return value.toLocaleString();
+  if (typeof value === 'number') return value.toLocaleString(locale());
   if (typeof value === 'string') return value;
   if (value === null || value === undefined) return '—';
   try {
@@ -110,9 +110,9 @@ function VideoTranscriptCard({ data }: { data: any }) {
       tone='success'
       footer={
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <LinkText label='Open video' url={data?.sourceUrl} />
+          <LinkText label={t('Open video')} url={data?.sourceUrl} />
           <CardButton
-            label={copied ? 'Copied' : 'Copy transcript'}
+            label={copied ? t('Copied') : t('Copy transcript')}
             icon={copied ? 'checkmark' : 'copy-outline'}
             onPress={async () => {
               await Clipboard.setStringAsync(transcript);
@@ -125,7 +125,7 @@ function VideoTranscriptCard({ data }: { data: any }) {
     >
       <Muted>
         {data?.title ? `${data.title} · ` : ''}
-        {Number(data?.characterCount || transcript.length).toLocaleString()}{' '}{t('characters')}
+        {t('{0} characters', Number(data?.characterCount || transcript.length).toLocaleString(locale()))}
         {data?.truncated ? t(' · shortened for analysis') : ''}
       </Muted>
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} style={{ maxHeight: 280 }} nestedScrollEnabled>
@@ -162,8 +162,8 @@ function PostListCard({ data }: { data: any }) {
         empty={t('No {0}s found.', label)}
         render={(post) => (
           <>
-            <Body lines={2}>{post.message || post.caption || post.text || post.title || post.snippet?.title || '(no title)'}</Body>
-            <LinkText label='Open' url={post.permalink_url || post.permalink || post.url} />
+            <Body lines={2}>{post.message || post.caption || post.text || post.title || post.snippet?.title || t('(no title)')}</Body>
+            <LinkText label={t('Open')} url={post.permalink_url || post.permalink || post.url} />
           </>
         )}
       />
@@ -183,7 +183,7 @@ function CommentsListCard({ data }: { data: any }) {
         empty={t('No comments.')}
         render={(comment) => (
           <>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{comment.from?.name || comment.username || comment.author || 'User'}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{comment.from?.name || comment.username || comment.author || t('User')}</Text>
             <Muted>{comment.message || comment.text}</Muted>
           </>
         )}
@@ -233,7 +233,7 @@ function EmailListCard({ data }: { data: any }) {
         render={(mail) => (
           <>
             <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>
-              {mail.subject || '(no subject)'}
+              {mail.subject || t('(no subject)')}
             </Text>
             <Text numberOfLines={1} style={{ fontSize: 12, color: colors.textMuted }}>
               {[mail.from || mail.sender, mail.snippet].filter(Boolean).join(' · ')}
@@ -270,7 +270,7 @@ function DriveFilesCard({ data }: { data: any }) {
             <View style={{ flex: 1 }}>
               <Body lines={1}>{file.name}</Body>
             </View>
-            <LinkText label='Open' url={file.webViewLink} />
+            <LinkText label={t('Open')} url={file.webViewLink} />
           </View>
         )}
       />
@@ -285,7 +285,7 @@ function GoogleFormCard({ data }: { data: any }) {
   const fields = form.verifiedFieldCount ?? form.items?.length;
   return (
     <AgentCard
-      icon={<PluginLogo label='Google Forms' slug='google_forms' size={15} />}
+      icon={<PluginLogo label={t('Google Forms')} slug='google_forms' size={15} />}
       title={form.info?.title || t('Google Form ready')}
       meta={typeof fields === 'number' ? t('{0} fields', fields) : data?.account}
       tone='success'
@@ -316,7 +316,7 @@ function CampaignListCard({ data }: { data: any }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: statusColor(campaign.status, colors) }} />
             <Text numberOfLines={1} style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.text }}>
-              {campaign.name || campaign.campaign_name || 'Untitled'}
+              {campaign.name || campaign.campaign_name || t('Untitled')}
             </Text>
             {campaign.status ? <Text style={{ fontSize: 11, textTransform: 'uppercase', color: colors.textMuted }}>{String(campaign.status).toLowerCase()}</Text> : null}
           </View>
@@ -353,7 +353,7 @@ export function GeneratedDesignCard({ data }: { data: any }) {
   const [published, setPublished] = useState(data?.publishStatus === 'published' || !!data?.isPublished);
   const [busy, setBusy] = useState<'publish' | 'save' | null>(null);
   const [notice, setNotice] = useState('');
-  const title = data?.name || (isVideo ? 'Generated video' : isImage ? 'Image generated' : 'Design generated');
+  const title = data?.name || (isVideo ? t('Generated video') : isImage ? t('Image generated') : t('Design generated'));
 
   const togglePublish = async () => {
     setBusy('publish');
@@ -363,7 +363,7 @@ export function GeneratedDesignCard({ data }: { data: any }) {
         const response = await unpublishFromInspiration(url);
         if (!response.success) throw new Error(response.message || "Couldn't unpublish.");
         setPublished(false);
-        setNotice('Removed from the inspiration gallery.');
+        setNotice(t('Removed from the inspiration gallery.'));
       } else {
         const response = await publishToInspiration({
           mediaUrl: url,
@@ -374,13 +374,13 @@ export function GeneratedDesignCard({ data }: { data: any }) {
         });
         if (!response.success && !response.message?.toLowerCase().includes('already')) throw new Error(response.message || "Couldn't publish.");
         setPublished(true);
-        setNotice(response.success ? 'Published to the inspiration gallery.' : 'Already published.');
+        setNotice(response.success ? t('Published to the inspiration gallery.') : t('Already published.'));
       }
     } catch (caught) {
       const message = errorMessage(caught);
       if (message.toLowerCase().includes('already')) {
         setPublished(true);
-        setNotice('Already published.');
+        setNotice(t('Already published.'));
       } else setNotice(message);
     } finally {
       setBusy(null);
@@ -565,7 +565,7 @@ function GtmOutboundCard({ data }: { data: any }) {
       tone='success'
     >
       <Metrics entries={Object.entries(stats).map(([label, value]) => [humanizeKey(label), String(value)])} />
-      {data?.rejected?.length ? <Muted>{data.rejected.length}{' '}{t('recipient(s) were skipped; their reasons are in this campaign’s chat history.')}</Muted> : null}
+      {data?.rejected?.length ? <Muted>{t('{0} recipient(s) were skipped; their reasons are in this campaign’s chat history.', data.rejected.length)}</Muted> : null}
     </AgentCard>
   );
 }
@@ -598,7 +598,7 @@ function GtmOptimizerCard({ data }: { data: any }) {
       {recommendations.length ? (
         recommendations.slice(0, 4).map((rec, index) => (
           <Muted key={`${rec.title}-${index}`}>
-            <Text style={{ fontWeight: '600', color: colors.text }}>{rec.title}</Text> — {rec.action}
+            <Text style={{ fontWeight: '600', color: colors.text }}>{tx(rec.title)}</Text> — {rec.action}
           </Muted>
         ))
       ) : (
@@ -741,7 +741,7 @@ function DocumentListCard({ data }: { data: any }) {
         render={(artifact) => (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
             <Text numberOfLines={1} style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.text }}>
-              {artifact.title}
+              {tx(artifact.title)}
             </Text>
             <Text style={{ fontSize: 11, textTransform: 'uppercase', color: colors.textMuted }}>
               {artifact.format} · v{artifact.version}
@@ -786,7 +786,7 @@ export function CalendarEventsCard({ events, account }: { events: CalendarEvent[
   const colors = useColors();
   return (
     <AgentCard
-      icon={<PluginLogo label='Google Calendar' slug='google_calendar' size={15} />}
+      icon={<PluginLogo label={t('Google Calendar')} slug='google_calendar' size={15} />}
       title={plural(events.length, 'event')}
       meta={<ProviderMeta data={{ provider: 'Google Calendar', providerSlug: 'google_calendar', account }} />}
     >
@@ -803,10 +803,10 @@ export function CalendarEventsCard({ events, account }: { events: CalendarEvent[
                 <Text style={{ fontSize: 11, color: colors.textMuted }}>{when.time}</Text>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{event.summary || '(no title)'}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{event.summary || t('(no title)')}</Text>
                 {event.location ? <Muted>📍 {event.location}</Muted> : null}
                 {event.attendees?.length ? <Muted>{plural(event.attendees.length, 'attendee')}</Muted> : null}
-                <LinkText label='Open' url={event.htmlLink} />
+                <LinkText label={t('Open')} url={event.htmlLink} />
               </View>
             </View>
           );
@@ -821,7 +821,7 @@ export function CalendarEventCreatedCard({ data }: { data: any }) {
   const colors = useColors();
   return (
     <AgentCard
-      icon={<PluginLogo label='Google Calendar' slug='google_calendar' size={15} />}
+      icon={<PluginLogo label={t('Google Calendar')} slug='google_calendar' size={15} />}
       title={t('Event created')}
       meta={<PluginName name='Google Calendar' slug='google_calendar' />}
       tone='success'

@@ -30,7 +30,6 @@ import { locale, t, useLanguage } from '@/lib/i18n';
 type CalendarView = 'month' | 'week' | 'day';
 
 const GOOGLE_CALENDAR = CATALOG.find((item) => item.platform === 'google_calendar')!;
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 function rangeFor(view: CalendarView, anchor: Date) {
   if (view === 'day') {
@@ -129,7 +128,7 @@ export default function CalendarScreen() {
           icon='calendar-outline'
           title={t('Connect Google Calendar')}
           message={t('See and manage your brand events here.')}
-          action={{ label: 'Connect Google Calendar', onPress: () => setConnectOpen(true) }}
+          action={{ label: t('Connect Google Calendar'), onPress: () => setConnectOpen(true) }}
         />
         <IntegrationDrawer item={connectOpen ? GOOGLE_CALENDAR : null} onClose={() => setConnectOpen(false)} />
       </Page>
@@ -143,7 +142,7 @@ export default function CalendarScreen() {
     <Page
       title={t('Calendar')}
       subtitle={t('{0} event{1} in view', list.length, list.length === 1 ? '' : 's')}
-      actions={<IconButton icon='add' label='New event' onPress={() => setDrawer({ mode: 'create', day: view === 'month' ? selectedDay : undefined })} />}
+      actions={<IconButton icon='add' label={t('New event')} onPress={() => setDrawer({ mode: 'create', day: view === 'month' ? selectedDay : undefined })} />}
     >
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         refreshControl={<PullRefresh onRefresh={() => events.refetch()} />}
@@ -154,9 +153,9 @@ export default function CalendarScreen() {
           value={view}
           onChange={setView}
           options={[
-            { value: 'month', label: 'Month' },
-            { value: 'week', label: 'Week' },
-            { value: 'day', label: 'Day' },
+            { value: 'month', label: t('Month') },
+            { value: 'week', label: t('Week') },
+            { value: 'day', label: t('Day') },
           ]}
         />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -263,7 +262,7 @@ function MonthGrid({
   return (
     <View>
       <View style={{ flexDirection: 'row' }}>
-        {WEEKDAYS.map((label, index) => (
+        {weekdayInitials().map((label, index) => (
           <Text key={index} style={{ flex: 1, textAlign: 'center', fontSize: 12, color: colors.textFaint }}>
             {label}
           </Text>
@@ -356,5 +355,13 @@ function DayAgenda({ day, events, onOpen, compact }: { day: Date; events: Calend
         ))
       )}
     </View>
+  );
+}
+
+/** Sunday-first one-letter weekday names in the interface language (S M T… / D L M…). */
+function weekdayInitials() {
+  // 2023-01-01 was a Sunday.
+  return Array.from({ length: 7 }, (_, index) =>
+    new Date(2023, 0, 1 + index).toLocaleDateString(locale(), { weekday: 'narrow' })
   );
 }

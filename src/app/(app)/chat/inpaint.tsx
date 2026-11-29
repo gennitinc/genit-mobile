@@ -53,7 +53,7 @@ export default function InpaintScreen() {
     NativeImage.getSize(
       imageUrl,
       (width, height) => setNatural({ width, height }),
-      () => setError("Couldn't load this image.")
+      () => setError(t('Couldn\'t load this image.'))
     );
   }, [imageUrl]);
 
@@ -109,8 +109,8 @@ export default function InpaintScreen() {
       back={() => router.back()}
       actions={
         <>
-          <IconButton icon='arrow-undo-outline' label='Undo' onPress={() => setStrokes((current) => current.slice(0, -1))} />
-          <IconButton icon='refresh' label='Clear' onPress={() => setStrokes([])} />
+          <IconButton icon='arrow-undo-outline' label={t('Undo')} onPress={() => setStrokes((current) => current.slice(0, -1))} />
+          <IconButton icon='refresh' label={t('Clear')} onPress={() => setStrokes([])} />
         </>
       }
     >

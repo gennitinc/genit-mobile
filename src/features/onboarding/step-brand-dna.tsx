@@ -30,8 +30,8 @@ export function StepBrandDna({ header, brand, onChange, onContinue, onBack, savi
       header={header}
       footer={
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Button title='Back' variant='ghost' flex disabled={saving} onPress={onBack} />
-          <Button title='Save & continue' flex loading={saving} onPress={onContinue} />
+          <Button title={t('Back')} variant='ghost' flex disabled={saving} onPress={onBack} />
+          <Button title={t('Save & continue')} flex loading={saving} onPress={onContinue} />
         </View>
       }
     >

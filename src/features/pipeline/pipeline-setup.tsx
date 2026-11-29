@@ -62,7 +62,7 @@ export function PipelineSetup() {
   const save = useMutation({
     mutationFn: saveSettings,
     onSuccess: () => {
-      setNotice('Sales agent settings saved.');
+      setNotice(t('Sales agent settings saved.'));
       queryClient.invalidateQueries({ queryKey: pipelineKeys.all });
     },
   });
@@ -124,7 +124,7 @@ ${(vertical?.questions ?? [])
         />
         {capacity.limit !== null ? (
           <Text style={{ fontSize: 13, color: colors.textMuted }}>
-            {capacity.used}{' '}{t('of')}{' '}{capacity.limit}{' '}{t('leads handled this month')}
+            {t('{0} of {1} leads handled this month', capacity.used, capacity.limit)}
           </Text>
         ) : null}
       </Card>
@@ -169,7 +169,7 @@ ${(vertical?.questions ?? [])
             <Banner message={t('Connect Google Calendar in Plugins so the assistant can see your free times.')} />
           ) : (
             <>
-              <SelectField label={t('Calendar')} value={data.calendars.find((c) => c.id === draft.booking.calendarIntegrationId)?.name ?? 'Choose a calendar'} onPress={() => setPicker('calendar')} />
+              <SelectField label={t('Calendar')} value={data.calendars.find((c) => c.id === draft.booking.calendarIntegrationId)?.name ?? t('Choose a calendar')} onPress={() => setPicker('calendar')} />
               <Field label={t('Meeting name')} value={draft.booking.meetingName ?? ''} onChangeText={(meetingName) => setBooking({ meetingName })} placeholder={vertical?.meetingName} />
               <Field label={t('Location (optional)')} value={draft.booking.location ?? ''} onChangeText={(location) => setBooking({ location })} placeholder={t('Address or video link')} />
               <Field label={t('Time zone')} value={draft.booking.timezone} onChangeText={(timezone) => setBooking({ timezone })} autoCapitalize='none' />
@@ -233,7 +233,7 @@ ${(vertical?.questions ?? [])
             <Text style={{ fontSize: 12, color: colors.textMuted }}>{t('Comma-separated, up to 5. Email waits at least 24h.')}</Text>
             <SelectField
               label={t('Email sender for form leads')}
-              value={data.emailSenders.find((s) => s.id === draft.emailIntegrationId)?.name ?? 'None'}
+              value={data.emailSenders.find((s) => s.id === draft.emailIntegrationId)?.name ?? t('None')}
               onPress={() => setPicker('sender')}
             />
           </>
@@ -282,7 +282,7 @@ ${(vertical?.questions ?? [])
         onClose={() => setPicker(null)}
         title={t('Email sender')}
         value={draft.emailIntegrationId ?? '__none__'}
-        options={[{ value: '__none__', label: 'None' }, ...data.emailSenders.map((s) => ({ value: s.id, label: s.name, description: s.platform }))]}
+        options={[{ value: '__none__', label: t('None') }, ...data.emailSenders.map((s) => ({ value: s.id, label: s.name, description: s.platform }))]}
         onSelect={(id) => set({ emailIntegrationId: id === '__none__' ? undefined : id })}
       />
       <ConfirmDrawer

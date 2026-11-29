@@ -24,7 +24,7 @@ import { getSocket } from '@/lib/socket';
 import { radius, space, useColors } from '@/lib/theme';
 
 import { humanizeKey, useChatScreen } from './chat-ui';
-import { t, useLanguage } from '@/lib/i18n';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 const NODE_LABELS: Record<string, string> = {
   trigger: 'Trigger',
@@ -101,7 +101,7 @@ function orderSteps(nodes: AutomationNode[], edges: Edge[]): Step[] {
 function subtitle(node: AutomationNode) {
   const data = (node.data ?? {}) as Record<string, any>;
   const subtype = data.triggerType || data.actionType || data.contentType;
-  return [NODE_LABELS[node.type ?? ''] ?? node.type, subtype ? String(subtype).replace(/_/g, ' ') : ''].filter(Boolean).join(' · ');
+  return [tx(NODE_LABELS[node.type ?? '']) ?? node.type, subtype ? String(subtype).replace(/_/g, ' ') : ''].filter(Boolean).join(' · ');
 }
 
 /**
@@ -191,8 +191,8 @@ export function AutomationPreview({ projectId }: { projectId: string }) {
       <View style={{ flex: 1 }}>
         <Segmented
           options={[
-            { value: 'canvas', label: 'Canvas' },
-            { value: 'steps', label: 'Steps', count: nodes.length },
+            { value: 'canvas', label: t('Canvas') },
+            { value: 'steps', label: t('Steps'), count: nodes.length },
           ]}
           value={view}
           onChange={setView}
@@ -214,7 +214,7 @@ export function AutomationPreview({ projectId }: { projectId: string }) {
 
   if (view === 'canvas') {
     const node = nodes.find((item) => item.id === selected);
-    const title = String(node?.data?.title || 'Step');
+    const title = String(node?.data?.title || t('Step'));
     const outgoing = node ? edges.filter((edge) => edge.source === node.id) : [];
     return (
       <View style={{ flex: 1, gap: space.sm, paddingBottom: space.sm }}>
@@ -242,7 +242,7 @@ export function AutomationPreview({ projectId }: { projectId: string }) {
                       <View key={edge.id || `${edge.source}-${edge.target}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                         {edge.sourceHandle ? <Pill label={edge.sourceHandle === 'true' ? t('If true') : edge.sourceHandle === 'false' ? t('If false') : edge.sourceHandle} /> : null}
                         <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, color: colors.text }}>
-                          {String(target?.data?.title || NODE_LABELS[target?.type ?? ''] || 'Step')}
+                          {String(target?.data?.title || tx(NODE_LABELS[target?.type ?? '']) || t('Step'))}
                         </Text>
                         <Button
                           small
@@ -328,7 +328,7 @@ function StepRow({
   const colors = useColors();
   const { node } = step;
   const data = (node.data ?? {}) as Record<string, any>;
-  const title = String(data.title || data.label || NODE_LABELS[node.type ?? ''] || 'Step');
+  const title = String(data.title || data.label || tx(NODE_LABELS[node.type ?? '']) || t('Step'));
   const icon = NODE_ICONS[node.type ?? ''] ?? 'ellipse-outline';
 
   return (
@@ -411,7 +411,7 @@ function StepEditor({ projectId, node, onChanged }: { projectId: string; node: A
         edges: document.edges,
       }));
       await onChanged();
-      setNotice(response?.dropped?.length ? `Saved. Some invalid connections were removed: ${response.dropped.join(', ')}` : response?.message || 'Saved.');
+      setNotice(response?.dropped?.length ? t('Saved. Some invalid connections were removed: {0}', response.dropped.join(', ')) : response?.message || t('Saved.'));
     });
 
   const remove = () =>
@@ -476,7 +476,7 @@ function StepEditor({ projectId, node, onChanged }: { projectId: string; node: A
       {notice ? <Text style={{ fontSize: 13, color: colors.textMuted }}>{notice}</Text> : null}
       {result ? (
         <View style={{ gap: 4, padding: space.sm, borderRadius: radius.sm, backgroundColor: result.ok ? colors.successSurface : colors.dangerSurface }}>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: result.ok ? colors.success : colors.danger }}>{result.message}</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: result.ok ? colors.success : colors.danger }}>{tx(result.message)}</Text>
           {[...result.errors, ...result.trace].map((line, index) => (
             <Text key={`${index}-${line}`} style={{ fontSize: 12, color: colors.text }}>
               {line}

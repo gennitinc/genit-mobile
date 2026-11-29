@@ -3,7 +3,7 @@ import { type LayoutChangeEvent, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
 
 import { space, useColors } from '@/lib/theme';
-import { t, tx, useLanguage } from '@/lib/i18n';
+import { locale, t, tx, useLanguage } from '@/lib/i18n';
 
 export function Sparkline({ values: daily, color, height = 28, maxPoints = 12 }: { values: number[]; color?: string; height?: number; maxPoints?: number }) {
   useLanguage();
@@ -190,7 +190,7 @@ export function BarList({ items, color }: { items: { label: string; value: numbe
         <View key={item.label} style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={{ fontSize: 13, color: colors.textMuted }}>{tx(item.label)}</Text>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{item.value.toLocaleString()}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{item.value.toLocaleString(locale())}</Text>
           </View>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.surfacePressed, overflow: 'hidden' }}>
             <View style={{ width: `${(item.value / max) * 100}%`, height: '100%', backgroundColor: color ?? colors.primary }} />

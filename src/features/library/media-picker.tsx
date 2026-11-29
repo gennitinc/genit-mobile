@@ -88,9 +88,9 @@ export function MediaPickerDrawer({
       tall
       footer={
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Button title='Upload' variant='secondary' flex loading={uploading} onPress={upload} />
+          <Button title={t('Upload')} variant='secondary' flex loading={uploading} onPress={upload} />
           <Button
-            title={selected.length ? `Add ${selected.length}` : 'Add'}
+            title={selected.length ? t('Add {0}', selected.length) : t('Add')}
             flex
             disabled={!selected.length}
             onPress={() => {
@@ -117,7 +117,7 @@ export function MediaPickerDrawer({
               <Pressable
                 key={asset._id}
                 accessibilityRole='button'
-                accessibilityLabel={`${asset.name}${active ? ', selected' : ''}`}
+                accessibilityLabel={`${asset.name}${active ? t(', selected') : ''}`}
                 accessibilityState={{ selected: active }}
                 onPress={() => toggle(asset)}
                 style={{

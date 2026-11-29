@@ -23,7 +23,7 @@ import { errorMessage } from '@/lib/api';
 import { relativeTime } from '@/lib/format';
 import { openChatById, openNewChat } from '@/features/chat/navigate';
 import { space, useColors } from '@/lib/theme';
-import { t, useLanguage } from '@/lib/i18n';
+import { t, tx, useLanguage } from '@/lib/i18n';
 
 export default function AutomationScreen() {
   useLanguage();
@@ -50,7 +50,7 @@ export default function AutomationScreen() {
       actions={
         <IconButton
           icon='add'
-          label='New automation'
+          label={t('New automation')}
           onPress={() => openNewChat('Help me create a new automation', 'automation')}
         />
       }
@@ -64,9 +64,9 @@ export default function AutomationScreen() {
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
           <View style={{ gap: space.md }}>
-            <SearchField value={search} onChange={setSearch} placeholder='Search automations' />
+            <SearchField value={search} onChange={setSearch} placeholder={t('Search automations')} />
             <Text style={{ fontSize: 13, color: colors.textMuted }}>
-              Automations are built with Genit’s AI chat, which opens in the browser. You can switch them on or off here.
+              {t('Automations are built with Genit’s AI chat, which opens in the browser. You can switch them on or off here.')}
             </Text>
           </View>
         }
@@ -76,7 +76,7 @@ export default function AutomationScreen() {
           ) : list.isError ? (
             <LoadError error={list.error} onRetry={list.refetch} />
           ) : (
-            <Empty icon='git-network-outline' title={term ? 'No matches' : 'No automations yet'} message='Start from a template below or describe one to Genit.' />
+            <Empty icon='git-network-outline' title={term ? t('No matches') : t('No automations yet')} message={t('Start from a template below or describe one to Genit.')} />
           )
         }
         renderItem={({ item }) => (
@@ -89,12 +89,12 @@ export default function AutomationScreen() {
         ListFooterComponent={
           <View style={{ gap: space.md, paddingTop: space.lg }}>
             {list.isFetchingNextPage ? <Loading /> : null}
-            <SectionTitle title='Templates' />
+            <SectionTitle title={t('Templates')} />
             {TEMPLATES.map((template) => (
               <Card key={template.title} onPress={() => openNewChat(template.prompt, 'automation')}>
                 <Pill label={template.badge} tone='primary' />
-                <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{template.title}</Text>
-                <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>{template.description}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{tx(template.title)}</Text>
+                <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>{tx(template.description)}</Text>
               </Card>
             ))}
           </View>
@@ -137,7 +137,7 @@ function AutomationCard({ project, onConfigure, onDelete }: { project: Automatio
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text numberOfLines={2} style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>
-            {project.title}
+            {tx(project.title)}
           </Text>
           <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('Updated')}{' '}{relativeTime(project.updatedAt)}</Text>
         </View>

@@ -127,15 +127,15 @@ export function MessageActions({
   return (
     <View style={{ flexDirection: 'row', gap: 2 }}>
       {text
-        ? action(copied ? 'checkmark' : 'copy-outline', copied ? 'Copied' : 'Copy', async () => {
+        ? action(copied ? 'checkmark' : 'copy-outline', copied ? t('Copied') : t('Copy'), async () => {
             await Clipboard.setStringAsync(stripTimeContext(text));
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           })
         : null}
       {onEdit ? action('create-outline', 'Edit', onEdit) : null}
-      {onLike ? action(reaction === 'like' ? 'thumbs-up' : 'thumbs-up-outline', 'Good response', onLike, reaction === 'like') : null}
-      {onDislike ? action(reaction === 'dislike' ? 'thumbs-down' : 'thumbs-down-outline', 'Bad response', onDislike, reaction === 'dislike') : null}
+      {onLike ? action(reaction === 'like' ? 'thumbs-up' : 'thumbs-up-outline', t('Good response'), onLike, reaction === 'like') : null}
+      {onDislike ? action(reaction === 'dislike' ? 'thumbs-down' : 'thumbs-down-outline', t('Bad response'), onDislike, reaction === 'dislike') : null}
       {onDelete ? action('trash-outline', 'Delete', onDelete) : null}
     </View>
   );
@@ -160,10 +160,10 @@ function StatusBadge({ status }: { status: AgentRun['status'] }) {
       <Text style={{ fontSize: 11, fontWeight: '600', color: tone === 'amber' ? '#B45309' : colors.textMuted }}>{label}</Text>
     </View>
   );
-  if (status === 'running') return badge('Working', 'muted', true);
-  if (status === 'awaiting_input') return badge('Waiting on you', 'amber');
-  if (status === 'awaiting_integration') return badge('Connect account', 'amber');
-  if (status === 'failed') return badge('Needs attention', 'amber');
+  if (status === 'running') return badge(t('Working'), 'muted', true);
+  if (status === 'awaiting_input') return badge(t('Waiting on you'), 'amber');
+  if (status === 'awaiting_integration') return badge(t('Connect account'), 'amber');
+  if (status === 'failed') return badge(t('Needs attention'), 'amber');
   return null;
 }
 
@@ -171,12 +171,12 @@ function StatusBadge({ status }: { status: AgentRun['status'] }) {
 
 export function friendlyError(error?: string) {
   if (!error) return '';
-  if (/^invalid_?value$/i.test(error.trim())) return 'Genit produced a value that did not match the available options. Please try again.';
-  if (/tool_use[\s\S]*tool_result[\s\S]*corresponding/i.test(error)) return 'A previous step was interrupted before its result was saved. Please try again.';
+  if (/^invalid_?value$/i.test(error.trim())) return t('Genit produced a value that did not match the available options. Please try again.');
+  if (/tool_use[\s\S]*tool_result[\s\S]*corresponding/i.test(error)) return t('A previous step was interrupted before its result was saved. Please try again.');
   if (/(?:messages\.\d+|InvalidToolInputError|NoSuchToolError|AI_[A-Z_]+|tool[_ -]?(?:use|result|call))/i.test(error)) {
-    return 'An internal step could not be completed. Please try again.';
+    return t('An internal step could not be completed. Please try again.');
   }
-  const busy = "We're seeing high demand right now. Please try again in a few moments.";
+  const busy = t('We\'re seeing high demand right now. Please try again in a few moments.');
   try {
     let parsed = JSON.parse(error);
     if (parsed.error && typeof parsed.error.message === 'string') {
@@ -192,38 +192,38 @@ export function friendlyError(error?: string) {
       return typeof message === 'string' ? message : JSON.stringify(message);
     }
     if (typeof parsed.message === 'string') return parsed.message;
-    return "We couldn't complete this request. Please try again.";
+    return t('We couldn\'t complete this request. Please try again.');
   } catch {
     if (/429|resource_exhausted|quota|rate limit/i.test(error)) return busy;
   }
-  return error.length <= 500 ? error : "We couldn't complete this request. Please try again.";
+  return error.length <= 500 ? error : t('We couldn\'t complete this request. Please try again.');
 }
 
 function errorTitle(code: string | undefined, provider: string | undefined) {
   const who = provider || 'Provider';
   switch (code) {
     case 'provider_plan_required':
-      return `${who} plan required`;
+      return t('{0} plan required', who);
     case 'provider_quota_limited':
-      return `${who} limit reached`;
+      return t('{0} limit reached', who);
     case 'provider_authentication_required':
-      return ['OpenAI', 'Anthropic', 'Google'].includes(provider || '') ? 'Contact support' : `Reconnect ${provider || 'provider'}`;
+      return ['OpenAI', 'Anthropic', 'Google'].includes(provider || '') ? t('Contact support') : t('Reconnect {0}', provider || 'provider');
     case 'provider_permission_denied':
-      return `${who} permission required`;
+      return t('{0} permission required', who);
     case 'provider_action_unavailable':
-      return `${who} action unavailable`;
+      return t('{0} action unavailable', who);
     case 'provider_temporarily_unavailable':
-      return `${who} temporarily unavailable`;
+      return t('{0} temporarily unavailable', who);
     case 'request_invalid':
-      return 'Check the request';
+      return t('Check the request');
     case 'resource_not_found':
-      return 'Requested item not found';
+      return t('Requested item not found');
     case 'execution_incomplete':
-      return 'Workflow did not finish';
+      return t('Workflow did not finish');
     case 'verification_failed':
-      return 'Final verification failed';
+      return t('Final verification failed');
     default:
-      return 'Action needs attention';
+      return t('Action needs attention');
   }
 }
 
@@ -247,7 +247,7 @@ export function resultLinks(value: unknown) {
     try {
       return `Open ${new URL(url).hostname.replace(/^www\./, '')}`;
     } catch {
-      return 'Open result';
+      return t('Open result');
     }
   };
   const visit = (current: unknown, path: string[], depth: number) => {
@@ -323,21 +323,21 @@ function workflowSummary(calls: AgentToolCall[]) {
 function pendingLabel(call: AgentToolCall) {
   switch (call.name) {
     case 'web_search':
-      return 'Searching the web';
+      return t('Searching the web');
     case 'create_automation_node':
-      return `Creating ${call.args?.data?.title || call.args?.type || 'node'}`;
+      return t('Creating {0}', call.args?.data?.title || call.args?.type || 'node');
     case 'connect_automation_nodes':
-      return 'Connecting nodes';
+      return t('Connecting nodes');
     case 'update_automation_node':
-      return `Updating ${call.args?.data?.title || 'node'}`;
+      return t('Updating {0}', call.args?.data?.title || 'node');
     case 'delete_automation_node': {
       const count = call.args?.nodeIds?.length || 1;
-      return count === 1 ? 'Removing node' : `Removing ${count} nodes`;
+      return count === 1 ? t('Removing node') : t('Removing {0} nodes', count);
     }
     case 'disconnect_automation_nodes':
-      return 'Disconnecting nodes';
+      return t('Disconnecting nodes');
     case 'get_automation_graph':
-      return 'Reading workflow';
+      return t('Reading workflow');
     default:
       return humanizeToolName(call.name);
   }
@@ -392,7 +392,7 @@ function ToolLinks({ links }: { links: { url: string; label: string }[] }) {
       ))}
       {links.length > 6 && !all ? (
         <Text onPress={() => setAll(true)} style={{ fontSize: 13, color: colors.textMuted }}>
-          {links.length - 6}{' '}{t('more')}{' '}{links.length - 6 === 1 ? 'link' : 'links'}
+          {links.length - 6 === 1 ? t('1 more link') : t('{0} more links', links.length - 6)}
         </Text>
       ) : null}
     </View>

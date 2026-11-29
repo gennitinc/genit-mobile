@@ -303,7 +303,7 @@ function ColorSheet({
           autoCapitalize='none'
           autoCorrect={false}
           maxLength={7}
-          error={hex.length === 7 && !valid ? 'Use a color like #4F46E5' : undefined}
+          error={hex.length === 7 && !valid ? t('Use a color like #4F46E5') : undefined}
         />
         <Button title={t('Save color')} disabled={!valid} onPress={() => onSave(hex.toUpperCase())} />
         {onRemove ? <Button title={t('Remove color')} variant='danger' onPress={onRemove} /> : null}
@@ -432,7 +432,7 @@ export function TagEditor({
           onSubmitEditing={add}
           trailing={
             draft.trim() ? (
-              <Pressable accessibilityRole='button' accessibilityLabel='Add' onPress={add} hitSlop={10}>
+              <Pressable accessibilityRole='button' accessibilityLabel={t('Add')} onPress={add} hitSlop={10}>
                 <Icon name='add-circle' size={24} color={colors.primary} />
               </Pressable>
             ) : null

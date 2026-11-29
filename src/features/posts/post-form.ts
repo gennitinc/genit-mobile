@@ -1,6 +1,7 @@
 import { platformMeta, type PostPlatform } from '@/lib/platforms';
 
 import type { PostPayload, SocialPost, SocialPostMedia } from './posts-api';
+import { locale, t } from '@/lib/i18n';
 
 export type PostWhen = 'draft' | 'scheduled' | 'published';
 export type YoutubePrivacy = 'public' | 'unlisted' | 'private';
@@ -117,27 +118,27 @@ export function validatePost(form: PostForm): string[] {
   for (const platform of form.platforms) {
     const label = platformMeta(platform).label;
     const rule = PLATFORM_RULES[platform];
-    if (!form.integrationIds[platform]) errors.add(`Choose a ${label} account.`);
+    if (!form.integrationIds[platform]) errors.add(t('Choose a {0} account.', label));
     if (!rule) continue;
-    if (rule.content === 'required' && !content) errors.add(`${label} requires a caption.`);
-    if (rule.content === 'content-or-media' && !content && !hasMedia) errors.add(`${label} requires a caption or media.`);
+    if (rule.content === 'required' && !content) errors.add(t('{0} requires a caption.', label));
+    if (rule.content === 'content-or-media' && !content && !hasMedia) errors.add(t('{0} requires a caption or media.', label));
     if (rule.media !== 'optional' && !hasMedia) {
-      errors.add(`${label} requires ${rule.media === 'required' ? 'an image or video' : `a ${rule.media}`}.`);
+      errors.add(rule.media === 'required' ? t('{0} requires an image or video.', label) : rule.media === 'image' ? t('{0} requires an image.', label) : t('{0} requires a video.', label));
     }
-    if (hasMedia && rule.media === 'image' && !kinds.includes('image')) errors.add(`${label} requires an image.`);
-    if (hasMedia && rule.media === 'video' && !kinds.includes('video')) errors.add(`${label} requires a video.`);
+    if (hasMedia && rule.media === 'image' && !kinds.includes('image')) errors.add(t('{0} requires an image.', label));
+    if (hasMedia && rule.media === 'video' && !kinds.includes('video')) errors.add(t('{0} requires a video.', label));
     if (rule.contentMax && content.length > rule.contentMax) {
-      errors.add(`${label} captions cannot exceed ${rule.contentMax.toLocaleString()} characters.`);
+      errors.add(t('{0} captions cannot exceed {1} characters.', label, rule.contentMax.toLocaleString(locale())));
     }
-    if (rule.titleRequired && !title) errors.add(`${label} requires a title.`);
-    if (rule.titleMax && title.length > rule.titleMax) errors.add(`${label} titles cannot exceed ${rule.titleMax} characters.`);
+    if (rule.titleRequired && !title) errors.add(t('{0} requires a title.', label));
+    if (rule.titleMax && title.length > rule.titleMax) errors.add(t('{0} titles cannot exceed {1} characters.', label, rule.titleMax));
   }
   if (form.platforms.includes('youtube') && form.youtubeNewPlaylist && !form.youtubePlaylistTitle.trim()) {
-    errors.add('Name the new YouTube playlist.');
+    errors.add(t('Name the new YouTube playlist.'));
   }
   if (form.when === 'scheduled') {
-    if (!form.scheduledFor) errors.add('Choose a publish time for a scheduled post.');
-    else if (form.scheduledFor.getTime() <= Date.now()) errors.add('Choose a publish time in the future.');
+    if (!form.scheduledFor) errors.add(t('Choose a publish time for a scheduled post.'));
+    else if (form.scheduledFor.getTime() <= Date.now()) errors.add(t('Choose a publish time in the future.'));
   }
   return [...errors];
 }

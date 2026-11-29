@@ -144,7 +144,7 @@ export default function PostsScreen() {
   return (
     <Page
       title={t('Posts')}
-      actions={<IconButton icon='add' label='New post' onPress={() => setComposer({ mode: 'create' })} />}
+      actions={<IconButton icon='add' label={t('New post')} onPress={() => setComposer({ mode: 'create' })} />}
     >
       <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         data={visible}
@@ -159,18 +159,18 @@ export default function PostsScreen() {
               value={view}
               onChange={setView}
               options={[
-                { value: 'live', label: 'Live' },
-                { value: 'scheduled', label: 'Scheduled', count: scheduled.length },
-                { value: 'drafts', label: 'Drafts', count: drafts.length },
+                { value: 'live', label: t('Live') },
+                { value: 'scheduled', label: t('Scheduled'), count: scheduled.length },
+                { value: 'drafts', label: t('Drafts'), count: drafts.length },
               ]}
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <View style={{ flex: 1 }}>
-                <SearchField value={search} onChange={setSearch} placeholder='Search posts' />
+                <SearchField value={search} onChange={setSearch} placeholder={t('Search posts')} />
               </View>
               <Pressable
                 accessibilityRole='button'
-                accessibilityLabel={`Filter by platform: ${platformLabel}`}
+                accessibilityLabel={t('Filter by platform: {0}', platformLabel)}
                 accessibilityState={{ selected: platformFilter !== 'all' }}
                 onPress={() => setFilterOpen(true)}
                 style={({ pressed }) => ({
@@ -189,9 +189,9 @@ export default function PostsScreen() {
             </View>
             {view === 'live' && failures.length ? (
               <Banner
-                message={`Couldn't load posts from ${failures
-                  .map((failure) => failure.connection?.accountName ?? 'an account')
-                  .join(', ')}. Pull down to try again.`}
+                message={t('Couldn\'t load posts from {0}. Pull down to try again.', failures
+                  .map((failure) => failure.connection?.accountName ?? t('an account'))
+                  .join(', '))}
               />
             ) : null}
           </View>
@@ -204,9 +204,9 @@ export default function PostsScreen() {
           ) : (
             <Empty
               icon='images-outline'
-              title={view === 'live' ? 'No live posts' : view === 'scheduled' ? 'Nothing scheduled' : 'No drafts'}
-              message={view === 'live' ? 'Posts you publish to connected accounts show up here.' : 'Create a post to get started.'}
-              action={view === 'live' ? undefined : { label: 'New post', onPress: () => setComposer({ mode: 'create' }) }}
+              title={view === 'live' ? t('No live posts') : view === 'scheduled' ? t('Nothing scheduled') : t('No drafts')}
+              message={view === 'live' ? t('Posts you publish to connected accounts show up here.') : t('Create a post to get started.')}
+              action={view === 'live' ? undefined : { label: t('New post'), onPress: () => setComposer({ mode: 'create' }) }}
             />
           )
         }
@@ -226,7 +226,7 @@ export default function PostsScreen() {
         title={t('Platform')}
         value={platformFilter}
         options={[
-          { value: 'all', label: 'All platforms', icon: <Icon name='apps' size={22} color={colors.textMuted} /> },
+          { value: 'all', label: t('All platforms'), icon: <Icon name='apps' size={22} color={colors.textMuted} /> },
           ...POST_PLATFORMS.map((platform) => ({
             value: platform,
             label: platformMeta(platform).label,
@@ -246,9 +246,9 @@ export default function PostsScreen() {
         onClose={() => setMenuPost(null)}
         title={t('Post')}
         options={[
-          ...(menuPost && canEdit(menuPost) ? [{ value: 'edit' as const, label: 'Edit' }] : []),
-          ...(menuPost && (menuPost.remote || menuPost.status === 'published') ? [{ value: 'details' as const, label: 'Analytics and comments' }] : []),
-          ...(menuPost && canDelete(menuPost) ? [{ value: 'delete' as const, label: 'Delete' }] : []),
+          ...(menuPost && canEdit(menuPost) ? [{ value: 'edit' as const, label: t('Edit') }] : []),
+          ...(menuPost && (menuPost.remote || menuPost.status === 'published') ? [{ value: 'details' as const, label: t('Analytics and comments') }] : []),
+          ...(menuPost && canDelete(menuPost) ? [{ value: 'delete' as const, label: t('Delete') }] : []),
         ]}
         onSelect={(action) => {
           const post = menuPost;
@@ -293,10 +293,10 @@ function PostCard({ post, onPress, onMore }: { post: DisplayPost; onPress: () =>
   const metrics = metricsOf(post);
   const when =
     post.status === 'scheduled'
-      ? `Scheduled ${dateTime(post.scheduledFor)}`
+      ? t('Scheduled {0}', dateTime(post.scheduledFor))
       : post.publishedAt
         ? relativeTime(post.publishedAt)
-        : `Edited ${relativeTime(post.updatedAt)}`;
+        : t('Edited {0}', relativeTime(post.updatedAt));
 
   return (
     <Pressable
@@ -323,12 +323,12 @@ function PostCard({ post, onPress, onMore }: { post: DisplayPost; onPress: () =>
           <Text numberOfLines={1} style={{ flex: 1, fontSize: 13, color: colors.textMuted }}>
             {post.accountName ? `@${post.accountName}` : tx(meta.label)} · {when}
           </Text>
-          <Pill label={post.status} tone={STATUS_TONE[post.status]} />
+          <Pill label={postStatusLabel(post.status)} tone={STATUS_TONE[post.status]} />
           {onMore ? <IconButton icon='ellipsis-horizontal' label={t('Post actions')} onPress={onMore} /> : null}
         </View>
         {post.title ? (
           <Text numberOfLines={2} style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>
-            {post.title}
+            {tx(post.title)}
           </Text>
         ) : null}
         {post.content ? (
@@ -360,4 +360,10 @@ function Metric({ icon, value }: { icon: 'eye-outline' | 'heart-outline' | 'chat
       <Text style={{ fontSize: 13, color: colors.textMuted }}>{compactNumber(value)}</Text>
     </View>
   );
+}
+
+/** The post's status for its badge, in the interface language. */
+function postStatusLabel(status: string) {
+  const labels: Record<string, string> = { draft: t('Draft'), scheduled: t('Scheduled'), published: t('Published'), failed: t('Failed') };
+  return labels[status] ?? status;
 }

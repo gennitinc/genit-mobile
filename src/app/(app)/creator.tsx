@@ -108,7 +108,7 @@ export default function CreatorScreen() {
           </Text>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Button title={copied === 'link' ? t('Copied') : t('Copy link')} small flex onPress={() => run(() => copy(s.referralLink, 'link'))} />
-            <Button title={t('Share')} variant='secondary' small flex onPress={() => run(() => Share.share({ message: `Join me on Genit: ${s.referralLink}`, url: s.referralLink }))} />
+            <Button title={t('Share')} variant='secondary' small flex onPress={() => run(() => Share.share({ message: t('Join me on Genit: {0}', s.referralLink), url: s.referralLink }))} />
           </View>
           <View style={{ alignItems: 'center', gap: space.sm, paddingTop: space.sm }}>
             <Image
@@ -128,8 +128,8 @@ export default function CreatorScreen() {
             <SectionTitle title={t('Supporters')} />
             <BarList
               items={[
-                { label: 'Supporting more than 7 days', value: s.activeSupporters },
-                { label: 'Expiring within 7 days', value: s.expiringSupporters },
+                { label: t('Supporting more than 7 days'), value: s.activeSupporters },
+                { label: t('Expiring within 7 days'), value: s.expiringSupporters },
               ]}
             />
           </Card>
@@ -147,7 +147,7 @@ export default function CreatorScreen() {
                   title={person.username}
                   subtitle={t('{0} day{1} active', person.daysActive, person.daysActive === 1 ? '' : 's')}
                   leading={<Avatar uri={person.userdp} name={person.username} size={36} />}
-                  trailing={<Pill label={person.isActive ? 'Active' : 'New'} tone={person.isActive ? 'success' : 'neutral'} />}
+                  trailing={<Pill label={person.isActive ? t('Active') : t('New')} tone={person.isActive ? 'success' : 'neutral'} />}
                 />
               ))}
             </View>
@@ -161,7 +161,7 @@ export default function CreatorScreen() {
     <Page
       title={enrollment.data ? t('Creator dashboard') : t('Creators Program')}
       back={() => router.back()}
-      actions={enrollment.data ? <IconButton icon='refresh' label='Refresh' busy={stats.isFetching} onPress={() => void refresh()} /> : undefined}
+      actions={enrollment.data ? <IconButton icon='refresh' label={t('Refresh')} busy={stats.isFetching} onPress={() => void refresh()} /> : undefined}
     >
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: space.page, paddingBottom: space.xxl, gap: space.lg }}

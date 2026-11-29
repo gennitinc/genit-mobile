@@ -7,9 +7,11 @@ import { FlowHeader } from '@/features/orgs/flow-header';
 import { brandFromOrganization, currentOrganization, updateOrganization } from '@/features/orgs/orgs-api';
 import { errorMessage } from '@/lib/api';
 import { type BrandData, emptyBrand } from '@/lib/types';
+import { t, useLanguage } from '@/lib/i18n';
 
 /** Edits the current organization's brand: what Genit applies when brand identity is on. */
 export default function BrandScreen() {
+  useLanguage();
   const { user, refreshUser } = useAuth();
   const org = currentOrganization(user);
   const [brand, setBrand] = useState<BrandData>(() => (org ? brandFromOrganization(org) : emptyBrand));
@@ -32,13 +34,13 @@ export default function BrandScreen() {
 
   return (
     <StepBrandDna
-      header={<FlowHeader title='Brand identity' onBack={() => router.back()} />}
+      header={<FlowHeader title={t('Brand identity')} onBack={() => router.back()} />}
       brand={brand}
       onChange={(patch) => setBrand((previous) => ({ ...previous, ...patch }))}
       onContinue={save}
       onBack={() => router.back()}
       saving={saving}
-      error={error || (org ? '' : 'Choose an organization first.')}
+      error={error || (org ? '' : t('Choose an organization first.'))}
     />
   );
 }

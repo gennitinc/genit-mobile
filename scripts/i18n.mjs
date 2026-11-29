@@ -13,7 +13,10 @@ import ts from 'typescript';
 const root = path.resolve(import.meta.dirname, '..');
 const web = path.resolve(root, '../gennit-app');
 const targets = ['es', 'fr'];
-const COPY_PROPS = new Set(['title', 'label', 'subtitle', 'description', 'message', 'hint', 'placeholder', 'caption']);
+const COPY_PROPS = new Set([
+  'title', 'label', 'subtitle', 'description', 'message', 'hint', 'placeholder', 'caption',
+  'summary', 'eyebrow', 'text', 'badge', 'copy', 'category',
+]);
 // Brand names and sample values (code, addresses, time zones) stay as they are.
 const KEEP = new Set([
   'Genit', 'Pro', 'OK', '{"key": "value"}', '{{trigger.message}}', '@handle', 'Africa/Lagos',
@@ -46,8 +49,29 @@ function collect(file, keys) {
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && ['t', 'tr'].includes(node.expression.text) && node.arguments.length) {
       add(node.arguments[0]);
     }
-    // Lists of options and menu entries; API modules carry server fields, not copy.
-    if (tsx && ts.isPropertyAssignment(node) && COPY_PROPS.has(node.name.getText(sf).replace(/["']/g, ''))) add(node.initializer);
+    // tc('Open', 'conversation status') reads the key "Open (conversation status)".
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'tc' && node.arguments.length > 1) {
+      const [text, context] = node.arguments.map(literal);
+      if (text && context) keys.add(`${text} (${context})`);
+    }
+    // Errors the app raises itself reach the screen through errorMessage(), which translates them.
+    if (ts.isNewExpression(node) && /^(Error|ApiError)$/.test(node.expression.getText(sf)) && node.arguments) {
+      for (const argument of node.arguments) {
+        if (ts.isConditionalExpression(argument) || ts.isStringLiteralLike(argument)) add(argument);
+        if (ts.isBinaryExpression(argument)) add(argument.right);
+      }
+    }
+    // Lists of options, menu entries and catalogs (step and plugin lists live in .ts modules).
+    if (ts.isPropertyAssignment(node) && COPY_PROPS.has(node.name.getText(sf).replace(/["']/g, ''))) add(node.initializer);
+    // Lookup tables of names: const STAGE_LABEL = { new: 'New', … }, translated where they render.
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && /_LABELS?$/.test(node.name.text) && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
+      for (const property of node.initializer.properties) if (ts.isPropertyAssignment(property)) add(property.initializer);
+    }
+    // Lists of choices: ['Daily', 'Weekly', …]. Codes in capitals (GET, POST) are not copy.
+    if (ts.isArrayLiteralExpression(node) && node.elements.length > 1 && node.elements.every((element) => literal(element))) {
+      const items = node.elements.map(literal);
+      if (items.every((item) => /^[A-Z][a-z]/.test(item))) items.forEach((item) => looksLikeCopy(item) && keys.add(item));
+    }
     ts.forEachChild(node, visit);
   })(sf);
 }
@@ -87,6 +111,13 @@ const keys = new Set();
 for (const file of sourceFiles(path.join(root, 'src'))) collect(file, keys);
 // Language names, shown in the picker through t(option.english).
 for (const key of ['English', 'Spanish', 'French']) keys.add(key);
+keys.add('Something went wrong. Please try again.');
+// Short time units from relativeTime() (one letter, so the copy filter skips them).
+for (const unit of ['{0}m', '{0}h', '{0}d']) keys.add(unit);
+// Tab names, read through tc(label, 'tab') in the tab bar.
+for (const tab of ['Home', 'Posts', 'Inbox', 'Calendar', 'More']) keys.add(`${tab} (tab)`);
+// Inbox filter chips, read through tc(label, 'conversation status').
+for (const status of ['All', 'Open', 'Resolved', 'Snoozed']) keys.add(`${status} (conversation status)`);
 for (const key of KEEP) keys.delete(key);
 
 const mergeIndex = process.argv.indexOf('--merge');

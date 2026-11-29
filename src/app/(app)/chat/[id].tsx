@@ -146,11 +146,11 @@ export default function ChatScreen() {
   const inspiration = savedInspiration && savedInspiration !== removedInspiration ? savedInspiration : null;
   const working = activeRun
     ? activeRun.toolCalls.some((call) => !call.result)
-      ? 'Genit is working on a step…'
+      ? t('Genit is working on a step…')
       : activeRun.thinkingActive
-        ? 'Genit is thinking…'
-        : 'Genit is working…'
-    : live.status || (live.generatingImage ? 'Generating your design…' : null);
+        ? t('Genit is thinking…')
+        : t('Genit is working…')
+    : live.status || (live.generatingImage ? t('Generating your design…') : null);
 
   const send = async ({ prompt, text, attachedFiles, agentModelId, useBrandIdentity }: Parameters<Parameters<typeof Composer>[0]['onSend']>[0]) => {
     setError('');
@@ -217,15 +217,15 @@ export default function ChatScreen() {
         }
         ListEmptyComponent={
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingVertical: 80 }}>
-            <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>Start a conversation</Text>
-            <Text style={{ fontSize: 14, color: colors.textMuted, textAlign: 'center' }}>Ask anything, or describe what you’d like Genit to create or do.</Text>
+            <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>{t('Start a conversation')}</Text>
+            <Text style={{ fontSize: 14, color: colors.textMuted, textAlign: 'center' }}>{t('Ask anything, or describe what you’d like Genit to create or do.')}</Text>
           </View>
         }
         ListFooterComponent={
           streaming ? (
             <View style={{ gap: space.sm, paddingTop: items.length ? space.xl : 0 }}>
               <GenitHeader status={<ActivityIndicator size='small' color={colors.textMuted} />} />
-              {live.streamingText ? <Markdown>{live.streamingText}</Markdown> : <Text style={{ fontSize: 14, color: colors.textMuted }}>{live.status || (live.generatingImage ? 'Generating your design…' : 'Thinking…')}</Text>}
+              {live.streamingText ? <Markdown>{live.streamingText}</Markdown> : <Text style={{ fontSize: 14, color: colors.textMuted }}>{live.status || (live.generatingImage ? t('Generating your design…') : t('Thinking…'))}</Text>}
             </View>
           ) : undefined
         }
@@ -240,9 +240,9 @@ export default function ChatScreen() {
         back={() => (router.canGoBack() ? router.back() : router.replace('/chat'))}
         actions={
           <>
-            {designs.length && available?.kind !== 'designs' ? <IconButton icon='images-outline' label='Design studio' onPress={() => setPreview({ kind: 'designs' })} /> : null}
-            {available ? <IconButton icon='albums-outline' label='Show preview' onPress={() => setPreview(available)} /> : null}
-            <IconButton icon='ellipsis-horizontal' label='Chat options' onPress={() => setMenu(true)} />
+            {designs.length && available?.kind !== 'designs' ? <IconButton icon='images-outline' label={t('Design studio')} onPress={() => setPreview({ kind: 'designs' })} /> : null}
+            {available ? <IconButton icon='albums-outline' label={t('Show preview')} onPress={() => setPreview(available)} /> : null}
+            <IconButton icon='ellipsis-horizontal' label={t('Chat options')} onPress={() => setMenu(true)} />
           </>
         }
       >
@@ -297,10 +297,10 @@ export default function ChatScreen() {
         onClose={() => setMenu(false)}
         title={title}
         options={[
-          { value: 'new', label: 'New chat', icon: <Icon name='create-outline' size={22} color={colors.text} /> },
-          { value: 'history', label: 'All chats', icon: <Icon name='time-outline' size={22} color={colors.text} /> },
-          { value: 'archive', label: 'Archive chat', icon: <Icon name='archive-outline' size={22} color={colors.text} /> },
-          { value: 'delete', label: 'Delete chat', icon: <Icon name='trash-outline' size={22} color={colors.danger} /> },
+          { value: 'new', label: t('New chat'), icon: <Icon name='create-outline' size={22} color={colors.text} /> },
+          { value: 'history', label: t('All chats'), icon: <Icon name='time-outline' size={22} color={colors.text} /> },
+          { value: 'archive', label: t('Archive chat'), icon: <Icon name='archive-outline' size={22} color={colors.text} /> },
+          { value: 'delete', label: t('Delete chat'), icon: <Icon name='trash-outline' size={22} color={colors.danger} /> },
         ]}
         onSelect={(action) => {
           if (action === 'new') router.push('/chat');

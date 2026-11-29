@@ -20,7 +20,7 @@ import {
   type PipelineLead,
   SOURCE_LABEL,
   STAGE_COLOR,
-  STAGE_LABEL,
+  stageLabel,
   updateLead,
 } from '@/features/pipeline/pipeline-api';
 import { PipelineSetup } from '@/features/pipeline/pipeline-setup';
@@ -58,7 +58,7 @@ export default function PipelineScreen() {
     <Page
       title={t('Pipeline')}
       back={() => router.back()}
-      actions={<IconButton icon='person-add-outline' label='Add lead' onPress={() => setAdding(true)} />}
+      actions={<IconButton icon='person-add-outline' label={t('Add lead')} onPress={() => setAdding(true)} />}
     >
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         refreshControl={
@@ -83,9 +83,9 @@ export default function PipelineScreen() {
             value={tab}
             onChange={setTab}
             options={[
-              { value: 'board', label: 'Board' },
-              { value: 'funnel', label: 'Funnel' },
-              { value: 'setup', label: 'Setup' },
+              { value: 'board', label: t('Board') },
+              { value: 'funnel', label: t('Funnel') },
+              { value: 'setup', label: t('Setup') },
             ]}
           />
         </View>
@@ -99,7 +99,7 @@ export default function PipelineScreen() {
               {LEAD_STAGES.map((s) => (
                 <Chip
                   key={s}
-                  label={STAGE_LABEL[s]}
+                  label={stageLabel(s)}
                   active={stage === s}
                   count={all.filter((lead) => leadStage(lead) === s).length}
                   onPress={() => setStage(s)}
@@ -114,7 +114,7 @@ export default function PipelineScreen() {
               ) : leads.isError ? (
                 <LoadError error={leads.error} onRetry={leads.refetch} />
               ) : inStage.length === 0 ? (
-                <Empty icon='people-outline' title={t('No {0} leads', STAGE_LABEL[stage].toLowerCase())} />
+                <Empty icon='people-outline' title={t('No leads in {0}', stageLabel(stage))} />
               ) : (
                 inStage.map((lead) => (
                   <LeadCard
@@ -138,12 +138,12 @@ export default function PipelineScreen() {
               <>
                 <Card>
                   <SectionTitle title={t('Last 30 days')} />
-                  <BarList items={r.steps.map((step) => ({ label: `${STAGE_LABEL[step.stage]} · ${step.ofCaptured}%`, value: step.count }))} />
+                  <BarList items={r.steps.map((step) => ({ label: `${stageLabel(step.stage)} · ${step.ofCaptured}%`, value: step.count }))} />
                 </Card>
                 <Card>
                   <SectionTitle title={t('Speed to lead')} />
                   <Text style={{ fontSize: 14, color: colors.text }}>
-                    {t('Median first reply')}{' '}{formatMinutes(r.speedToLead.medianMinutes)} · {r.speedToLead.within5MinutesPct}{t('% within 5 minutes ·')}{' '}{r.speedToLead.unanswered}{' '}{t('unanswered')}
+                    {t('Median first reply {0} · {1}% within 5 minutes · {2} unanswered', formatMinutes(r.speedToLead.medianMinutes), r.speedToLead.within5MinutesPct, r.speedToLead.unanswered)}
                   </Text>
                 </Card>
                 {r.bySource.length ? (
@@ -189,7 +189,7 @@ export default function PipelineScreen() {
         onClose={() => setMoving(null)}
         title={t('Move {0}', moving?.fullName ?? 'lead')}
         value={moving ? leadStage(moving) : undefined}
-        options={LEAD_STAGES.map((s) => ({ value: s, label: STAGE_LABEL[s], icon: <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: STAGE_COLOR[s] }} /> }))}
+        options={LEAD_STAGES.map((s) => ({ value: s, label: stageLabel(s), icon: <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: STAGE_COLOR[s] }} /> }))}
         onSelect={(to) => moving && leadStage(moving) !== to && move.mutate({ lead: moving, to })}
       />
 
@@ -235,7 +235,7 @@ function SourceRow({ name, captured, booked, won }: { name: string; captured: nu
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Text style={{ fontSize: 14, color: colors.text }}>{name}</Text>
       <Text style={{ fontSize: 13, color: colors.textMuted }}>
-        {captured}{' '}{t('in ·')}{' '}{booked}{' '}{t('booked ·')}{' '}{won}{' '}{t('won')}
+        {t('{0} in · {1} booked · {2} won', captured, booked, won)}
       </Text>
     </View>
   );
@@ -266,15 +266,15 @@ function AddLeadDrawer({ visible, onClose }: { visible: boolean; onClose: () => 
   });
 
   const submit = () => {
-    if (!form.name.trim()) return setError('Enter a name.');
-    if (!form.email.trim() && !form.phone.trim()) return setError('Add an email or phone number so the lead can be contacted.');
-    if (form.dealValue && !Number.isFinite(Number(form.dealValue))) return setError('Deal value must be a number.');
+    if (!form.name.trim()) return setError(t('Enter a name.'));
+    if (!form.email.trim() && !form.phone.trim()) return setError(t('Add an email or phone number so the lead can be contacted.'));
+    if (form.dealValue && !Number.isFinite(Number(form.dealValue))) return setError(t('Deal value must be a number.'));
     setError('');
     add.mutate();
   };
 
   return (
-    <Drawer visible={visible} onClose={onClose} title={t('Add lead')} tall footer={<Button title='Add lead' loading={add.isPending} onPress={submit} />}>
+    <Drawer visible={visible} onClose={onClose} title={t('Add lead')} tall footer={<Button title={t('Add lead')} loading={add.isPending} onPress={submit} />}>
       <Banner message={error} />
       <Field label={t('Name')} value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
       <Field label={t('Email')} value={form.email} onChangeText={(email) => setForm({ ...form, email })} keyboardType='email-address' autoCapitalize='none' />

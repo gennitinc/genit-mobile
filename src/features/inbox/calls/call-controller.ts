@@ -3,6 +3,7 @@ import type { MediaStream, RTCPeerConnection } from 'react-native-webrtc';
 import { errorMessage as apiErrorMessage } from '@/lib/api';
 
 import { acceptCall, callCustomerName, type CallSession, type CallStatus, createCall, endCall, rejectCall } from './calls-api';
+import { t } from '@/lib/i18n';
 
 /**
  * In-app WhatsApp voice calls over WebRTC. A port of gennit-app's
@@ -27,9 +28,9 @@ const TERMINAL = new Set<CallStatus>(['declined', 'missed', 'ended', 'failed']);
 
 function errorMessage(error: unknown) {
   if (error && typeof error === 'object' && 'name' in error && error.name === 'NotAllowedError') {
-    return 'Microphone access is off. Turn it on for Genit in Settings to call.';
+    return t('Microphone access is off. Turn it on for Genit in Settings to call.');
   }
-  return apiErrorMessage(error) || 'The call could not be completed.';
+  return apiErrorMessage(error) || t('The call could not be completed.');
 }
 
 function waitFor(pc: RTCPeerConnection, event: 'icegatheringstatechange' | 'connectionstatechange', done: () => boolean, timeoutMs: number) {
@@ -82,7 +83,7 @@ class CallController {
     stream.getTracks().forEach((track) => pc.addTrack(track, stream));
     // Remote audio plays through the call audio session automatically on native.
     pc.addEventListener('connectionstatechange', () => {
-      if (pc === this.pc && pc.connectionState === 'failed') void this.fail('The audio connection dropped.');
+      if (pc === this.pc && pc.connectionState === 'failed') void this.fail(t('The audio connection dropped.'));
     });
     this.pc = pc;
     this.stream = stream;
@@ -229,7 +230,7 @@ class CallController {
       try {
         await pc.setRemoteDescription({ type: 'answer', sdp: answer });
       } catch {
-        return this.fail('WhatsApp returned an audio answer we could not use.');
+        return this.fail(t('WhatsApp returned an audio answer we could not use.'));
       }
     }
 

@@ -73,7 +73,7 @@ export function CampaignOutreach({ campaign, onChanged }: { campaign: GtmCampaig
     setError('');
     run.mutate(async () => {
       await saveOutreach(campaign._id, settings());
-      setNotice('Outreach settings saved.');
+      setNotice(t('Outreach settings saved.'));
     });
   };
 
@@ -81,14 +81,14 @@ export function CampaignOutreach({ campaign, onChanged }: { campaign: GtmCampaig
     setNotice('');
     await saveOutreach(campaign._id, settings());
     const result = await launchOutreach(campaign._id);
-    setNotice(`${result.scheduled} message${result.scheduled === 1 ? '' : 's'} scheduled${result.rejected.length ? `, ${result.rejected.length} skipped` : ''}.`);
+    setNotice(t('{0} message{1} scheduled{2}.', result.scheduled, result.scheduled === 1 ? '' : 's', result.rejected.length ? `, ${result.rejected.length} skipped` : ''));
     await refresh();
   };
 
   const importRecipients = () => {
     setNotice('');
     setError('');
-    if (!consent) return setError('Confirm that these recipients agreed to hear from you.');
+    if (!consent) return setError(t('Confirm that these recipients agreed to hear from you.'));
     const parsed = recipientText
       .split(/\r?\n/)
       .map((line) => line.split(',').map((part) => part.trim()))
@@ -102,13 +102,13 @@ export function CampaignOutreach({ campaign, onChanged }: { campaign: GtmCampaig
       }));
     const invalid = parsed.findIndex((item) => !item.address || !OUTREACH_CHANNELS.some((channel) => channel.value === item.channel));
     if (!parsed.length || invalid !== -1) {
-      return setError(invalid === -1 ? 'Use one recipient per line: channel,address,name' : `Line ${invalid + 1}: use channel,address,name with a supported channel.`);
+      return setError(invalid === -1 ? t('Use one recipient per line: channel,address,name') : t('Line {0}: use channel,address,name with a supported channel.', invalid + 1));
     }
     run.mutate(async () => {
       await addRecipients(campaign._id, parsed);
       setRecipientText('');
       setConsent(false);
-      setNotice(`Added ${parsed.length} recipient${parsed.length === 1 ? '' : 's'}.`);
+      setNotice(t('Added {0} recipient{1}.', parsed.length, parsed.length === 1 ? '' : 's'));
     });
   };
 
@@ -181,7 +181,7 @@ export function CampaignOutreach({ campaign, onChanged }: { campaign: GtmCampaig
                   <Field label={t('Template name')} value={variant.templateName ?? ''} onChangeText={(templateName) => updateVariant(index, { templateName })} autoCapitalize='none' />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Field label={t('Language')} value={variant.templateLanguage ?? 'en_US'} onChangeText={(templateLanguage) => updateVariant(index, { templateLanguage })} autoCapitalize='none' />
+                  <Field label={t('Language')} value={variant.templateLanguage ?? t('en_US')} onChangeText={(templateLanguage) => updateVariant(index, { templateLanguage })} autoCapitalize='none' />
                 </View>
               </View>
             ) : null}
@@ -201,7 +201,7 @@ export function CampaignOutreach({ campaign, onChanged }: { campaign: GtmCampaig
               <SelectField
                 key={channel}
                 label={OUTREACH_CHANNELS.find((c) => c.value === channel)?.label}
-                value={account ? accountLabel(account) : accountsFor(channel).length ? 'Choose an account' : 'No connected account'}
+                value={account ? accountLabel(account) : accountsFor(channel).length ? t('Choose an account') : t('No connected account')}
                 onPress={() => setPicker({ kind: 'sender', channel })}
               />
             );
@@ -249,7 +249,7 @@ export function CampaignOutreach({ campaign, onChanged }: { campaign: GtmCampaig
                   <View style={{ alignItems: 'flex-end', gap: 4 }}>
                     <Pill label={recipient.status} tone={recipient.status === 'failed' ? 'danger' : recipient.status === 'replied' ? 'success' : 'neutral'} />
                     {recipient.status !== 'suppressed' ? (
-                      <Button title='Suppress' variant='ghost' small onPress={() => run.mutate(() => suppressRecipient(campaign._id, recipient._id))} />
+                      <Button title={t('Suppress')} variant='ghost' small onPress={() => run.mutate(() => suppressRecipient(campaign._id, recipient._id))} />
                     ) : null}
                   </View>
                 }
@@ -261,7 +261,7 @@ export function CampaignOutreach({ campaign, onChanged }: { campaign: GtmCampaig
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <Button title={t('Previous')} variant='ghost' small disabled={page <= 1} onPress={() => setPage(page - 1)} />
             <Text style={{ flex: 1, textAlign: 'center', fontSize: 13, color: colors.textMuted }}>
-              {t('Page')}{' '}{page}{' '}{t('of')}{' '}{pagination.totalPages}
+              {t('Page {0} of {1}', page, pagination.totalPages)}
             </Text>
             <Button title={t('Next')} variant='ghost' small disabled={!pagination.hasNextPage} onPress={() => setPage(page + 1)} />
           </View>

@@ -1,4 +1,5 @@
 import { API_URL } from './config';
+import { t } from './i18n';
 
 export class ApiError extends Error {
   /** HTTP status, or 0 when the request never reached the server. */
@@ -124,6 +125,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   return data as T;
 }
 
+/** What went wrong, in the interface language when the app wrote it (server messages stay as sent). */
 export function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+  return t(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
 }

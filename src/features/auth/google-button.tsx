@@ -75,11 +75,11 @@ export function GoogleButton({ onError, referralCode }: Props) {
 
   const handlePress = async () => {
     if (isPlainExpoGo) {
-      onError('Google Sign-In requires a development or production build (not Expo Go).');
+      onError(t('Google Sign-In requires a development or production build (not Expo Go).'));
       return;
     }
     if (!GOOGLE_WEB_CLIENT_ID || (Platform.OS === 'ios' && !GOOGLE_IOS_CLIENT_ID)) {
-      onError('Google Sign-In is not configured for this build.');
+      onError(t('Google Sign-In is not configured for this build.'));
       return;
     }
     setBusy(true);
@@ -107,7 +107,7 @@ export function GoogleButton({ onError, referralCode }: Props) {
         return;
       }
       if (error?.code === 'PLAY_SERVICES_NOT_AVAILABLE') {
-        onError('Google Play Services is not available or up to date on this device.');
+        onError(t('Google Play Services is not available or up to date on this device.'));
         return;
       }
       onError(errorMessage(error));

@@ -19,7 +19,7 @@ import {
   type GoogleCalendar,
   isAllDay,
 } from './calendar-api';
-import { locale, t, useLanguage } from '@/lib/i18n';
+import { locale, t, tx, useLanguage } from '@/lib/i18n';
 
 type Values = {
   summary: string;
@@ -131,9 +131,9 @@ export function EventDrawer({
       .split(',')
       .map((email) => email.trim())
       .find((email) => email && !EMAIL.test(email));
-    if (!values.summary.trim()) return setError('Give the event a title.');
-    if (values.end < values.start) return setError('The event ends before it starts.');
-    if (badGuest) return setError(`"${badGuest}" isn't a valid email address.`);
+    if (!values.summary.trim()) return setError(t('Give the event a title.'));
+    if (values.end < values.start) return setError(t('The event ends before it starts.'));
+    if (badGuest) return setError(t('"{0}" isn\'t a valid email address.', badGuest));
     setSaving(true);
     setError('');
     try {
@@ -160,12 +160,12 @@ export function EventDrawer({
           title={event.summary || t('(No title)')}
           footer={
             <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <Button title='Edit event' variant='secondary' flex onPress={() => onChangeMode({ mode: 'edit', event })} />
-              <Button title='Delete' variant='danger' flex onPress={() => setConfirmDelete(true)} />
+              <Button title={t('Edit event')} variant='secondary' flex onPress={() => onChangeMode({ mode: 'edit', event })} />
+              <Button title={t('Delete')} variant='danger' flex onPress={() => setConfirmDelete(true)} />
             </View>
           }
         >
-          <InfoLine icon='time-outline' text={`${eventStart(event).toLocaleString(locale(), format)} – ${eventEnd(event).toLocaleString(locale(), format)}${allDay ? ' (all day)' : ''}`} />
+          <InfoLine icon='time-outline' text={`${eventStart(event).toLocaleString(locale(), format)} – ${eventEnd(event).toLocaleString(locale(), format)}${allDay ? t(' (all day)') : ''}`} />
           {event.location ? <InfoLine icon='location-outline' text={event.location} /> : null}
           {event.attendees?.length ? (
             <InfoLine
@@ -173,7 +173,7 @@ export function EventDrawer({
               text={event.attendees.map((a) => `${a.displayName || a.email}${a.responseStatus && a.responseStatus !== 'needsAction' ? ` (${a.responseStatus})` : ''}`).join('\n')}
             />
           ) : null}
-          {event.description ? <Text style={{ fontSize: 15, lineHeight: 22, color: colors.text }}>{event.description}</Text> : null}
+          {event.description ? <Text style={{ fontSize: 15, lineHeight: 22, color: colors.text }}>{tx(event.description)}</Text> : null}
           {event.hangoutLink ? <Button title={t('Join video call')} variant='secondary' small onPress={() => WebBrowser.openBrowserAsync(event.hangoutLink!)} /> : null}
           {event.htmlLink ? <Button title={t('Open in Google Calendar')} variant='ghost' small onPress={() => WebBrowser.openBrowserAsync(event.htmlLink!)} /> : null}
         </Drawer>
@@ -200,7 +200,7 @@ export function EventDrawer({
         onClose={onClose}
         title={state?.mode === 'edit' ? t('Edit event') : t('New event')}
         tall
-        footer={<Button title={state?.mode === 'edit' ? 'Save changes' : 'Create event'} loading={saving} onPress={save} />}
+        footer={<Button title={state?.mode === 'edit' ? t('Save changes') : t('Create event')} loading={saving} onPress={save} />}
       >
         <Banner message={error} />
         <Field label={t('Title')} value={values.summary} onChangeText={(summary) => set({ summary })} placeholder={t('Team sync')} />
@@ -208,7 +208,7 @@ export function EventDrawer({
         <DateField label={t('Starts')} mode={values.allDay ? 'date' : 'datetime'} value={values.start} onChange={(start) => set({ start, end: start > values.end ? new Date(start.getTime() + 60 * 60_000) : values.end })} />
         <DateField label={t('Ends')} mode={values.allDay ? 'date' : 'datetime'} value={values.end} minimumDate={values.start} onChange={(end) => set({ end })} />
         {writable.length > 1 ? (
-          <SelectField label={t('Calendar')} value={calendars.find((c) => c.id === values.calendarId)?.summary ?? 'Primary'} onPress={() => setCalendarPicker(true)} />
+          <SelectField label={t('Calendar')} value={calendars.find((c) => c.id === values.calendarId)?.summary ?? t('Primary')} onPress={() => setCalendarPicker(true)} />
         ) : null}
         <Field label={t('Location')} value={values.location} onChangeText={(location) => set({ location })} placeholder={t('Add a place or link')} />
         <Field
