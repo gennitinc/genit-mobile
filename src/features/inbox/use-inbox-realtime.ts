@@ -30,8 +30,12 @@ export function useInboxRealtime(organizationId: string | undefined) {
 
     const onUpdate = (update: InboxUpdate) => {
       if (update.organizationId !== organizationId) return;
-      queryClient.invalidateQueries({ queryKey: ['inbox', 'conversations'] });
-      if (update.conversationId) queryClient.invalidateQueries({ queryKey: inboxKeys.messages(update.conversationId) });
+      // A sync sends one update per message. Letting a running refresh finish
+      // (instead of restarting it on every update) keeps the list filling in
+      // while the sync runs rather than only after it ends.
+      queryClient.invalidateQueries({ queryKey: ['inbox', 'conversations'] }, { cancelRefetch: false });
+      if (update.conversationId)
+        queryClient.invalidateQueries({ queryKey: inboxKeys.messages(update.conversationId) }, { cancelRefetch: false });
       if (update.type === 'integration.updated') queryClient.invalidateQueries({ queryKey: ['integrations'] });
       if (update.type.startsWith('call.')) {
         queryClient.invalidateQueries({ queryKey: inboxKeys.liveCalls });

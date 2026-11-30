@@ -49,7 +49,14 @@ import {
 } from '@/features/inbox/inbox-api';
 import { NewConversationDrawer } from '@/features/inbox/new-conversation-drawer';
 import { useInboxRealtime } from '@/features/inbox/use-inbox-realtime';
-import { type IntegrationConnection, useIntegrations } from '@/features/integrations/integrations-api';
+import { IntegrationDrawer } from '@/features/integrations/integration-drawer';
+import {
+  CATALOG,
+  type CatalogItem,
+  connectionsFor,
+  type IntegrationConnection,
+  useIntegrations,
+} from '@/features/integrations/integrations-api';
 import { currentOrganization } from '@/features/orgs/orgs-api';
 import { errorMessage } from '@/lib/api';
 import { platformMeta } from '@/lib/platforms';
@@ -116,6 +123,11 @@ export default function InboxScreen() {
   useInboxRealtime(org?._id);
 
   const accounts = active.filter((account) => INBOX_PLATFORMS.has(inboxPlatform(account)));
+  // Inbox channels with no account yet, offered in the account picker so they can be connected from here.
+  const unconnected = CATALOG.filter(
+    (item) => item.status === 'available' && INBOX_PLATFORMS.has(item.platform) && connectionsFor(item, active).length === 0
+  );
+  const [connectItem, setConnectItem] = useState<CatalogItem | null>(null);
   const [accountId, setAccountId] = useState('all');
   const [status, setStatus] = useState<Status>('all');
   const [sort, setSort] = useState<Sort>('newest');
@@ -410,9 +422,19 @@ export default function InboxScreen() {
             description: [platformMeta(inboxPlatform(item)).label, item.isPrimary ? 'Primary' : null].filter(Boolean).join(' · '),
             icon: <BrandLogo platform={inboxPlatform(item)} size={24} />,
           })),
+          ...unconnected.map((item) => ({
+            value: `connect:${item.platform}`,
+            label: item.name,
+            description: 'Not connected · Tap to connect',
+            icon: <BrandLogo platform={item.platform} size={24} />,
+          })),
         ]}
-        onSelect={setAccountId}
+        onSelect={(value) => {
+          if (!value.startsWith('connect:')) return setAccountId(value);
+          setConnectItem(unconnected.find((item) => `connect:${item.platform}` === value) ?? null);
+        }}
       />
+      <IntegrationDrawer item={connectItem} onClose={() => setConnectItem(null)} />
       <OptionsDrawer visible={picker === 'sort'} onClose={() => setPicker(null)} title={t('Sort')} value={sort} options={SORTS} onSelect={setSort} />
       <OptionsDrawer visible={picker === 'folder'} onClose={() => setPicker(null)} title={t('Folder')} value={folder} options={EMAIL_FOLDERS} onSelect={setFolder} />
       <OptionsDrawer

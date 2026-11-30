@@ -35,6 +35,13 @@ import { t, tx, useLanguage } from '@/lib/i18n';
 type View_ = 'live' | 'scheduled' | 'drafts';
 type DisplayPost = SocialPost & { remote?: boolean };
 
+// When the post went live. Platform posts carry it in createdAt; Genit's
+// own records set publishedAt.
+function postTime(post: DisplayPost) {
+  const time = Date.parse(post.publishedAt || post.createdAt || '');
+  return Number.isNaN(time) ? 0 : time;
+}
+
 export default function PostsScreen() {
   useLanguage();
   const colors = useColors();
@@ -97,12 +104,15 @@ export default function PostsScreen() {
     ].filter((post) => !post.integration || activeIds.has(String(post.integration)));
     // The same post can come back from the platform and from Genit's own record.
     const seen = new Set<string>();
-    return combined.filter((post) => {
+    const unique = combined.filter((post) => {
       const key = post.externalId ? `${post.platform}:${post.integration}:${post.externalId}` : post._id;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
+    // One timeline across every platform, newest first. Each account's
+    // posts slot in by time as soon as that account answers.
+    return unique.sort((a, b) => postTime(b) - postTime(a));
   }, [remote, workspace, activeIds]);
 
   const failures = remote
@@ -197,7 +207,7 @@ export default function PostsScreen() {
           </View>
         }
         ListEmptyComponent={
-          posts.isLoading ? (
+          posts.isLoading || (view === 'live' && (connections.isLoading || remote.some((query) => query.isLoading))) ? (
             <Loading />
           ) : posts.isError ? (
             <LoadError error={posts.error} onRetry={posts.refetch} />
