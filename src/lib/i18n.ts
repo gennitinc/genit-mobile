@@ -17,9 +17,9 @@ import { api } from './api';
  * `npm run i18n` lists strings that still need a translation.
  */
 export const LANGUAGES = [
-  { code: 'en', label: 'English', english: 'English' },
-  { code: 'es', label: 'Español', english: 'Spanish' },
-  { code: 'fr', label: 'Français', english: 'French' },
+  { code: 'en', label: 'English', english: 'English', flag: '🇺🇸' },
+  { code: 'es', label: 'Español', english: 'Spanish', flag: '🇪🇸' },
+  { code: 'fr', label: 'Français', english: 'French', flag: '🇫🇷' },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]['code'];

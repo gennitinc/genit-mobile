@@ -138,7 +138,7 @@ export default function MoreScreen() {
             spacious
             title={t('Language')}
             subtitle={currentLanguage.label}
-            leading={<Icon name='globe-outline' size={22} color={iconColor} />}
+            leading={<Flag emoji={currentLanguage.flag} />}
             onPress={() => setLanguageOpen(true)}
           />
           <RowDivider />
@@ -167,6 +167,7 @@ export default function MoreScreen() {
           // Each language in its own name, so it can be found in any language.
           label: option.label,
           verbatim: true,
+          icon: <Flag emoji={option.flag} />,
           description: language === 'en' ? undefined : t(option.english),
         }))}
         onSelect={chooseLanguage}
@@ -197,4 +198,13 @@ function RowDivider() {
   useLanguage();
   const colors = useColors();
   return <View style={{ height: 1, marginLeft: space.page + 22 + space.md, marginRight: space.page, backgroundColor: colors.border, opacity: 0.3 }} />;
+}
+
+/** A language's flag, sized to sit where the row icons do. */
+function Flag({ emoji }: { emoji: string }) {
+  return (
+    <Text accessible={false} style={{ fontSize: 20, width: 22, textAlign: 'center' }}>
+      {emoji}
+    </Text>
+  );
 }

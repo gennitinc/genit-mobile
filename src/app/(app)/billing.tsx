@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, Text, View } from 'react-native';
 
 import { Drawer } from '@/components/drawer';
 import { Icon } from '@/components/icon';
@@ -12,9 +12,11 @@ import { Banner, Button, Field } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import {
   billingKeys,
+  type BillingCycle,
   type BillingRecord,
   type CreditRange,
   type CreditTransaction,
+  createSubscriptionCheckout,
   createTopUpCheckout,
   creditsFor,
   CREDITS_PER_USD,
@@ -22,6 +24,9 @@ import {
   getCustomerPortalUrl,
   isValidTopUp,
   MIN_TOP_UP,
+  type Plan,
+  PLANS,
+  SALES_EMAIL,
 } from '@/features/billing/billing-api';
 import { currentOrganization } from '@/features/orgs/orgs-api';
 import { errorMessage } from '@/lib/api';
@@ -67,6 +72,15 @@ export default function BillingScreen() {
     onError: () => setError(t('Could not open invoices and receipts. Please try again in a moment.')),
   });
 
+  // A new subscription goes through checkout. An existing one is changed in the
+  // customer portal, so the old plan is replaced rather than billed alongside it.
+  const subscribe = useMutation({
+    mutationFn: createSubscriptionCheckout,
+    onMutate: () => setError(''),
+    onSuccess: openThenRefresh,
+    onError: () => setError(t('Could not open checkout. Please try again in a moment.')),
+  });
+
   const plan = user?.userPlan || 'Basic';
   const isFree = plan.toLowerCase() === 'basic';
 
@@ -88,6 +102,15 @@ export default function BillingScreen() {
           <Button title={t('Top up credits')} flex icon={<Icon name='add' size={18} color={colors.onPrimary} />} onPress={() => setTopUpOpen(true)} />
           <Button title={t('Invoices & receipts')} variant='secondary' flex loading={portal.isPending} onPress={() => portal.mutate()} />
         </View>
+
+        <PlansSection
+          currentPlan={plan}
+          isFree={isFree}
+          busyProduct={subscribe.isPending ? subscribe.variables : undefined}
+          portalBusy={portal.isPending}
+          onSubscribe={(productId) => subscribe.mutate(productId)}
+          onChange={() => portal.mutate()}
+        />
 
         {history.isLoading ? (
           <Loading />
@@ -127,6 +150,113 @@ export default function BillingScreen() {
 
       <TopUpDrawer visible={topUpOpen} onClose={() => setTopUpOpen(false)} onCheckout={openThenRefresh} />
     </Page>
+  );
+}
+
+const CYCLES: { value: BillingCycle; label: string }[] = [
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'yearly', label: 'Yearly · 2 months free' },
+];
+
+function PlansSection({
+  currentPlan,
+  isFree,
+  busyProduct,
+  portalBusy,
+  onSubscribe,
+  onChange,
+}: {
+  currentPlan: string;
+  isFree: boolean;
+  busyProduct?: string;
+  portalBusy: boolean;
+  onSubscribe: (productId: string) => void;
+  onChange: () => void;
+}) {
+  useLanguage();
+  const colors = useColors();
+  const [cycle, setCycle] = useState<BillingCycle>('yearly');
+  const currentIndex = PLANS.findIndex((item) => item.name.toLowerCase() === currentPlan.toLowerCase());
+
+  return (
+    <View style={{ gap: space.sm }}>
+      <SectionTitle title={t('Plans')} />
+      <Segmented options={CYCLES} value={cycle} onChange={setCycle} />
+      {PLANS.map((item, index) => {
+        const current = index === currentIndex;
+        // A plan we don't list (an older or custom one) can still be changed in the portal.
+        const action = current ? null : isFree ? t('Upgrade to {0}', item.name) : currentIndex === -1 ? t('Switch to {0}', item.name) : index > currentIndex ? t('Upgrade to {0}', item.name) : t('Downgrade to {0}', item.name);
+        const productId = item.productIds[cycle];
+        return (
+          <PlanCard
+            key={item.id}
+            plan={item}
+            cycle={cycle}
+            current={current}
+            action={action}
+            busy={isFree ? busyProduct === productId : portalBusy}
+            onPress={() => (isFree ? onSubscribe(productId) : onChange())}
+          />
+        );
+      })}
+      <Card>
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>Enterprise</Text>
+          <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>
+            {t('Custom credits, shared storage, SSO and a dedicated account manager.')}
+          </Text>
+        </View>
+        <Button title={t('Contact sales')} variant='secondary' onPress={() => void Linking.openURL(`mailto:${SALES_EMAIL}`)} />
+      </Card>
+      {!isFree ? (
+        <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textMuted }}>
+          {t('Plan changes and cancellations are confirmed on the secure billing page.')}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function PlanCard({
+  plan,
+  cycle,
+  current,
+  action,
+  busy,
+  onPress,
+}: {
+  plan: Plan;
+  cycle: BillingCycle;
+  current: boolean;
+  action: string | null;
+  busy: boolean;
+  onPress: () => void;
+}) {
+  useLanguage();
+  const colors = useColors();
+  const price = cycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+  return (
+    <Card style={current ? { borderWidth: 1.5, borderColor: colors.primary } : undefined}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.sm }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{plan.name}</Text>
+          <Text style={{ fontSize: 15, color: colors.text }}>
+            <Text style={{ fontSize: 22, fontWeight: '700' }}>${price}</Text>
+            <Text style={{ color: colors.textMuted }}>{cycle === 'yearly' ? t(' / year') : t(' / month')}</Text>
+          </Text>
+        </View>
+        {current ? <Pill label={t('Current plan')} tone='success' /> : plan.popular ? <Pill label={t('Most popular')} tone='primary' /> : null}
+      </View>
+      <View style={{ gap: 6 }}>
+        {plan.features.map((feature) => (
+          <View key={feature.label} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <Icon name='checkmark' size={16} color={colors.success} />
+            <Text style={{ flex: 1, fontSize: 14, color: colors.textMuted }}>{t(feature.label)}</Text>
+          </View>
+        ))}
+      </View>
+      {action ? <Button title={action} variant={plan.popular ? 'primary' : 'secondary'} loading={busy} onPress={onPress} /> : null}
+    </Card>
   );
 }
 

@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -6,6 +5,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TurboModuleRegistry,
   useColorScheme,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -18,15 +18,12 @@ import { useAuth } from './auth-context';
 import { t, useLanguage } from '@/lib/i18n';
 
 /**
- * Google Sign-In requires the @react-native-google-signin native module, which is
- * unavailable in plain Expo Go but IS available in dev builds (expo-dev-client),
- * preview, and production builds.
- *
- * expo-constants 58+ reports both Expo Go AND dev-client builds as "storeClient",
- * so we can't use ExecutionEnvironment to distinguish them. Instead we detect plain
- * Expo Go by the presence of Constants.expoGoConfig (only set inside Expo Go).
+ * Google Sign-In needs the @react-native-google-signin native module, which Expo
+ * Go lacks and dev, preview and production builds include. Check for the module
+ * itself: Constants.expoGoConfig is also set in production builds (it returns the
+ * embedded manifest), and executionEnvironment can't tell Expo Go from a dev build.
  */
-const isPlainExpoGo = Boolean((Constants as any).expoGoConfig);
+const isPlainExpoGo = !TurboModuleRegistry.get('RNGoogleSignin');
 
 export const isGoogleAvailable =
   Boolean(GOOGLE_WEB_CLIENT_ID) &&
@@ -75,7 +72,7 @@ export function GoogleButton({ onError, referralCode }: Props) {
 
   const handlePress = async () => {
     if (isPlainExpoGo) {
-      onError(t('Google Sign-In requires a development or production build (not Expo Go).'));
+      onError(t('Google Sign-In requires a development or production build.'));
       return;
     }
     if (!GOOGLE_WEB_CLIENT_ID || (Platform.OS === 'ios' && !GOOGLE_IOS_CLIENT_ID)) {

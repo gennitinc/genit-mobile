@@ -24,7 +24,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       projectId: '834a1781-5a0e-47b8-a350-2874ba9dc4e2',
     },
   },
-  version: '1.0.1',
+  version: '1.0.3',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'genit',
